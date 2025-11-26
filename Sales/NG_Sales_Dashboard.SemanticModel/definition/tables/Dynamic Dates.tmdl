@@ -1,0 +1,65 @@
+table 'Dynamic Dates'
+	lineageTag: bac90db3-5769-4114-afc6-b3f5c2ec89b7
+
+	measure Axis_Note_Tooltip = ```
+			
+			"1) If Time period Selections is 'Day' then click on 'Day' in the Axis Selector" & UNICHAR(10) & 
+			
+			"2) If Time period Selections is 'Week' then click on 'Week' in the Axis Selector" & UNICHAR(10) & 
+			
+			"3) If Time period Selections is 'Month' then click on 'Month' in the Axis Selector" & UNICHAR(10) & 
+			
+			"4) If Time period Selections is 'Year' then click on 'Year' in the Axis Selector"
+			
+			```
+		lineageTag: a4ae76f1-5ad5-4dfe-ab32-eabf1b08d96b
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Dynamic Dates'
+		lineageTag: b55d8ccd-66cc-48cc-9495-b25eb4950295
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'Dynamic Dates Order'
+
+		relatedColumnDetails
+			groupByColumn: 'Dynamic Dates Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Dynamic Dates Fields'
+		isHidden
+		lineageTag: 492d8ee4-ac3c-4173-9e40-b70a2c021aaf
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'Dynamic Dates Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Dynamic Dates Order'
+		isHidden
+		formatString: 0
+		lineageTag: ee017bb5-72a0-4720-898f-d2c06ade1aca
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Dynamic Dates' = calculated
+		mode: import
+		source =
+				{
+				    ( "Day", NAMEOF ( 'Date_Table'[Day_Number_with_Month] ), 0 ),
+				    ( "Week", NAMEOF ( 'Date_Table'[Week_Label] ), 1 ),
+				    ( "Month", NAMEOF ( 'Date_Table'[Month-Year] ), 2 ),
+				    ( "Year", NAMEOF ( 'Date_Table'[Year] ), 3 )
+				}
+
+	annotation PBI_Id = ebfe1c928a7d4430aaced5bfda5acb54
+

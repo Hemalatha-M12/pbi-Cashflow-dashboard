@@ -1,0 +1,62 @@
+relationship 26a92357-d846-40f0-8f79-e80b38a3ced9
+	joinOnDateBehavior: datePartOnly
+	fromColumn: PAN_INDIA_OUTWARD.'Dispatch Date'
+	toColumn: LocalDateTable_d4c86899-b2d1-4de0-9f86-ef80fcc43c5e.Date
+
+relationship df28d59d-378c-4749-8b87-86b65756cc54
+	joinOnDateBehavior: datePartOnly
+	fromColumn: PAN_INDIA_OUTWARD.'PO Date'
+	toColumn: LocalDateTable_ec26cde3-abac-4c05-83e4-94c917d18ec5.Date
+
+relationship 3a41a834-e9ab-4f29-8cc1-6ed49b144ec2
+	joinOnDateBehavior: datePartOnly
+	fromColumn: PAN_INDIA_OUTWARD.'Appointment date'
+	toColumn: LocalDateTable_cbe57742-83b4-4e1a-93d6-1d2c84bb9446.Date
+
+relationship 6286c83f-f646-4af4-a6dd-4c35592cdcc8
+	joinOnDateBehavior: datePartOnly
+	fromColumn: PAN_INDIA_OUTWARD.'Delivery Date'
+	toColumn: LocalDateTable_c06e82b9-22c5-418f-8a40-8007766f8477.Date
+
+relationship 35b81044-6645-4ccb-933a-73cff9edf3e9
+	fromColumn: PAN_INDIA_OUTWARD.'SO Date'
+	toColumn: Date_Table.Date
+
+relationship 150e8764-f8b9-4557-9eae-55a434a5c98a
+	joinOnDateBehavior: datePartOnly
+	fromColumn: PAN_INDIA_OUTWARD.Today_Date_column
+	toColumn: LocalDateTable_c4076afe-7c5d-4753-a37e-f20fe22aeedd.Date
+
+relationship 23e5fb0e-08ee-4223-9e55-d10b59236742
+	joinOnDateBehavior: datePartOnly
+	fromColumn: PAN_INDIA_OUTWARD.'Appointment Time'
+	toColumn: LocalDateTable_dc29dd2a-02e7-4420-b92e-f17e3e3236df.Date
+
+relationship 4beeb54a-6e00-1d5f-8310-7a48db444d71
+	fromColumn: PAN_INDIA_INWARD.'Gate Entry Date'
+	toColumn: Date_Table.Date
+
+relationship 012f03d6-fca2-4072-b503-1099fb417345
+	joinOnDateBehavior: datePartOnly
+	fromColumn: PAN_INDIA_INWARD.GE_date_new
+	toColumn: LocalDateTable_b4d0efbc-a579-4d2e-926f-af7b6a3ac318.Date
+
+relationship e45ee214-28c2-28a8-ca44-b124c8da5b53
+	fromColumn: Inventory.'As on date'
+	toColumn: Date_Table.Date
+
+relationship f8075242-b2f8-4a71-976c-38dc7dc1600b
+	joinOnDateBehavior: datePartOnly
+	fromColumn: PAN_INDIA_INWARD.'Inspection Date'
+	toColumn: LocalDateTable_0fca4a4d-d423-42c0-8c37-afdc71dd00cd.Date
+
+relationship 86875e5f-96d2-4d0d-aecb-e35b093180ac
+	joinOnDateBehavior: datePartOnly
+	fromColumn: PAN_INDIA_INWARD.'PO Date'
+	toColumn: LocalDateTable_b98cf393-59e0-47b8-b2b4-d4a020c185f3.Date
+
+relationship 1012781a-8eb7-4bbd-bce1-9582f571412e
+	isActive: false
+	fromColumn: PAN_INDIA_INWARD.'PO Projected Month'
+	toColumn: Date_Table.Date
+

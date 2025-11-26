@@ -1,0 +1,47 @@
+table All_City_Region
+	lineageTag: 00a75c0e-4511-4fb4-b9ec-d0d97952594e
+
+	column Cities
+		dataType: string
+		lineageTag: 921ae7d5-e45f-4abb-8ed9-30de76e97dc1
+		summarizeBy: none
+		sourceColumn: Cities
+
+		annotation SummarizationSetBy = Automatic
+
+	column Regions
+		dataType: string
+		lineageTag: 9f62e555-b21c-430d-8ecd-c30c83b24901
+		summarizeBy: none
+		sourceColumn: Regions
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country
+		dataType: string
+		lineageTag: 4cc65bee-18f5-4c6f-a3c6-0402e038571c
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = Automatic
+
+	partition All_City_Region = m
+		mode: import
+		source =
+				let
+				   Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+				    #"Retail Data Structure xlsx" = Source{[Name="Retail Data Structure.xlsx"]}[Content],
+				    #"Imported Excel Workbook" = Excel.Workbook(#"Retail Data Structure xlsx"),
+				    #"Retailallcityregion" = #"Imported Excel Workbook"{[Item="All_City_Region",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(#"Retailallcityregion", [PromoteAllScalars=true]),
+				    #"Filtered Rows" = Table.SelectRows(#"Promoted Headers", each ([Cities] <> null)),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Filtered Rows",{{"Country", type text}, {"Cities", type text}, {"Regions", type text}}),
+				    #"Uppercased Text" = Table.TransformColumns(#"Changed Type",{{"Cities", Text.Upper, type text}}),
+				    #"Trimmed Text" = Table.TransformColumns(#"Uppercased Text",{{"Cities", Text.Trim, type text}})
+				in
+				    #"Trimmed Text"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

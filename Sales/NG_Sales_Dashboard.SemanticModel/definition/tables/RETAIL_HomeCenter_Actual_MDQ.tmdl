@@ -1,0 +1,73 @@
+table RETAIL_HomeCenter_Actual_MDQ
+	lineageTag: 36150fce-94e5-45ce-a56f-f56916344b77
+
+	column Date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 1cbfccdb-d4fa-42e5-ac21-bc54494448a8
+		summarizeBy: none
+		sourceColumn: Date
+
+		variation Variation
+			isDefault
+			relationship: 5eb7e392-4dca-423d-ba1f-b15ac762aa06
+			defaultHierarchy: LocalDateTable_0dc1534f-2323-4311-a40b-edea5589b580.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Store_Code
+		dataType: string
+		lineageTag: 73eaf44a-022c-40c4-9275-0b6a63f65cee
+		summarizeBy: none
+		sourceColumn: Store_Code
+
+		annotation SummarizationSetBy = Automatic
+
+	column Group_Code
+		dataType: string
+		lineageTag: 761251f7-6fe2-45c1-97e3-9823c7610602
+		summarizeBy: none
+		sourceColumn: Group_Code
+
+		annotation SummarizationSetBy = Automatic
+
+	column QTY
+		dataType: int64
+		formatString: 0
+		lineageTag: 09b417ab-872e-4918-b32a-bc792e221796
+		summarizeBy: sum
+		sourceColumn: QTY
+
+		annotation SummarizationSetBy = Automatic
+
+	column Source
+		dataType: string
+		lineageTag: 4709739c-bd96-4d08-a001-0e4fd83705d9
+		summarizeBy: none
+		sourceColumn: Source
+
+		annotation SummarizationSetBy = Automatic
+
+	partition RETAIL_HomeCenter_Actual_MDQ = m
+		mode: import
+		source =
+				let
+				    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+				    #"Retail_MDQ_Actuals xlsx" = Source{[Name="Retail_MDQ_Actuals.xlsx"]}[Content],
+				    #"Imported Excel Workbook" = Excel.Workbook(#"Retail_MDQ_Actuals xlsx"),
+				    HomeCenter_Sheet = #"Imported Excel Workbook"{[Item="HomeCenter",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(HomeCenter_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"RUNDATE", type datetime}, {"SUP_NAME", type text}, {"LOC_NUM", Int64.Type}, {"LOC_NAME", type text}, {"DIV_NAME", type text}, {"DEPT_NAME", type text}, {"BRAND_DESC", type text}, {"CLASS_NAME", type text}, {"SUB_NAME", type text}, {"ITEM", Int64.Type}, {"ITEM_DESC", type text}, {"EAN", Int64.Type}, {"SHORT_DESC", type text}, {"ITEM_DESC_SECONDARY", type text}, {"COLOR_DESC", type text}, {"SIZE_DESC", type text}, {"MRP", Int64.Type}, {"CLSQTY", Int64.Type}, {"GITQTY", Int64.Type}}),
+				    #"Removed Other Columns" = Table.SelectColumns(#"Changed Type",{"RUNDATE", "LOC_NUM", "SHORT_DESC", "CLSQTY"}),
+				    #"Added Custom" = Table.AddColumn(#"Removed Other Columns", "Source", each "HC"),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Added Custom",{{"RUNDATE", type date}, {"LOC_NUM", type text}, {"Source", type text}}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Changed Type1",{{"RUNDATE", "Date"}, {"LOC_NUM", "Store_Code"}, {"SHORT_DESC", "Group_Code"}, {"CLSQTY", "QTY"}})
+				in
+				    #"Renamed Columns"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

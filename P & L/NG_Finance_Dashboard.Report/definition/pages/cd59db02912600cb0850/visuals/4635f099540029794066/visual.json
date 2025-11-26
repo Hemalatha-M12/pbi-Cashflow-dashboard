@@ -1,0 +1,2231 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.3.0/schema.json",
+  "name": "4635f099540029794066",
+  "position": {
+    "x": 1756.008059325274,
+    "y": 417.92258614421968,
+    "z": 11000,
+    "height": 2298.5742237932081,
+    "width": 1191.4459692708017,
+    "tabOrder": 8000
+  },
+  "visual": {
+    "visualType": "pivotTable",
+    "query": {
+      "queryState": {
+        "Columns": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Target Category Order"
+                    }
+                  },
+                  "Property": "Category in use"
+                }
+              },
+              "queryRef": "Target Category Order.Category in use",
+              "nativeQueryRef": "Category in use",
+              "active": true
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Target Category Order"
+                    }
+                  },
+                  "Property": "Channels in use"
+                }
+              },
+              "queryRef": "Target Category Order.Channels in use",
+              "nativeQueryRef": "Channels in use",
+              "active": false
+            }
+          ]
+        },
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Consolidated_all_tables"
+                    }
+                  },
+                  "Property": "Sales"
+                }
+              },
+              "queryRef": "Consolidated_all_tables.Sales",
+              "nativeQueryRef": ".",
+              "displayName": ".",
+              "format": "0"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FIN_Targets"
+                    }
+                  },
+                  "Property": "Secondary Sales1"
+                }
+              },
+              "queryRef": "FIN_Targets.Secondary Sales1",
+              "nativeQueryRef": "Secondary Sales1",
+              "format": "#,0"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FIN_Targets"
+                    }
+                  },
+                  "Property": "Trade Discount/Cash Discount1"
+                }
+              },
+              "queryRef": "FIN_Targets.Trade Discount/Cash Discount1",
+              "nativeQueryRef": "Trade Discount/Cash Discount1",
+              "format": "#,0"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FIN_Targets"
+                    }
+                  },
+                  "Property": "Net Secondary Sales1"
+                }
+              },
+              "queryRef": "FIN_Targets.Net Secondary Sales1",
+              "nativeQueryRef": "Net Secondary Sales1",
+              "format": "#,0"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FIN_Targets"
+                    }
+                  },
+                  "Property": "Gross Primary Sales1"
+                }
+              },
+              "queryRef": "FIN_Targets.Gross Primary Sales1",
+              "nativeQueryRef": "Gross Primary Sales1",
+              "format": "#,0"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FIN_Targets"
+                    }
+                  },
+                  "Property": "Sales Return1"
+                }
+              },
+              "queryRef": "FIN_Targets.Sales Return1",
+              "nativeQueryRef": "Sales Return1",
+              "format": "#,0"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FIN_Targets"
+                    }
+                  },
+                  "Property": "Store Discount/Cash Discount1"
+                }
+              },
+              "queryRef": "FIN_Targets.Store Discount/Cash Discount1",
+              "nativeQueryRef": "Store Discount/Cash Discount1",
+              "format": "#,0"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FIN_Targets"
+                    }
+                  },
+                  "Property": "Net Primary Sale1"
+                }
+              },
+              "queryRef": "FIN_Targets.Net Primary Sale1",
+              "nativeQueryRef": "Net Primary Sale1",
+              "format": "#,0"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FIN_Targets"
+                    }
+                  },
+                  "Property": "Provision for Unsold Inventory1"
+                }
+              },
+              "queryRef": "FIN_Targets.Provision for Unsold Inventory1",
+              "nativeQueryRef": "Provision for Unsold Inventory1",
+              "format": "#,0"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FIN_Targets"
+                    }
+                  },
+                  "Property": "Primary Sales after Provision1"
+                }
+              },
+              "queryRef": "FIN_Targets.Primary Sales after Provision1",
+              "nativeQueryRef": "Primary Sales after Provision1",
+              "format": "#,0"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Consolidated_all_tables"
+                    }
+                  },
+                  "Property": "COGS"
+                }
+              },
+              "queryRef": "Consolidated_all_tables.COGS",
+              "nativeQueryRef": "COGS"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FIN_Targets"
+                    }
+                  },
+                  "Property": "Product Cost1"
+                }
+              },
+              "queryRef": "FIN_Targets.Product Cost1",
+              "nativeQueryRef": "Product Cost1",
+              "format": "#,0"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FIN_Targets"
+                    }
+                  },
+                  "Property": "Product Cost1 %"
+                }
+              },
+              "queryRef": "FIN_Targets.Product Cost1 %",
+              "nativeQueryRef": "Product Cost1 %",
+              "format": "#,0.0%;-#,0.0%;#,0.0%"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FIN_Targets"
+                    }
+                  },
+                  "Property": "Farm Wastage1"
+                }
+              },
+              "queryRef": "FIN_Targets.Farm Wastage1",
+              "nativeQueryRef": "Farm Wastage1",
+              "format": "#,0"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FIN_Targets"
+                    }
+                  },
+                  "Property": "Farm Wastage1 %"
+                }
+              },
+              "queryRef": "FIN_Targets.Farm Wastage1 %",
+              "nativeQueryRef": "Farm Wastage1 %",
+              "format": "0.0%;-0.0%;0.0%"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FIN_Targets"
+                    }
+                  },
+                  "Property": "Freight Inwards"
+                }
+              },
+              "queryRef": "FIN_Targets.Freight Inwards",
+              "nativeQueryRef": "Freight Inwards",
+              "format": "#,0"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FIN_Targets"
+                    }
+                  },
+                  "Property": "Freight Inward1 %"
+                }
+              },
+              "queryRef": "FIN_Targets.Freight Inward1 %",
+              "nativeQueryRef": "Freight Inward1 %",
+              "format": "#,0.0%;-#,0.0%;#,0.0%"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FIN_Targets"
+                    }
+                  },
+                  "Property": "GST Reversal1"
+                }
+              },
+              "queryRef": "FIN_Targets.GST Reversal1",
+              "nativeQueryRef": "GST Reversal1",
+              "format": "#,0"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FIN_Targets"
+                    }
+                  },
+                  "Property": "GST Reversal1 %"
+                }
+              },
+              "queryRef": "FIN_Targets.GST Reversal1 %",
+              "nativeQueryRef": "GST Reversal1 %",
+              "format": "#,0.0%;-#,0.0%;#,0.0%"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FIN_Targets"
+                    }
+                  },
+                  "Property": "Wages1"
+                }
+              },
+              "queryRef": "FIN_Targets.Wages1",
+              "nativeQueryRef": "Wages1",
+              "format": "#,0"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FIN_Targets"
+                    }
+                  },
+                  "Property": "Wages1 %"
+                }
+              },
+              "queryRef": "FIN_Targets.Wages1 %",
+              "nativeQueryRef": "Wages1 %",
+              "format": "#,0.0%;-#,0.0%;#,0.0%"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FIN_Targets"
+                    }
+                  },
+                  "Property": "Total COGS1"
+                }
+              },
+              "queryRef": "FIN_Targets.Total COGS1",
+              "nativeQueryRef": "Total COGS1",
+              "format": "#,0"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FIN_Targets"
+                    }
+                  },
+                  "Property": "Total COGS1 %"
+                }
+              },
+              "queryRef": "FIN_Targets.Total COGS1 %",
+              "nativeQueryRef": "Total COGS1 %",
+              "format": "#,0.0%;-#,0.0%;#,0.0%"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Consolidated_all_tables"
+                    }
+                  },
+                  "Property": "Gross Profit1"
+                }
+              },
+              "queryRef": "Consolidated_all_tables.Gross Profit1",
+              "nativeQueryRef": "Gross Profit1"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FIN_Targets"
+                    }
+                  },
+                  "Property": "Gross Profit2"
+                }
+              },
+              "queryRef": "FIN_Targets.Gross Profit2",
+              "nativeQueryRef": "Gross Profit2",
+              "format": "#,0"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FIN_Targets"
+                    }
+                  },
+                  "Property": "Gross Profit1 %"
+                }
+              },
+              "queryRef": "FIN_Targets.Gross Profit1 %",
+              "nativeQueryRef": "Gross Profit1 %",
+              "format": "#,0.0%;-#,0.0%;#,0.0%"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Consolidated_all_tables"
+                    }
+                  },
+                  "Property": "Sales & Distribution"
+                }
+              },
+              "queryRef": "Consolidated_all_tables.Sales & Distribution",
+              "nativeQueryRef": "Sales & Distribution"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FIN_Targets"
+                    }
+                  },
+                  "Property": "MG1"
+                }
+              },
+              "queryRef": "FIN_Targets.MG1",
+              "nativeQueryRef": "MG1",
+              "format": "#,0"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FIN_Targets"
+                    }
+                  },
+                  "Property": "MG1 %"
+                }
+              },
+              "queryRef": "FIN_Targets.MG1 %",
+              "nativeQueryRef": "MG1 %",
+              "format": "#,0.0%;-#,0.0%;#,0.0%"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FIN_Targets"
+                    }
+                  },
+                  "Property": "Freight Outwards1"
+                }
+              },
+              "queryRef": "FIN_Targets.Freight Outwards1",
+              "nativeQueryRef": "Freight Outwards1",
+              "format": "#,0"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FIN_Targets"
+                    }
+                  },
+                  "Property": "Freight Outwards1 %"
+                }
+              },
+              "queryRef": "FIN_Targets.Freight Outwards1 %",
+              "nativeQueryRef": "Freight Outwards1 %",
+              "format": "#,0.0%;-#,0.0%;#,0.0%"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FIN_Targets"
+                    }
+                  },
+                  "Property": "Advertisement1"
+                }
+              },
+              "queryRef": "FIN_Targets.Advertisement1",
+              "nativeQueryRef": "Advertisement1",
+              "format": "#,0"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FIN_Targets"
+                    }
+                  },
+                  "Property": "Advertisement1 %"
+                }
+              },
+              "queryRef": "FIN_Targets.Advertisement1 %",
+              "nativeQueryRef": "Advertisement1 %",
+              "format": "#,0.0%;-#,0.0%;#,0.0%"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FIN_Targets"
+                    }
+                  },
+                  "Property": "Total S & D1"
+                }
+              },
+              "queryRef": "FIN_Targets.Total S&D1",
+              "nativeQueryRef": "Total S & D1",
+              "format": "#,0"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FIN_Targets"
+                    }
+                  },
+                  "Property": "Total S & D1 %"
+                }
+              },
+              "queryRef": "FIN_Targets.Total S&D1 %",
+              "nativeQueryRef": "Total S & D1 %",
+              "format": "#,0.0%;-#,0.0%;#,0.0%"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Consolidated_all_tables"
+                    }
+                  },
+                  "Property": "Contribution Margin1"
+                }
+              },
+              "queryRef": "Consolidated_all_tables.Contribution Margin1",
+              "nativeQueryRef": "Contribution Margin1"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FIN_Targets"
+                    }
+                  },
+                  "Property": "Contribution Margin2"
+                }
+              },
+              "queryRef": "FIN_Targets.Contribution Margin2",
+              "nativeQueryRef": "Contribution Margin2",
+              "format": "#,0"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FIN_Targets"
+                    }
+                  },
+                  "Property": "Contribution Margin1 %"
+                }
+              },
+              "queryRef": "FIN_Targets.Contribution Margin1 %",
+              "nativeQueryRef": "Contribution Margin1 %",
+              "format": "#,0.0%;-#,0.0%;#,0.0%"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Consolidated_all_tables"
+                    }
+                  },
+                  "Property": "Overheads"
+                }
+              },
+              "queryRef": "Consolidated_all_tables.Overheads",
+              "nativeQueryRef": "Overheads"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FIN_Targets"
+                    }
+                  },
+                  "Property": "Total Salaries1"
+                }
+              },
+              "queryRef": "FIN_Targets.Total Salaries1",
+              "nativeQueryRef": "Total Salaries1",
+              "format": "#,0"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FIN_Targets"
+                    }
+                  },
+                  "Property": "Total Salaries1 %"
+                }
+              },
+              "queryRef": "FIN_Targets.Total Salaries1 %",
+              "nativeQueryRef": "Total Salaries1 %",
+              "format": "#,0.0%;-#,0.0%;#,0.0%"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FIN_Targets"
+                    }
+                  },
+                  "Property": "Finance Cost1"
+                }
+              },
+              "queryRef": "FIN_Targets.Finance Cost1",
+              "nativeQueryRef": "Finance Cost1",
+              "format": "#,0"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FIN_Targets"
+                    }
+                  },
+                  "Property": "Finance Cost1 %"
+                }
+              },
+              "queryRef": "FIN_Targets.Finance Cost1 %",
+              "nativeQueryRef": "Finance Cost1 %",
+              "format": "#,0.0%;-#,0.0%;#,0.0%"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FIN_Targets"
+                    }
+                  },
+                  "Property": "Marketing Expenses1"
+                }
+              },
+              "queryRef": "FIN_Targets.Marketing Expenses1",
+              "nativeQueryRef": "Marketing Expenses1",
+              "format": "#,0"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FIN_Targets"
+                    }
+                  },
+                  "Property": "Marketing Expenses1 %"
+                }
+              },
+              "queryRef": "FIN_Targets.Marketing Expenses1 %",
+              "nativeQueryRef": "Marketing Expenses1 %",
+              "format": "#,0.0%;-#,0.0%;#,0.0%"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FIN_Targets"
+                    }
+                  },
+                  "Property": "Professional Consultancy Expenses1"
+                }
+              },
+              "queryRef": "FIN_Targets.Professional Consultancy Expenses1",
+              "nativeQueryRef": "Professional Consultancy Expenses1",
+              "format": "#,0"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FIN_Targets"
+                    }
+                  },
+                  "Property": "Professional Consultancy Expenses1 %"
+                }
+              },
+              "queryRef": "FIN_Targets.Professional Consultancy Expenses1 %",
+              "nativeQueryRef": "Professional Consultancy Expenses1 %",
+              "format": "0.0%;-0.0%;0.0%"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FIN_Targets"
+                    }
+                  },
+                  "Property": "Technology Expenses1"
+                }
+              },
+              "queryRef": "FIN_Targets.Technology Expenses1",
+              "nativeQueryRef": "Technology Expenses1",
+              "format": "#,0"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FIN_Targets"
+                    }
+                  },
+                  "Property": "Technology Expenses1 %"
+                }
+              },
+              "queryRef": "FIN_Targets.Technology Expenses1 %",
+              "nativeQueryRef": "Technology Expenses1 %",
+              "format": "#,0.0%;-#,0.0%;#,0.0%"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FIN_Targets"
+                    }
+                  },
+                  "Property": "Tour & Travel1"
+                }
+              },
+              "queryRef": "FIN_Targets.Tour & Travel1",
+              "nativeQueryRef": "Tour & Travel1",
+              "format": "#,0"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FIN_Targets"
+                    }
+                  },
+                  "Property": "Tour & Travel1 %"
+                }
+              },
+              "queryRef": "FIN_Targets.Tour & Travel1 %",
+              "nativeQueryRef": "Tour & Travel1 %",
+              "format": "#,0.0%;-#,0.0%;#,0.0%"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FIN_Targets"
+                    }
+                  },
+                  "Property": "Rent1"
+                }
+              },
+              "queryRef": "FIN_Targets.Rent1",
+              "nativeQueryRef": "Rent1",
+              "format": "#,0"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FIN_Targets"
+                    }
+                  },
+                  "Property": "Rent1 %"
+                }
+              },
+              "queryRef": "FIN_Targets.Rent1 %",
+              "nativeQueryRef": "Rent1 %",
+              "format": "#,0.0%;-#,0.0%;#,0.0%"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FIN_Targets"
+                    }
+                  },
+                  "Property": "Other Expenses1"
+                }
+              },
+              "queryRef": "FIN_Targets.Other Expenses1",
+              "nativeQueryRef": "Other Expenses1",
+              "format": "#,0"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FIN_Targets"
+                    }
+                  },
+                  "Property": "Other Expenses1 %"
+                }
+              },
+              "queryRef": "FIN_Targets.Other Expenses1 %",
+              "nativeQueryRef": "Other Expenses1 %",
+              "format": "#,0.0%;-#,0.0%;#,0.0%"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FIN_Targets"
+                    }
+                  },
+                  "Property": "Total Overheads1"
+                }
+              },
+              "queryRef": "FIN_Targets.Total Overheads1",
+              "nativeQueryRef": "Total Overheads1",
+              "format": "#,0"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FIN_Targets"
+                    }
+                  },
+                  "Property": "Total Overheads1 %"
+                }
+              },
+              "queryRef": "FIN_Targets.Total Overheads1 %",
+              "nativeQueryRef": "Total Overheads1 %",
+              "format": "#,0.0%;-#,0.0%;#,0.0%"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Consolidated_all_tables"
+                    }
+                  },
+                  "Property": "EBTDA1"
+                }
+              },
+              "queryRef": "Consolidated_all_tables.EBTDA1",
+              "nativeQueryRef": "EBTDA1"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FIN_Targets"
+                    }
+                  },
+                  "Property": "EBTDA2"
+                }
+              },
+              "queryRef": "FIN_Targets.EBTDA2",
+              "nativeQueryRef": "EBTDA2",
+              "format": "#,0"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FIN_Targets"
+                    }
+                  },
+                  "Property": "EBTDA1 %"
+                }
+              },
+              "queryRef": "FIN_Targets.EBTDA1 %",
+              "nativeQueryRef": "EBTDA1 %",
+              "format": "#,0.0%;-#,0.0%;#,0.0%"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "subTotals": [
+        {
+          "properties": {
+            "columnSubtotals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "rowSubtotals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "perColumnLevel": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "values": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "20D"
+                }
+              }
+            },
+            "valuesOnRow": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "wordWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "columnHeaders": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "20D"
+                }
+              }
+            },
+            "alignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Center'"
+                }
+              }
+            },
+            "titleAlignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Center'"
+                }
+              }
+            },
+            "wordWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "rowHeaders": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "20D"
+                }
+              }
+            },
+            "alignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Left'"
+                }
+              }
+            },
+            "wordWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "grid": [
+        {
+          "properties": {
+            "gridVertical": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "gridVerticalColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#4DAFAF'"
+                    }
+                  }
+                }
+              }
+            },
+            "gridHorizontal": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "gridHorizontalColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "ThemeDataColor": {
+                      "ColorId": 1,
+                      "Percent": 0
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "columnWidth": [
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "199.58555435081811D"
+                }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "4D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Consolidated_all_tables.Sales"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "168.06161266256845D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "Consolidated_all_tables"
+                          }
+                        },
+                        "Property": "Category"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'Qcom'"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "Consolidated_all_tables"
+                          }
+                        },
+                        "Property": "Channels"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'Zepto'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "118.56778609601028D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "Consolidated_all_tables"
+                          }
+                        },
+                        "Property": "Category"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'Retail'"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "Consolidated_all_tables"
+                          }
+                        },
+                        "Property": "Channels"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'Retail West'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "146.2663822968373D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "Consolidated_all_tables"
+                          }
+                        },
+                        "Property": "Category"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'Ecom'"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "Consolidated_all_tables"
+                          }
+                        },
+                        "Property": "Channels"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'Amazon'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "136.85486452248296D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "Consolidated_all_tables"
+                          }
+                        },
+                        "Property": "Category"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'B2B'"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "Consolidated_all_tables"
+                          }
+                        },
+                        "Property": "Channels"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'B2B'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "177.91253568919905D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "Consolidated_all_tables"
+                          }
+                        },
+                        "Property": "Category"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'Website/Others'"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "Consolidated_all_tables"
+                          }
+                        },
+                        "Property": "Channels"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'Website/Others'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "160.70775927888505D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "total": [
+                  {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Consolidated_all_tables"
+                        }
+                      },
+                      "Property": "Category"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "255.99378755102563D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "Category order"
+                          }
+                        },
+                        "Property": "Category in use"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'Total'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "192.31592697452595D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "Category order"
+                          }
+                        },
+                        "Property": "Category in use"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'Qcom'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "170.19694156358185D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "Category order"
+                          }
+                        },
+                        "Property": "Category in use"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'Retail'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "171.79984058689575D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "Category order"
+                          }
+                        },
+                        "Property": "Category in use"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'Ecom'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "154.51060163811974D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "Category order"
+                          }
+                        },
+                        "Property": "Category in use"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'B2B'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "167.199338179724D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "Category order"
+                          }
+                        },
+                        "Property": "Category in use"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'Website/Others'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "124.59470029667521D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "Category order"
+                          }
+                        },
+                        "Property": "Category in use"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'Qcom'"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "Category order"
+                          }
+                        },
+                        "Property": "Channels in use"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'Blinkit'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "103.59264464647566D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "Category order"
+                          }
+                        },
+                        "Property": "Category in use"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'Qcom'"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "Category order"
+                          }
+                        },
+                        "Property": "Channels in use"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'Zepto'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "173.78818863419988D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "Category order"
+                          }
+                        },
+                        "Property": "Category in use"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'Total'"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "Category order"
+                          }
+                        },
+                        "Property": "Channels in use"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'Total'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "130.79023829284154D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "Category order"
+                          }
+                        },
+                        "Property": "Category in use"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'B2B'"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "Category order"
+                          }
+                        },
+                        "Property": "Channels in use"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'B2B'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "179.79429044143941D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "Category order"
+                          }
+                        },
+                        "Property": "Category in use"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'Website/Others'"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "Category order"
+                          }
+                        },
+                        "Property": "Channels in use"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'Website/Others'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "192.8197476375792D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "Target Category Order"
+                          }
+                        },
+                        "Property": "Category in use"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'Total'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "171.7660734567202D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "Target Category Order"
+                          }
+                        },
+                        "Property": "Category in use"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'Qcom'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "194.4223846986749D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "Target Category Order"
+                          }
+                        },
+                        "Property": "Category in use"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'Retail'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "183.25055194673254D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "Target Category Order"
+                          }
+                        },
+                        "Property": "Category in use"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'Ecom'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "187.5631096406409D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "Target Category Order"
+                          }
+                        },
+                        "Property": "Category in use"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'B2B'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "223.00039534070177D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "Target Category Order"
+                          }
+                        },
+                        "Property": "Category in use"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'Website/Others'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "general": [
+        {
+          "properties": {
+            "keepLayerOrder": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeader": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

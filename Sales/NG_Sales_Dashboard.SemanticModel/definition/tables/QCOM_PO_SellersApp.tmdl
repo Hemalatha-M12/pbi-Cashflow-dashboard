@@ -1,0 +1,271 @@
+table QCOM_PO_SellersApp
+	lineageTag: 620df9aa-ac3e-4609-9309-736a34bad13f
+
+	measure PO_No_DistinctCount = DISTINCTCOUNT(QCOM_PO_SellersApp[PO No])
+		lineageTag: a41ccdf0-b0e6-4b63-a51b-62977f4d3db7
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure PO_Amount_Measure = SUM(QCOM_PO_SellersApp[Total Amount])
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: 31b31ebc-1a79-451a-bb36-f8aef13114c7
+
+	measure PO_No_Count = COUNT(QCOM_PO_SellersApp[PO No])
+		lineageTag: 707befde-9906-4374-b9d2-484dfd73f5bf
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Qcom_PO_Fill_Rate% =
+			
+			DIVIDE(
+			    SUM(QCOM_PO_SellersApp[GRN Quantity]),
+			    SUM(QCOM_PO_SellersApp[Quantity]),
+			    0
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 16d248b5-7f68-4f1c-8239-a55fc2bad377
+
+	measure 'PO Count with Percentage' = ```
+			
+			VAR CurrentCount = [PO_No_Count]
+			VAR TotalCount = CALCULATE([PO_No_Count], ALL(QCOM_PO_SellersApp))
+			VAR Percent = DIVIDE(CurrentCount, TotalCount, 0)
+			RETURN
+			    Percent
+			
+			```
+		lineageTag: ba64da86-3704-4152-bfc6-16a8d6136991
+
+	measure '% of Total POs' =
+			
+			DIVIDE(
+			    [PO_No_Count],
+			    CALCULATE([PO_No_Count], ALLSELECTED('QCOM_PO_SellersApp'[FillRate_Bucket]))
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: b759ba8e-b154-4a92-b350-ef31f2f30280
+
+	column 'PO No'
+		dataType: string
+		lineageTag: 840a937f-e32e-4d20-bfdb-2cfe50234aee
+		summarizeBy: none
+		sourceColumn: PO No
+
+		annotation SummarizationSetBy = Automatic
+
+	column Status
+		dataType: string
+		lineageTag: 4822ba3f-aa42-456f-9cf3-33679fb2e7a4
+		summarizeBy: none
+		sourceColumn: Status
+
+		annotation SummarizationSetBy = Automatic
+
+	column Channel
+		dataType: string
+		lineageTag: 771e6fb7-420b-4da0-8a2d-4116103e1f0f
+		summarizeBy: none
+		sourceColumn: Channel
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Fulfillment Center'
+		dataType: string
+		lineageTag: 807ead37-2481-47fd-a960-7848f2141a8b
+		summarizeBy: none
+		sourceColumn: Fulfillment Center
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Total Amount'
+		dataType: int64
+		lineageTag: b0775f95-5c5d-4875-8ac3-6cb850b34d50
+		summarizeBy: sum
+		sourceColumn: Total Amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Quantity
+		dataType: int64
+		formatString: 0
+		lineageTag: 56398a8c-cc8f-473e-9496-89d21aad23ae
+		summarizeBy: sum
+		sourceColumn: Quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'GRN Quantity'
+		dataType: int64
+		formatString: 0
+		lineageTag: 1d79871d-cf04-4b46-912e-d2a4130c5a9c
+		summarizeBy: sum
+		sourceColumn: GRN Quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column Fillrate_column = ```
+			
+			DIVIDE([GRN Quantity], [Quantity], 0)
+			
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: f55b0957-40fb-4fb5-805b-62c32c1afcbe
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column DaysToExpiry = ```
+			DATEDIFF(TODAY(),'QCOM_PO_SellersApp'[Expiration Date], DAY)
+			
+			```
+		formatString: 0
+		lineageTag: f5a2ddcf-c825-43c3-a748-a3be07f5b33f
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column DaysToExpiryBucket = ```
+			
+			SWITCH(
+			    TRUE(),
+			    [DaysToExpiry] >= 0 && [DaysToExpiry] <= 7, "0-7",
+			    [DaysToExpiry] >= 8 && [DaysToExpiry] <= 14, "8-14",
+			    [DaysToExpiry] >= 15 && [DaysToExpiry] <= 21, "15-21",
+			    [DaysToExpiry] >= 22 && [DaysToExpiry] <= 30, "22-30",
+			    [DaysToExpiry] > 30, "30+",
+			    "Expired"
+			)
+			
+			```
+		lineageTag: fda2ba7b-0369-4531-b01e-6da536b67af4
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column FillRate_Bucket = ```
+			
+			SWITCH(
+			    TRUE(),
+			    [Fillrate_column] < 0.1, "0–10%",
+			   [Fillrate_column] < 0.2, "10–20%",
+			    [Fillrate_column] < 0.3, "20–30%",
+			   [Fillrate_column] < 0.4, "30–40%",
+			   [Fillrate_column] < 0.5, "40–50%",
+			  [Fillrate_column] < 0.6, "50–60%",
+			    [Fillrate_column] < 0.7, "60–70%",
+			   [Fillrate_column] < 0.8, "70–80%",
+			    [Fillrate_column] < 0.9, "80–90%",
+			    [Fillrate_column] <= 1,  "90–100%",
+			    "Above 100%"
+			)
+			
+			
+			```
+		dataType: string
+		lineageTag: f85dc1fa-2677-48b3-805e-6ef1713408a9
+		summarizeBy: none
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Initiation Date'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: d6e26f41-c82a-41b0-8513-b85ff8a4dea5
+		summarizeBy: none
+		sourceColumn: Initiation Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Expiration Date'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: aeac5c22-6029-412f-9da3-28411f5aeacb
+		summarizeBy: none
+		sourceColumn: Expiration Date
+
+		variation Variation
+			isDefault
+			relationship: 0b3e3d43-c46e-458a-afa4-551fc767abc2
+			defaultHierarchy: LocalDateTable_8a8c9ad4-e627-49e0-a181-3af2df55651d.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Original Expiration Date'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: d885d544-cb9b-4d71-a7c8-511ea9c9d5a3
+		summarizeBy: none
+		sourceColumn: Original Expiration Date
+
+		variation Variation
+			isDefault
+			relationship: de3fc8b2-4381-4055-a419-fab4226f5da2
+			defaultHierarchy: LocalDateTable_b54df1bf-acba-4cb3-bfc0-573ca8ff8f7d.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column SLA_Breach = IF(QCOM_PO_SellersApp[Expiration Date]=QCOM_PO_SellersApp[Original Expiration Date],"No","Yes")
+		lineageTag: 83a10307-5e50-457d-bdad-196ef4a33888
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column SLA_difference = DATEDIFF(QCOM_PO_SellersApp[Original Expiration Date],[Expiration Date],DAY)
+		formatString: 0
+		lineageTag: 9f524b17-ecb9-4ff5-a4b7-f6f0aceb283d
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Eligible for Fillrate' = ```
+			
+			IF (
+			    QCOM_PO_SellersApp[Status] IN {"completed", "Expired With GRN"} &&
+			    QCOM_PO_SellersApp[GRN Quantity] > 0,
+			    "Yes",
+			    "No"
+			)
+			
+			```
+		lineageTag: 2baad43b-32aa-4339-a1ee-136efee9d693
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition QCOM_PO_SellersApp = m
+		mode: import
+		source =
+				let
+				    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+				    #"Qcom Data Structure xlsx" = Source{[Name="Qcom Sellers App data.xlsx"]}[Content],
+				    #"Imported Excel Workbook" = Excel.Workbook(#"Qcom Data Structure xlsx"),
+				    SellersApp_PO_Sheet = #"Imported Excel Workbook"{[Item="SellersApp_PO",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(SellersApp_PO_Sheet, [PromoteAllScalars=true]),
+				    #"Removed Other Columns" = Table.SelectColumns(#"Promoted Headers",{"PO No", "Status", "Channel", "Fulfillment Center", "Initiation Date", "Modified Initiation Date", "Expiration Date", "Modified Expiration Date", "Total Amount", "Quantity", "GRN Quantity"}),
+				    #"Added Custom" = Table.AddColumn(#"Removed Other Columns", "Initiation_Date_Final", each if not List.IsEmpty({[Modified Initiation Date]}) and [Modified Initiation Date] <> null then [Modified Initiation Date] else [Initiation Date]),
+				    #"Added Custom1" = Table.AddColumn(#"Added Custom", "Expiration_Date_Final", each if not List.IsEmpty({[Modified Expiration Date]}) and [Modified Expiration Date] <> null then [Modified Expiration Date] else [Expiration Date]),
+				    #"Removed Columns1" = Table.RemoveColumns(#"Added Custom1",{"Initiation Date", "Modified Initiation Date", "Modified Expiration Date"}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Removed Columns1",{{"Expiration Date", "Expiration Date_orig"}}),
+				    #"Changed Type2" = Table.TransformColumnTypes(#"Renamed Columns",{{"PO No", type text}, {"Total Amount", Int64.Type}, {"Quantity", Int64.Type}, {"GRN Quantity", Int64.Type}, {"Initiation_Date_Final", type text}, {"Expiration_Date_Final", type text}}),
+				    #"Added Custom2" = Table.AddColumn(#"Changed Type2", "Initiation Date", each Date.FromText(Text.Start([Initiation_Date_Final], 10))),
+				    #"Added Custom3" = Table.AddColumn(#"Added Custom2", "Expiration Date", each Date.FromText(Text.Start([Expiration_Date_Final], 10))),
+				    #"Added Custom4" = Table.AddColumn(#"Added Custom3", "Original Expiration Date", each Date.FromText(Text.Start([Expiration Date_orig], 10))),
+				    #"Removed Columns" = Table.RemoveColumns(#"Added Custom4",{"Expiration Date_orig", "Initiation_Date_Final", "Expiration_Date_Final"}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Removed Columns",{{"Initiation Date", type date}, {"Expiration Date", type date}, {"Original Expiration Date", type date}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

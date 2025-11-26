@@ -1,0 +1,2914 @@
+table PAN_INDIA_OUTWARD
+	lineageTag: 3e0b1ca2-9727-41d1-996c-c45a773c5d3f
+
+	measure 'Avg Logistics % per Invoice (Vendor)' = ```
+			
+			AVERAGEX(
+			    VALUES(PAN_INDIA_OUTWARD[Invoice Number]),
+			    DIVIDE(
+			        CALCULATE(SUM(PAN_INDIA_OUTWARD[Logistics Cost])),
+			        CALCULATE(SUM(PAN_INDIA_OUTWARD[Invoice Value]))
+			    )
+			)
+			
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 2d66b644-34a0-46b7-8182-5f2058ec47d6
+
+	measure 'Pan India Stock Transfer Cost' = ```
+			
+			SUM(PAN_INDIA_OUTWARD[Logistics Cost])
+			
+			```
+		lineageTag: b949e587-b48a-4c08-bc5b-95933fa038a1
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Branch-wise Logistics % of Stock Transfer' = ```
+			
+			CALCULATE(
+			    DIVIDE(
+			        SUM(PAN_INDIA_OUTWARD[Logistics Cost]),
+			        SUM(PAN_INDIA_OUTWARD[Invoice Value])
+			    ) 
+			)
+			
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 3a459860-103d-43e0-b887-74555a73a063
+
+	measure SLA_Breach_Count =
+			
+			CALCULATE(
+			    DISTINCTCOUNT(PAN_INDIA_OUTWARD[SO Number]),
+			    PAN_INDIA_OUTWARD[SLA_Breach] = "Breach"
+			)
+		lineageTag: 71f8031a-92a0-440a-9a9e-4755c60e6187
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Today_Date = ```
+			FORMAT(TODAY(), "DD MMMM YYYY")
+			
+			
+			```
+		lineageTag: 224c696a-0edd-41f2-be09-ec6107b1882c
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total SO Count' = DISTINCTCOUNT(PAN_INDIA_OUTWARD[SO Number])
+		lineageTag: 0f480cc0-10c0-4f9d-91de-2ae7feb7d247
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Cost per Order' = ```
+			
+			DIVIDE(
+			    [Logistics Cost_measure_outward],
+			    DISTINCTCOUNT(PAN_INDIA_OUTWARD[SO Number])
+			)
+			
+			```
+		formatString: "₹"\ #,0;#,0\ -"₹";"₹"\ #,0
+		lineageTag: 72aaed71-7c80-4c1a-b3f3-8f518b14c2ea
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure 'Logistics Cost_measure_outward' = SUM(PAN_INDIA_OUTWARD[Logistics Cost])
+		lineageTag: ffcbc63f-61c8-40c6-9e61-8246614e66be
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Cost per Item' = ```
+			
+			DIVIDE(
+			    [Logistics Cost_measure_outward],
+			    SUM(PAN_INDIA_OUTWARD[Invoice QTY])
+			)
+			
+			```
+		formatString: "₹"\ #,0;#,0\ -"₹";"₹"\ #,0
+		lineageTag: f219880d-b4d5-444c-abf4-53d050f52b9c
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure 'Logistic Cost %' = ```
+			
+			DIVIDE(
+			    [Logistics Cost_measure_outward],
+			    SUM(PAN_INDIA_OUTWARD[Invoice Value])
+			)
+			
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: fe6f41c4-4f18-4342-b2b2-dc277ace7ea9
+
+	measure 'Invoiced vs GRN %' = SUM(PAN_INDIA_OUTWARD[Invoice QTY])/SUM(PAN_INDIA_OUTWARD[GRN QTY])
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 27d7ef58-e842-4bfe-aef0-adf761267eeb
+
+	measure '% of SLA Breaches' = ```
+			
+			DIVIDE(
+			    CALCULATE(
+			        DISTINCTCOUNT(PAN_INDIA_OUTWARD[SO Number]),
+			        PAN_INDIA_OUTWARD[SLA_Breach] = "Breach"
+			    ),
+			    DISTINCTCOUNT(PAN_INDIA_OUTWARD[SO Number])
+			) 
+			
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 13601ffd-06c2-4032-8234-bee4e0ca9214
+
+	measure 'Fill Rate%' = DIVIDE(SUM(PAN_INDIA_OUTWARD[GRN QTY]),SUM(PAN_INDIA_OUTWARD[PO Quantity]))
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: d10375bc-951e-48b2-9a29-e8ee7f85bb37
+
+	measure 'Shortage %' = ```
+			
+			DIVIDE(
+			    SUM(PAN_INDIA_OUTWARD[PO Vs GRN Qty]),
+			    CALCULATE(SUM(PAN_INDIA_OUTWARD[PO Vs GRN Qty]), ALLSELECTED(PAN_INDIA_OUTWARD)),
+			    0
+			)
+			
+			
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 4f408d47-9c47-47c3-8334-75182d901413
+
+	measure Shortage_measure = SUM(PAN_INDIA_OUTWARD[PO Vs GRN Qty])
+		formatString: "₹"\ #,0;#,0\ -"₹";"₹"\ #,0
+		lineageTag: 74f982fe-8352-46a1-a4f0-0057aa5143b8
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure UnableToDeliver_Count = ```
+			
+			CALCULATE(
+			    DISTINCTCOUNT(PAN_INDIA_OUTWARD[SO Number]),
+			    PAN_INDIA_OUTWARD[Reason Bucket] = "Unable to deliver on time"
+			)
+			
+			```
+		formatString: 0
+		lineageTag: c60ab132-51bb-4bc0-8101-b839515698e5
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure %_UnableToDeliver_ByTransporter = ```
+			
+			DIVIDE(
+			    CALCULATE(
+			        DISTINCTCOUNT(PAN_INDIA_OUTWARD[SO Number]),
+			        PAN_INDIA_OUTWARD[Reason Bucket] = "Unable to deliver on time"
+			    ),
+			    CALCULATE(
+			        DISTINCTCOUNT(PAN_INDIA_OUTWARD[SO Number]),
+			        PAN_INDIA_OUTWARD[Reason Bucket] = "Unable to deliver on time",
+			        ALL(PAN_INDIA_OUTWARD[Transporter Name])
+			    ),
+			    0
+			)
+			
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 0df07831-ee2c-44c9-a4ef-a595223637ed
+
+	measure 'PO VS GRN %' = SUM(PAN_INDIA_OUTWARD[PO Quantity])/SUM(PAN_INDIA_OUTWARD[GRN QTY])
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 4363c7f5-c3c1-418f-b833-bb85d012db19
+
+	measure 'PO VS INVOICE%' = SUM(PAN_INDIA_OUTWARD[PO Quantity])/SUM(PAN_INDIA_OUTWARD[Invoice QTY])
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 4cabc24c-e1c1-4444-8d19-fd99ffd67d17
+
+	measure PO_Count_UpcomingDispatch = ```
+			
+			CALCULATE(
+			    DISTINCTCOUNT(PAN_INDIA_OUTWARD[PO Number]),
+			    FILTER(
+			        PAN_INDIA_OUTWARD,
+			        NOT ISBLANK(PAN_INDIA_OUTWARD[Appointment date]) &&
+			        ISBLANK(PAN_INDIA_OUTWARD[Dispatch Date]) &&
+			        DATEDIFF(TODAY(), PAN_INDIA_OUTWARD[Appointment date], DAY) IN {1, 2, 3}
+			    )
+			)
+			
+			```
+		lineageTag: 7cfe7b1a-d25d-43c6-b971-0eb079a9dc67
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Distinct_PO = DISTINCTCOUNT(PAN_INDIA_OUTWARD[PO Number])
+		lineageTag: b9bf45aa-b64d-404d-a181-7f67544b3ba3
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Show_Valid_SO_Filter = ```
+			
+			CALCULATE (
+			    IF (
+			        COUNTROWS (
+			            FILTER (
+			                PAN_INDIA_OUTWARD,
+			                NOT ISBLANK(PAN_INDIA_OUTWARD[SO Date]) &&
+			                ISBLANK(PAN_INDIA_OUTWARD[Appointment date]) &&
+			                DATEDIFF(PAN_INDIA_OUTWARD[SO Date], TODAY(), DAY) > 1
+			            )
+			        ) > 0,
+			        1,
+			        0
+			    )
+			)
+			
+			```
+		lineageTag: e28259b8-e624-4deb-a4ee-f810d75f111f
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Is_SO_Booked_Older_Than_1_Day_Measure = ```
+			
+			IF (
+			    MAX(PAN_INDIA_OUTWARD[Is_SO_Booked_No_Appointment]) = 1 &&
+			    MAX(PAN_INDIA_OUTWARD[Is_SO_Older_Than_1_Day]) = 1,
+			    1,
+			    0
+			)
+			
+			```
+		lineageTag: c27a38e3-2bb4-42bb-8051-44a50b0b9a17
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Fill Rate_measure' = SUM(PAN_INDIA_OUTWARD[GRN QTY])/SUM(PAN_INDIA_OUTWARD[PO Quantity])
+		lineageTag: ed0ffb24-643d-4654-a2c2-584f92302318
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'YTD Fill Rate %' = ```
+			
+			VAR CurrentDate = TODAY() - 1
+			VAR CurrentYearStart = DATE(YEAR(CurrentDate), 4, 1) 
+			
+			RETURN
+			    CALCULATE(
+			        [Fill Rate%],
+			        FILTER(
+			            ALL(Date_Table),
+			            Date_Table[Date] >= CurrentYearStart &&
+			            Date_Table[Date] <= CurrentDate
+			        )
+			    )
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: b727a71c-1cfd-4fde-9c5e-e9c07bf6e1dd
+
+	measure 'Yesterday Fill Rate %' = ```
+			
+			VAR _YesterdayDate = TODAY()-1
+			
+			
+			VAR _Result =  CALCULATE(
+			        [Fill Rate%], 
+			        FILTER(
+			            ALL('Date_Table'), 
+			            'Date_Table'[Date] = _YesterdayDate
+			        )
+			    )
+			
+			RETURN
+			IF(ISBLANK(_Result),"",_Result)
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 2c40c088-801b-4db9-a9d3-4382e85cc73f
+
+	measure 'WTD Fill Rate %' = ```
+			
+			VAR CurrentDate = TODAY() - 1 
+			VAR DayOfWeek = WEEKDAY(CurrentDate, 2) 
+			VAR WeekStartDate = CurrentDate - DayOfWeek + 1 
+			
+			RETURN
+			    CALCULATE(
+			        [Fill Rate%],
+			        FILTER(
+			            ALL('Date_Table'), 
+			            'Date_Table'[Date] >= WeekStartDate && 
+			            'Date_Table'[Date] <= CurrentDate     
+			        )
+			    )
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 55f2a8dc-c114-4f11-a25a-0d5a311c4e38
+
+	measure 'MTD Fill Rate %' = ```
+			
+			VAR CurrentDate = TODAY() - 1 
+			VAR CurrentMonthStart = DATE(YEAR(CurrentDate), MONTH(CurrentDate), 1) 
+			
+			
+			Var _Result =  CALCULATE(
+			        [Fill Rate%], 
+			        FILTER(
+			            ALL('Date_Table'), 
+			            'Date_Table'[Date] >= CurrentMonthStart && 
+			            'Date_Table'[Date] <= CurrentDate        
+			        )
+			    )
+			RETURN
+			IF(ISBLANK(_Result),"",_Result)
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: e2e3afab-deec-4037-aef6-4cd3ea591204
+
+	measure YTD_FillRate_PY = ```
+			
+			VAR TodayDate = TODAY() - 1
+			VAR CurrentYear = YEAR(TodayDate)
+			VAR CurrentMonth = MONTH(TodayDate)
+			VAR CurrentDay = DAY(TodayDate)
+			
+			
+			VAR StartOfFY_Current = 
+			    DATE(
+			        IF(CurrentMonth >= 4, CurrentYear, CurrentYear - 1),
+			        4,
+			        1
+			    )
+			
+			VAR PriorYearDate = 
+			    DATE(
+			        YEAR(StartOfFY_Current) - 1,
+			        CurrentMonth,
+			        CurrentDay
+			    )
+			
+			VAR ValidPriorYearDate = 
+			    IF(
+			        DAY(PriorYearDate) <> CurrentDay,
+			        EOMONTH(PriorYearDate, 0),
+			        PriorYearDate
+			    )
+			
+			VAR StartOfFY_Prior = 
+			    DATE(YEAR(StartOfFY_Current) - 1, 4, 1)
+			
+			RETURN
+			    CALCULATE(
+			        [Fill Rate%],
+			        FILTER(
+			            ALL(Date_Table),
+			            Date_Table[Date] >= StartOfFY_Prior &&
+			            Date_Table[Date] <= ValidPriorYearDate
+			        )
+			    )
+			
+			```
+		lineageTag: f0761129-feaf-4b93-af0d-3c3f295bbb70
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Fillrate_PY%_YTD = COALESCE(DIVIDE([YTD Fill Rate %] - [YTD_FillRate_PY],[YTD_FillRate_PY],0),0)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 0060a233-f8d2-4de4-a2e3-dba9896e40e9
+
+	measure 'overall Missed Fill Rate' = 1 - (SUM(PAN_INDIA_OUTWARD[GRN QTY]) / SUM(PAN_INDIA_OUTWARD[SO QTY]))
+		lineageTag: fbe994fd-50fc-4261-9964-f75f5d0044f8
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure %value =
+			DIVIDE([Missed_FillRate],
+			CALCULATE([Missed_FillRate],REMOVEFILTERS(PAN_INDIA_OUTWARD[Reason Bucket])))
+		lineageTag: 0c3a27b7-efbe-4247-801c-b4282227d5f8
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Total_Missed_Qty = ```
+			
+			SUMX(
+			    PAN_INDIA_OUTWARD,
+			    MAX(PAN_INDIA_OUTWARD[SO QTY] - PAN_INDIA_OUTWARD[GRN QTY], 0)
+			)
+			
+			```
+		lineageTag: 8a2ae602-79ff-4ffe-9610-08d200c33aec
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Missed_Qty_By_Reason = ```
+			
+			CALCULATE(
+			    SUMX(
+			        PAN_INDIA_OUTWARD,
+			        MAX(PAN_INDIA_OUTWARD[SO QTY] - PAN_INDIA_OUTWARD[GRN QTY], 0)
+			    ),
+			    ALLEXCEPT(PAN_INDIA_OUTWARD, PAN_INDIA_OUTWARD[Reason Bucket])
+			)
+			
+			```
+		lineageTag: c88ab280-0caa-4cf7-a51b-fa47d70039da
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Missed_Contribution_Percent = ```
+			
+			DIVIDE([Missed_Qty_By_Reason], [Total_Missed_Qty]) * [Missed_FillRate]
+			
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: bc40d28c-3b77-4ac9-9c05-fb95070de73a
+
+	measure Missed_FillRate =
+			
+			DIVIDE(
+			    SUM(PAN_INDIA_OUTWARD[SO QTY]) - SUM(PAN_INDIA_OUTWARD[GRN QTY]),
+			    SUM(PAN_INDIA_OUTWARD[SO QTY])
+			)
+		lineageTag: 062bc44a-68d3-4dbd-a613-b96c25681226
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure '% of Total Missed Fill Rate' =
+			
+			DIVIDE (
+			    SUM ( PAN_INDIA_OUTWARD[Missed_FillRate_column] ),
+			    CALCULATE ( SUM ( PAN_INDIA_OUTWARD[Missed_FillRate_column]  ), ALLSELECTED  ( 'PAN_INDIA_OUTWARD'[Reason Bucket] ) )
+			)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 5fb3d1c9-2cb4-43e8-948f-d0ec88033ad6
+
+	measure Missed_Quantity =
+			
+			SUM(PAN_INDIA_OUTWARD[PO Quantity]) - SUM(PAN_INDIA_OUTWARD[GRN QTY])
+		lineageTag: eeaf8c39-cfc6-4cf8-afec-d172a6ddc3d9
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Total_SO_QTY_Overall = ```
+			
+			CALCULATE(
+			    SUM(PAN_INDIA_OUTWARD[SO QTY]),
+			    REMOVEFILTERS(PAN_INDIA_OUTWARD) 
+			)
+			```
+		lineageTag: e9dd60c8-29e0-4133-992f-a3cf90720cdc
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Missed_FillRate_Contribution = ```
+			
+			DIVIDE(
+			    [Missed_Quantity],            
+			    [Total_SO_QTY_Overall]          
+			)
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 509d70e6-8f87-4451-941b-d1362a302742
+
+	measure 'Missed-Fill Rate %' = ```
+			1- [Fill Rate%]
+			
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: a64f9bec-cc9e-462e-84a4-5a5e7386e227
+
+	measure 'Fill Rate % vs Overall' =
+			
+			DIVIDE (
+			    [Fill Rate%],
+			    CALCULATE (
+			        [Fill Rate%],
+			        REMOVEFILTERS('PAN_INDIA_OUTWARD')
+			    ),
+			    0
+			)
+		lineageTag: 47e30913-70ba-4afe-9d8e-feba5492db1e
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Missed Fill % by Reason (Proportional)' = ```
+			
+			VAR TotalMissedQty = 
+			    CALCULATE(
+			        SUM(PAN_INDIA_OUTWARD[SO QTY]) - SUM(PAN_INDIA_OUTWARD[GRN QTY]),
+			        REMOVEFILTERS(PAN_INDIA_OUTWARD[Reason Bucket])
+			    )
+			
+			VAR ThisReasonMissedQty = 
+			   [Missed-Fill Rate %]
+			
+			RETURN 
+			DIVIDE(ThisReasonMissedQty, TotalMissedQty, 0) 
+			
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 23aecda0-b1ce-4d51-8a43-b2b779b89ccc
+
+	measure 'Fulfilled %' = ```
+			
+			DIVIDE(SUM('PAN_INDIA_OUTWARD'[GRN QTY]), SUM('PAN_INDIA_OUTWARD'[PO Quantity]))
+			
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 6d8f412e-de23-4a58-b90c-d6d07011fb01
+
+	measure 'Non Fulfilled %' = ```
+			
+			1 - [Fulfilled %]
+			
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 201cd16e-7bc2-4887-a1ae-a36f3b06be3e
+
+	measure 'Total Missed Qty' = ```
+			
+			CALCULATE([Missed_Quantity], REMOVEFILTERS(PAN_INDIA_OUTWARD[Reason Bucket]))
+			
+			```
+		lineageTag: bb0e82a2-8939-4eac-b5f7-4448c23c8f12
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Missed % by Reason' = ```
+			
+			DIVIDE([Missed_Quantity], [Total Missed Qty])
+			
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 9ddb8b28-b9f3-4fc1-ab9f-8823af66af3e
+
+	measure Is_SO_Date = ```
+			
+			IF (
+			    MAX('Date_Table'[Date]) IN VALUES(PAN_INDIA_OUTWARD[SO Date]),
+			    1,
+			    0
+			)
+			
+			
+			```
+		lineageTag: daae6c5d-adb2-4b1b-ab29-13f26f2de8bc
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure TotalMissed = ```
+			
+			CALCULATE(
+			    [Missed_Quantity], 
+			    REMOVEFILTERS(PAN_INDIA_OUTWARD[Reason Bucket])
+			)
+			
+			```
+		lineageTag: 6c470f23-6af3-48e0-8ea7-b5c8ddf18ed6
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Missed_FillRate_ReasonNormalized = ```
+			
+			VAR TotalMissed = 
+			    CALCULATE(
+			        [Missed_Quantity], 
+			        REMOVEFILTERS(PAN_INDIA_OUTWARD[Reason Bucket])
+			    )
+			
+			RETURN 
+			DIVIDE([Missed_Quantity], TotalMissed)
+			
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 6bcc487f-4917-4be9-b478-748515d5e820
+
+	measure Show_If_NonFulfilled = ```
+			
+			IF (
+			    [Non Fulfilled %] > 0,
+			    1,
+			    0
+			)
+			
+			```
+		lineageTag: 0e574578-e646-4eb0-8d7f-3ad2e8ce224e
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure NonFulfilled%_Split_By_Reason = ```
+			
+			VAR TotalMissedQty =
+			    CALCULATE(
+			        [Missed_Quantity],
+			        all(PAN_INDIA_OUTWARD[Reason Bucket],PAN_INDIA_OUTWARD[Remarks if any Short GRN]),PAN_INDIA_OUTWARD[PO Date]
+			    )
+			
+			VAR ThisReasonMissedQty = [Missed_Quantity]
+			
+			VAR TotalNonFulfilledPct = 
+			    CALCULATE(
+			        [Non Fulfilled %],
+			       all(PAN_INDIA_OUTWARD[Reason Bucket],PAN_INDIA_OUTWARD[Remarks if any Short GRN]),PAN_INDIA_OUTWARD[PO Date]
+			    )
+			
+			RETURN 
+			DIVIDE(ThisReasonMissedQty, TotalMissedQty) * TotalNonFulfilledPct
+			
+			
+			
+			```
+		lineageTag: 1fa8edbb-c055-425c-8973-4750c1c2fe8e
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Total_Missed_Quantity%_Test =
+			
+			Var _Total = CALCULATE(
+			                        [Missed_Quantity]
+			                        ,ALL(PAN_INDIA_OUTWARD[Reason Bucket],PAN_INDIA_OUTWARD[Remarks if any Short GRN]))
+			
+			Var _Missed = [Missed_Quantity]
+			RETURN
+			IF (
+			    HASONEVALUE ( PAN_INDIA_OUTWARD[Reason Bucket] )
+			        || HASONEVALUE ( PAN_INDIA_OUTWARD[Remarks if any Short GRN] ),
+			    -- Row level: calculate % normally
+			    DIVIDE (
+			        [Missed_Quantity],
+			        CALCULATE (
+			            [Missed_Quantity],
+			            ALL ( PAN_INDIA_OUTWARD[Reason Bucket], PAN_INDIA_OUTWARD[Remarks if any Short GRN] )
+			        )
+			    ),
+			    -- Subtotal/Total row: add up child percentages
+			    SUMX (
+			        VALUES ( PAN_INDIA_OUTWARD[Reason Bucket] ),
+			        DIVIDE (
+			            [Missed_Quantity],
+			            CALCULATE (
+			                [Missed_Quantity],
+			                ALL ( PAN_INDIA_OUTWARD[Reason Bucket], PAN_INDIA_OUTWARD[Remarks if any Short GRN] )
+			            )
+			        )
+			    )
+			)
+			//  DIVIDE(_Missed,_Total)
+			// _Total
+		formatString: 0.000%;-0.000%;0.000%
+		lineageTag: be83b57d-e897-4364-b29d-71016a910474
+
+	measure 'Total test' = ```
+			
+			Var a =  [Missed_Quantity]
+			Var b = CALCULATE (
+			            [Missed_Quantity],
+			            ALL (  PAN_INDIA_OUTWARD[Remarks if any Short GRN] )
+			        )
+			
+			RETURN 
+			    
+			    DIVIDE ( a,b)
+			   
+			
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 93cb7d1b-5222-44a3-86bb-0751f4401684
+
+	measure Test = ```
+			
+			Var a =  [Missed_Quantity]
+			Var b = CALCULATE (
+			            [Missed_Quantity],
+			            ALL ( PAN_INDIA_OUTWARD[Reason Bucket], PAN_INDIA_OUTWARD[Remarks if any Short GRN] )
+			        )
+			
+			RETURN a
+			    
+			    // DIVIDE ( a,b)
+			   
+			
+			```
+		lineageTag: 3a35faf4-4703-4bff-b244-e74aaf5994ed
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total GRN QTY' = SUM(PAN_INDIA_OUTWARD[GRN QTY])
+		lineageTag: 19468749-b44c-483a-9fed-1e1119a125c9
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total PO Quantity1' = sum( PAN_INDIA_OUTWARD[PO Quantity])
+		lineageTag: 9644520e-f317-4f85-9358-23d730fcaf40
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Test1 = ```
+			
+			VAR _TotalMissed =
+			    CALCULATE (
+			         [Missed_Quantity] ,
+			        ALL ( PAN_INDIA_OUTWARD )
+			    )
+			VAR _CurrentMissed =
+			    [Missed_Quantity] 
+			RETURN
+			IF (
+			    ISINSCOPE ( PAN_INDIA_OUTWARD[Remarks if any Short GRN] ),
+			    DIVIDE ( _CurrentMissed, _TotalMissed ),
+			    SUMX (
+			        VALUES ( PAN_INDIA_OUTWARD[Remarks if any Short GRN] ),
+			        DIVIDE (
+			            [Missed_Quantity] ,
+			            _TotalMissed
+			        )
+			    )
+			)
+			```
+		lineageTag: 0671cb0b-b29a-4969-8a72-b706e66926df
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure NonFulfilled%_Split_By_SubReason = ```
+			
+			VAR TotalMissedQty =
+			    CALCULATE(
+			        [Missed_Quantity],
+			        all(PAN_INDIA_OUTWARD[Reason Bucket],PAN_INDIA_OUTWARD[Remarks if any Short GRN])
+			    )
+			
+			VAR ThisReasonMissedQty = [Missed_Quantity]
+			
+			VAR TotalNonFulfilledPct = 
+			    CALCULATE(
+			        [Non Fulfilled %],
+			       all(PAN_INDIA_OUTWARD[Reason Bucket],PAN_INDIA_OUTWARD[Remarks if any Short GRN])
+			    )
+			
+			RETURN 
+			DIVIDE(ThisReasonMissedQty, TotalMissedQty) * TotalNonFulfilledPct
+			
+			```
+		lineageTag: ee600cec-8f28-45bc-a4be-059b05f922c8
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'MTD Sales' = ```
+			
+			VAR CurrentDate = TODAY() - 1 
+			VAR CurrentMonthStart = DATE(YEAR(CurrentDate), MONTH(CurrentDate), 1) 
+			
+			VAR _Result = 
+			    CALCULATE(
+			        SUM(PAN_INDIA_OUTWARD[Invoice QTY]), 
+			        FILTER(
+			            ALL('Date_Table'), 
+			            'Date_Table'[Date] >= CurrentMonthStart && 
+			            'Date_Table'[Date] <= CurrentDate        
+			        )
+			    )
+			
+			RETURN
+			IF(ISBLANK(_Result),"",_Result)
+			```
+		formatString: "₹"\ #,0.0;#,0.0\ -"₹";"₹"\ #,0.0
+		lineageTag: 9e47da84-65d3-4924-876a-137e26a0217b
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure 'YTD Sales' = ```
+			
+			VAR CurrentDate = TODAY() - 1
+			VAR CurrentYearStart = DATE(YEAR(CurrentDate), 4, 1) 
+			
+			RETURN
+			    CALCULATE(
+			        SUM(PAN_INDIA_OUTWARD[Invoice QTY]),
+			        FILTER(
+			            ALL(Date_Table),
+			            Date_Table[Date] >= CurrentYearStart &&
+			            Date_Table[Date] <= CurrentDate
+			        )
+			    )
+			```
+		formatString: "₹"\ #,0.0;#,0.0\ -"₹";"₹"\ #,0.0
+		lineageTag: 5f61b457-2d64-4b0e-9215-23a026ec97d1
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure 'Yesterday sales' = ```
+			
+			VAR _YesterdayDate = TODAY()-1
+			
+			VAR _Result = 
+			    CALCULATE(
+			        SUM(PAN_INDIA_OUTWARD[Invoice QTY]), 
+			        FILTER(
+			            ALL('Date_Table'), 
+			            'Date_Table'[Date] = _YesterdayDate
+			        )
+			    )
+			RETURN
+			IF(ISBLANK(_Result),"",_Result)
+			```
+		formatString: "₹"\ #,0.0;#,0.0\ -"₹";"₹"\ #,0.0
+		lineageTag: 118c942e-2ea1-48b5-902d-f7f9b1309456
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure 'OTIF Orders%' =
+			
+			DIVIDE(
+			    CALCULATE(
+			        DISTINCTCOUNT(PAN_INDIA_OUTWARD[Invoice Number]),
+			        PAN_INDIA_OUTWARD[Delivery Date] <= PAN_INDIA_OUTWARD[Appointment Date],
+			        PAN_INDIA_OUTWARD[GRN QTY] = PAN_INDIA_OUTWARD[PO Quantity]
+			    ),
+			    DISTINCTCOUNT(PAN_INDIA_OUTWARD[Invoice Number])
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 7873e77a-8053-4f66-8210-1d52365fbe80
+
+	measure 'MTD OTIF' = ```
+			
+			VAR CurrentDate = TODAY() - 1 
+			VAR CurrentMonthStart = DATE(YEAR(CurrentDate), MONTH(CurrentDate), 1) 
+			VAR _Result = 
+			    CALCULATE(
+			        [OTIF Orders%], 
+			        FILTER(
+			            ALL('Date_Table'), 
+			            'Date_Table'[Date] >= CurrentMonthStart && 
+			            'Date_Table'[Date] <= CurrentDate        
+			        )
+			    )
+			
+			RETURN
+			IF(ISBLANK(_Result),"",_Result)
+			```
+		lineageTag: 092b9ce8-03e6-4340-a4ff-0505c48fb257
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'YTD OTIF' = ```
+			
+			VAR CurrentDate = TODAY() - 1
+			VAR CurrentYearStart = DATE(YEAR(CurrentDate), 4, 1) 
+			
+			RETURN
+			    CALCULATE(
+			        [OTIF Orders%],
+			        FILTER(
+			            ALL(Date_Table),
+			            Date_Table[Date] >= CurrentYearStart &&
+			            Date_Table[Date] <= CurrentDate
+			        )
+			    )
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: bc7e2d51-2d3a-4afd-b817-83c1a8410bc6
+
+	measure 'Yesterday sales OTIF' = ```
+			
+			VAR _YesterdayDate = TODAY()-1
+			
+			VAR _Result = 
+			    CALCULATE(
+			        [OTIF Orders%], 
+			        FILTER(
+			            ALL('Date_Table'), 
+			            'Date_Table'[Date] = _YesterdayDate
+			        )
+			    )
+			
+			RETURN
+			IF(ISBLANK(_Result),"",_Result)
+			```
+		lineageTag: de64a81f-6fa1-4f58-9175-2742e3c6b3c4
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Reason Shortage %' = ```
+			
+			DIVIDE(
+			    SUM('PAN_INDIA_OUTWARD'[PO Quantity]) - SUM('PAN_INDIA_OUTWARD'[GRN QTY]),
+			    SUM('PAN_INDIA_OUTWARD'[PO Quantity])
+			)
+			
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: db8c62d4-5fb6-4389-9548-5f6a825a369c
+
+	measure 'Shortage Qty' = ```
+			
+			SUM('PAN_INDIA_OUTWARD'[PO Quantity]) - SUM('PAN_INDIA_OUTWARD'[GRN QTY])
+			
+			```
+		lineageTag: 71991a61-45ee-4e1f-b0e1-49e2051d2f91
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Breached POs' =
+			
+			CALCULATE(
+			    DISTINCTCOUNT(PAN_INDIA_OUTWARD[PO Number]),
+			    PAN_INDIA_OUTWARD[SLA_Breach] = "Breach"
+			)
+		lineageTag: 2fccd443-b066-4972-b00e-bd8e18dae197
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'InTime %' = DIVIDE([Breached POs], DISTINCTCOUNT(PAN_INDIA_OUTWARD[PO Number]))
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 36b7f300-800a-450c-b672-417ae2e26ea4
+
+	measure 'MTD PO In time%' = ```
+			
+			VAR CurrentDate = TODAY() - 1 
+			VAR CurrentMonthStart = DATE(YEAR(CurrentDate), MONTH(CurrentDate), 1) 
+			
+			VAR _Result =     CALCULATE(
+			        [InTime %], 
+			        FILTER(
+			            ALL('Date_Table'), 
+			            'Date_Table'[Date] >= CurrentMonthStart && 
+			            'Date_Table'[Date] <= CurrentDate        
+			        )
+			    )
+			
+			RETURN
+			IF(ISBLANK(_Result), "",_Result)
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: b218af86-41fd-4b0c-a8c2-eac019506654
+
+	measure 'YTD In Time PO' = ```
+			
+			VAR CurrentDate = TODAY() - 1
+			VAR CurrentYearStart = DATE(YEAR(CurrentDate), 4, 1) 
+			
+			RETURN
+			    CALCULATE(
+			        [InTime %],
+			        FILTER(
+			            ALL(Date_Table),
+			            Date_Table[Date] >= CurrentYearStart &&
+			            Date_Table[Date] <= CurrentDate
+			        )
+			    )
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 2d3bb361-2ea6-4b70-b306-a601824b5e76
+
+	measure 'Yesterday In time PO' = ```
+			
+			VAR _YesterdayDate = TODAY()-1
+			
+			VAR _Result = 
+			    CALCULATE(
+			        [InTime %], 
+			        FILTER(
+			            ALL('Date_Table'), 
+			            'Date_Table'[Date] = _YesterdayDate
+			        )
+			    )
+			
+			RETURN
+			IF(ISBLANK(_Result),"",_Result)
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: a6194d9d-75b6-4eab-bcf0-e3bf349866db
+
+	measure 'Prev Week' = ```
+			
+			VAR maxYear =
+			    CALCULATE ( MAX ( 'PAN_INDIA_OUTWARD'[Year] ), ALL ( 'PAN_INDIA_OUTWARD' ) )
+			VAR maxWeek =
+			    CALCULATE ( MAX ( 'PAN_INDIA_OUTWARD'[Week Number (Mon-Sun)] ), ALL ( 'PAN_INDIA_OUTWARD' ) )
+			RETURN
+			IF ( maxWeek = 1, 
+			    CALCULATE (
+			        MAX ( 'PAN_INDIA_OUTWARD'[Week Number (Mon-Sun)] ),
+			        FILTER ( ALL ( 'PAN_INDIA_OUTWARD' ), 'PAN_INDIA_OUTWARD'[Year] = maxYear - 1 )
+			    ), 
+			    maxWeek - 1
+			)
+			
+			
+			```
+		lineageTag: cda96f49-317f-443c-9e5b-5dd5086a3b5a
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Prev Year' =
+			
+			VAR maxYear =
+			    CALCULATE ( MAX ( 'PAN_INDIA_OUTWARD'[Year] ), ALL ( 'PAN_INDIA_OUTWARD' ) )
+			VAR maxWeek =
+			    CALCULATE ( MAX ( 'PAN_INDIA_OUTWARD'[Week Number (Mon-Sun)] ), ALL ( 'PAN_INDIA_OUTWARD' ) )
+			RETURN IF ( maxWeek = 1, maxYear - 1, maxYear )
+		lineageTag: f995449f-0fe3-4abf-95f7-091bb0a0b78e
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Last Week Fillrate_%' = ```
+			
+			VAR CurrentYear = YEAR ( TODAY() )
+			VAR CurrentWeek = WEEKNUM ( TODAY(), 2 )   -- Monday = start of week
+			VAR PrevWeek =
+			    IF ( CurrentWeek = 1,
+			        MAXX ( FILTER ( ALL ( 'PAN_INDIA_OUTWARD' ), 'PAN_INDIA_OUTWARD'[Year] = CurrentYear - 1 ), 'PAN_INDIA_OUTWARD'[Week Number (Mon-Sun)] ),
+			        CurrentWeek - 1
+			    )
+			VAR PrevYear = IF ( CurrentWeek = 1, CurrentYear - 1, CurrentYear )
+			RETURN
+			DIVIDE (
+			    CALCULATE (
+			        SUM ( 'PAN_INDIA_OUTWARD'[GRN QTY] ),
+			        KEEPFILTERS ( 'PAN_INDIA_OUTWARD'[Year] = PrevYear ),
+			        KEEPFILTERS ( 'PAN_INDIA_OUTWARD'[Week Number (Mon-Sun)] = PrevWeek )
+			    ),
+			    CALCULATE (
+			        SUM ( 'PAN_INDIA_OUTWARD'[PO Quantity] ),
+			        KEEPFILTERS ( 'PAN_INDIA_OUTWARD'[Year] = PrevYear ),
+			        KEEPFILTERS ( 'PAN_INDIA_OUTWARD'[Week Number (Mon-Sun)] = PrevWeek )
+			    )
+			)
+			
+			
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: bf4f00d1-c963-4885-838e-a0ebe10c4ffd
+
+	measure Fillrate_value% = DIVIDE(SUM(PAN_INDIA_OUTWARD[PO Value]),SUM(PAN_INDIA_OUTWARD[Invoice Value]))
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 0f05e01d-5bba-4e23-b85d-8e0a8132090f
+
+	measure 'MTD Fill Rate_value%' = ```
+			
+			VAR CurrentDate = TODAY() - 1 
+			VAR CurrentMonthStart = DATE(YEAR(CurrentDate), MONTH(CurrentDate), 1) 
+			
+			VAR _Result = 
+			    CALCULATE(
+			        [Fillrate_value%], 
+			        FILTER(
+			            ALL('Date_Table'), 
+			            'Date_Table'[Date] >= CurrentMonthStart && 
+			            'Date_Table'[Date] <= CurrentDate        
+			        )
+			    )
+			
+			RETURN
+			IF(ISBLANK(_Result),"",_Result)
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 87863c86-c35d-4d58-bacb-5eaa50c20e41
+
+	measure 'YTD Fill Rate_value %' = ```
+			
+			VAR CurrentDate = TODAY() - 1
+			VAR CurrentYearStart = DATE(YEAR(CurrentDate), 4, 1) 
+			
+			RETURN
+			    CALCULATE(
+			        [Fillrate_value%],
+			        FILTER(
+			            ALL(Date_Table),
+			            Date_Table[Date] >= CurrentYearStart &&
+			            Date_Table[Date] <= CurrentDate
+			        )
+			    )
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 3b4326a0-53ce-41b2-9dc2-ae8dd632ff1f
+
+	measure 'Yesterday Fill Rate_value %' = ```
+			
+			VAR _YesterdayDate = TODAY()-1
+			
+			VAR _Result = 
+			    CALCULATE(
+			        [Fillrate_value%], 
+			        FILTER(
+			            ALL('Date_Table'), 
+			            'Date_Table'[Date] = _YesterdayDate
+			        )
+			    )
+			
+			RETURN
+			IF(ISBLANK(_Result),"",_Result)
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: cd526401-3546-4e4d-bd08-1065bcff77c5
+
+	measure Fulfilled_value% = ```
+			DIVIDE(
+			    SUM(PAN_INDIA_OUTWARD[Invoice Value]),  
+			    SUM(PAN_INDIA_OUTWARD[PO Value])                                    
+			) 
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 9beca1b7-0fd8-4799-8cee-fe3841f9b1da
+
+	measure NonFulfilled%_Split_By_Reason_Line = ```
+			
+			// VAR TotalMissedQty =
+			//     CALCULATE(
+			//         [Missed_Quantity],
+			//         ALLEXCEPT(PAN_INDIA_OUTWARD, PAN_INDIA_OUTWARD[PO Date])
+			//     )
+			
+			// VAR ThisReasonMissedQty = [Missed_Quantity]
+			
+			// VAR TotalNonFulfilledPct =
+			//     CALCULATE(
+			//         [Non Fulfilled %],
+			//         ALLEXCEPT(PAN_INDIA_OUTWARD, PAN_INDIA_OUTWARD[PO Date])
+			//     )
+			
+			// RETURN
+			// DIVIDE(ThisReasonMissedQty, TotalMissedQty, 0) * TotalNonFulfilledPct
+			
+			VAR ThisReasonMissedQty = [Missed_Quantity]
+			
+			VAR TotalMissedQty =
+			    CALCULATE(
+			        [Missed_Quantity],
+			        ALL(PAN_INDIA_OUTWARD)   -- removes all filters from this table
+			    )
+			
+			VAR TotalNonFulfilledPct =
+			    CALCULATE(
+			        [Non Fulfilled %],
+			        ALL(PAN_INDIA_OUTWARD)   -- removes all filters from this table
+			    )
+			
+			RETURN
+			DIVIDE(ThisReasonMissedQty, TotalMissedQty, 0) * TotalNonFulfilledPct
+			
+			```
+		lineageTag: 19821482-29ad-48b8-bd51-96e71464be06
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Non Fulfilled%_value' = 1=[Fulfilled_value%]
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 128a3d8f-69a9-47ec-adbf-8068c4d52fd6
+
+	measure 'Missed Value' = SUM(PAN_INDIA_OUTWARD[PO Value])-SUM(PAN_INDIA_OUTWARD[Invoice Value])
+		lineageTag: 6f7fc054-9d35-4910-bc63-f51db1bab500
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure NonFulfilled%_Split_By_SubReason_Line_value =
+			
+			
+			VAR TotalMissedQty =
+			    CALCULATE(
+			        [Missed Value],
+			        ALLEXCEPT(PAN_INDIA_OUTWARD, PAN_INDIA_OUTWARD[PO Date])
+			    )
+			
+			VAR ThisReasonMissedQty = [Missed Value]
+			
+			VAR TotalNonFulfilledPct =
+			    CALCULATE(
+			        [Non Fulfilled%_value],
+			        ALLEXCEPT(PAN_INDIA_OUTWARD, PAN_INDIA_OUTWARD[PO Date])
+			    )
+			
+			RETURN
+			DIVIDE(ThisReasonMissedQty, TotalMissedQty, 0) * TotalNonFulfilledPct
+		lineageTag: d404ac68-ed46-4d79-9d77-cb3db7362689
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Last Week Fillrate_%_value' = ```
+			
+			VAR CurrentYear = YEAR ( TODAY() )
+			VAR CurrentWeek = WEEKNUM ( TODAY(), 2 )   
+			VAR PrevWeek =
+			    IF ( CurrentWeek = 1,
+			        MAXX ( FILTER ( ALL ( 'PAN_INDIA_OUTWARD' ), 'PAN_INDIA_OUTWARD'[Year] = CurrentYear - 1 ), 'PAN_INDIA_OUTWARD'[Week Number (Mon-Sun)] ),
+			        CurrentWeek - 1
+			    )
+			VAR PrevYear = IF ( CurrentWeek = 1, CurrentYear - 1, CurrentYear )
+			RETURN
+			DIVIDE (
+			    CALCULATE (
+			        SUM ( 'PAN_INDIA_OUTWARD'[PO Value] ),
+			        KEEPFILTERS ( 'PAN_INDIA_OUTWARD'[Year] = PrevYear ),
+			        KEEPFILTERS ( 'PAN_INDIA_OUTWARD'[Week Number (Mon-Sun)] = PrevWeek )
+			    ),
+			    CALCULATE (
+			        SUM ( 'PAN_INDIA_OUTWARD'[Invoice Value] ),
+			        KEEPFILTERS ( 'PAN_INDIA_OUTWARD'[Year] = PrevYear ),
+			        KEEPFILTERS ( 'PAN_INDIA_OUTWARD'[Week Number (Mon-Sun)] = PrevWeek )
+			    )
+			)
+			
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 3dd6ff2d-f43c-46db-bf32-00efccacdbf9
+
+	measure 'Total Missed Qty per Reason' =
+			
+			CALCULATE(
+			    [Missed_Quantity],
+			    ALL(PAN_INDIA_OUTWARD[Reason Bucket])
+			)
+		lineageTag: f85f4f74-c09d-43b9-8df7-ca3070d00032
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'OTIF Orders' = ```
+			
+			CALCULATE(
+			        DISTINCTCOUNT(PAN_INDIA_OUTWARD[Invoice Number]),
+			        PAN_INDIA_OUTWARD[Delivery Date] <= PAN_INDIA_OUTWARD[Appointment Date],
+			        PAN_INDIA_OUTWARD[GRN QTY] = PAN_INDIA_OUTWARD[PO Quantity]
+			)
+			
+			```
+		lineageTag: 1c1e88fe-37bb-4367-9194-c31c01c4ef6e
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Fulfilled' = [Fulfilled %]+[Non Fulfilled %]
+		lineageTag: b7cef5f8-4e0e-4979-a6dd-9b238eb37581
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total NonFulfilledTooltip' = ```
+			
+			
+			    CALCULATE(
+			        [NonFulfilled%_Split_By_Reason_Line],
+			        REMOVEFILTERS(PAN_INDIA_OUTWARD[Reason Bucket])
+			    )
+			
+			```
+		lineageTag: 12a58fcb-1083-426a-a870-52359f7d1d94
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Total_NonFulfilled%BySubReason_Tooltip =
+			
+			CALCULATE([NonFulfilled%_Split_By_SubReason_Line_value], REMOVEFILTERS(PAN_INDIA_OUTWARD[Reason Bucket]))
+		lineageTag: b57db1b8-0ce4-435b-8228-69677c897ba7
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'PM-MTD FillRate' = ```
+			
+			VAR CurrentDate = TODAY() - 1
+			VAR CurrentMonthStart = DATE(YEAR(CurrentDate), MONTH(CurrentDate), 1)
+			VAR DayNumber = DAY(CurrentDate)
+			
+			VAR PriorMonthStart = EDATE(CurrentMonthStart, -1)
+			VAR PriorMonthEnd = DATE(YEAR(PriorMonthStart), MONTH(PriorMonthStart), DayNumber)
+			
+			VAR Result =
+			    CALCULATE(
+			        [Fill Rate%],
+			        FILTER(
+			            ALL(Date_Table),
+			            Date_Table[Date] >= PriorMonthStart &&
+			            Date_Table[Date] <= PriorMonthEnd
+			        )
+			    )
+			
+			RETURN
+			IF(ISBLANK(Result), "", Result)
+			
+			
+			```
+		lineageTag: a95c6410-dd72-4615-a00f-87aeb086bc95
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'PM-MTD Sales' = ```
+			
+			VAR CurrentDate = TODAY() - 1
+			VAR CurrentMonthStart = DATE(YEAR(CurrentDate), MONTH(CurrentDate), 1)
+			VAR DayNumber = DAY(CurrentDate)
+			
+			VAR PriorMonthStart = EDATE(CurrentMonthStart, -1)
+			VAR PriorMonthEnd = DATE(YEAR(PriorMonthStart), MONTH(PriorMonthStart), DayNumber)
+			
+			VAR Result =
+			    CALCULATE(
+			        SUM(PAN_INDIA_OUTWARD[Invoice QTY]),
+			        FILTER(
+			            ALL(Date_Table),
+			            Date_Table[Date] >= PriorMonthStart &&
+			            Date_Table[Date] <= PriorMonthEnd
+			        )
+			    )
+			
+			RETURN
+			IF(ISBLANK(Result), "", Result)
+			
+			
+			```
+		formatString: "₹"\ #,0.00;#,0.00\ -"₹";"₹"\ #,0.00
+		lineageTag: 23e9fe0a-95a1-45b6-a35c-aa218a587f9d
+
+		annotation PBI_FormatHint = {"currencyCulture":"as-IN"}
+
+	measure 'PM-MTD OTIF' = ```
+			
+			VAR CurrentDate = TODAY() - 1
+			VAR CurrentMonthStart = DATE(YEAR(CurrentDate), MONTH(CurrentDate), 1)
+			VAR DayNumber = DAY(CurrentDate)
+			
+			VAR PriorMonthStart = EDATE(CurrentMonthStart, -1)
+			VAR PriorMonthEnd = DATE(YEAR(PriorMonthStart), MONTH(PriorMonthStart), DayNumber)
+			
+			VAR Result =
+			    CALCULATE(
+			        [OTIF Orders%],
+			        FILTER(
+			            ALL(Date_Table),
+			            Date_Table[Date] >= PriorMonthStart &&
+			            Date_Table[Date] <= PriorMonthEnd
+			        )
+			    )
+			
+			RETURN
+			IF(ISBLANK(Result), "", Result)
+			
+			
+			```
+		lineageTag: bf4184bf-f2a9-4f40-b8d9-13d1fbd9800d
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'PM-MTD Breach %' = ```
+			
+			VAR CurrentDate = TODAY() - 1
+			VAR CurrentMonthStart = DATE(YEAR(CurrentDate), MONTH(CurrentDate), 1)
+			VAR DayNumber = DAY(CurrentDate)
+			
+			VAR PriorMonthStart = EDATE(CurrentMonthStart, -1)
+			VAR PriorMonthEnd = DATE(YEAR(PriorMonthStart), MONTH(PriorMonthStart), DayNumber)
+			
+			VAR Result =
+			    CALCULATE(
+			        [InTime %],
+			        FILTER(
+			            ALL(Date_Table),
+			            Date_Table[Date] >= PriorMonthStart &&
+			            Date_Table[Date] <= PriorMonthEnd
+			        )
+			    )
+			
+			RETURN
+			IF(ISBLANK(Result), "", Result)
+			
+			
+			```
+		lineageTag: eb66afa5-faf6-4a58-87af-a14aebda9ea4
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure '% PM-MTD FillRate %' = ```
+			
+			VAR CurrentDate = TODAY() - 1
+			VAR CurrentMonthStart = DATE(YEAR(CurrentDate), MONTH(CurrentDate), 1)
+			VAR DayNumber = DAY(CurrentDate)
+			
+			VAR PriorMonthStart = EDATE(CurrentMonthStart, -1)
+			VAR PriorMonthEnd = DATE(YEAR(PriorMonthStart), MONTH(PriorMonthStart), DayNumber)
+			
+			-- MTD Value for current month
+			VAR MTD_Value =
+			    COALESCE(
+			        CALCULATE(
+			            [Fill Rate%],
+			            FILTER(
+			                ALL(Date_Table),
+			                Date_Table[Date] >= CurrentMonthStart &&
+			                Date_Table[Date] <= CurrentDate
+			            )
+			        ),
+			        0
+			    )
+			
+			-- Prior Month Value
+			VAR PM_Value =
+			    COALESCE(
+			        CALCULATE(
+			            [Fill Rate%],
+			            FILTER(
+			                ALL(Date_Table),
+			                Date_Table[Date] >= PriorMonthStart &&
+			                Date_Table[Date] <= PriorMonthEnd
+			            )
+			        ),
+			        0
+			    )
+			
+			RETURN
+			IF(
+			    PM_Value <> 0,
+			    (MTD_Value - PM_Value) / PM_Value,
+			    0
+			)
+			
+			```
+		lineageTag: 66d12771-2dab-419e-bae7-ff6ec8b77a51
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure '% PM-MTD Sales' = ```
+			
+			VAR CurrentDate = TODAY() - 1
+			VAR CurrentMonthStart = DATE(YEAR(CurrentDate), MONTH(CurrentDate), 1)
+			VAR DayNumber = DAY(CurrentDate)
+			
+			VAR PriorMonthStart = EDATE(CurrentMonthStart, -1)
+			VAR PriorMonthEnd = DATE(YEAR(PriorMonthStart), MONTH(PriorMonthStart), DayNumber)
+			
+			-- MTD Value for current month
+			VAR MTD_Value =
+			    COALESCE(
+			        CALCULATE(
+			            SUM(PAN_INDIA_OUTWARD[Invoice QTY]),
+			            FILTER(
+			                ALL(Date_Table),
+			                Date_Table[Date] >= CurrentMonthStart &&
+			                Date_Table[Date] <= CurrentDate
+			            )
+			        ),
+			        0
+			    )
+			
+			-- Prior Month Value
+			VAR PM_Value =
+			    COALESCE(
+			        CALCULATE(
+			            SUM(PAN_INDIA_OUTWARD[Invoice QTY]),
+			            FILTER(
+			                ALL(Date_Table),
+			                Date_Table[Date] >= PriorMonthStart &&
+			                Date_Table[Date] <= PriorMonthEnd
+			            )
+			        ),
+			        0
+			    )
+			
+			RETURN
+			IF(
+			    PM_Value <> 0,
+			    (MTD_Value - PM_Value) / PM_Value,
+			    0
+			)
+			
+			```
+		lineageTag: e69266db-18ed-4603-a883-2312e2ebd8dc
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure '% PM-MTD OTIF %' = ```
+			
+			VAR CurrentDate = TODAY() - 1
+			VAR CurrentMonthStart = DATE(YEAR(CurrentDate), MONTH(CurrentDate), 1)
+			VAR DayNumber = DAY(CurrentDate)
+			
+			VAR PriorMonthStart = EDATE(CurrentMonthStart, -1)
+			VAR PriorMonthEnd = DATE(YEAR(PriorMonthStart), MONTH(PriorMonthStart), DayNumber)
+			
+			-- MTD Value for current month
+			VAR MTD_Value =
+			    COALESCE(
+			        CALCULATE(
+			            [OTIF Orders%],
+			            FILTER(
+			                ALL(Date_Table),
+			                Date_Table[Date] >= CurrentMonthStart &&
+			                Date_Table[Date] <= CurrentDate
+			            )
+			        ),
+			        0
+			    )
+			
+			-- Prior Month Value
+			VAR PM_Value =
+			    COALESCE(
+			        CALCULATE(
+			            [OTIF Orders%],
+			            FILTER(
+			                ALL(Date_Table),
+			                Date_Table[Date] >= PriorMonthStart &&
+			                Date_Table[Date] <= PriorMonthEnd
+			            )
+			        ),
+			        0
+			    )
+			RETURN
+			IF(
+			    PM_Value <> 0,
+			    (MTD_Value - PM_Value) / PM_Value,
+			    ""
+			)
+			
+			
+			
+			```
+		lineageTag: 7f7a7cff-767d-49e6-8d10-a3991907eeee
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure '% PM-MTD Breach %' = ```
+			
+			VAR CurrentDate = TODAY() - 1
+			VAR CurrentMonthStart = DATE(YEAR(CurrentDate), MONTH(CurrentDate), 1)
+			VAR DayNumber = DAY(CurrentDate)
+			
+			VAR PriorMonthStart = EDATE(CurrentMonthStart, -1)
+			VAR PriorMonthEnd = DATE(YEAR(PriorMonthStart), MONTH(PriorMonthStart), DayNumber)
+			
+			-- MTD Value for current month
+			VAR MTD_Value =
+			    
+			        CALCULATE(
+			            [InTime %],
+			            FILTER(
+			                ALL(Date_Table),
+			                Date_Table[Date] >= CurrentMonthStart &&
+			                Date_Table[Date] <= CurrentDate
+			            )
+			        )
+			    
+			
+			-- Prior Month Value
+			VAR PM_Value =
+			   
+			        CALCULATE(
+			            [InTime %],
+			            FILTER(
+			                ALL(Date_Table),
+			                Date_Table[Date] >= PriorMonthStart &&
+			                Date_Table[Date] <= PriorMonthEnd
+			            )
+			        )
+			    
+			
+			RETURN
+			IF(
+			    PM_Value <> 0,
+			    (MTD_Value - PM_Value) / PM_Value,
+			    ""
+			)
+			
+			```
+		lineageTag: e1cdb2dd-ea07-4b4e-ad35-311f70562ec4
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure '% Yesterday Fill Rate % Change Qty' = ```
+			
+			VAR _YesterdayDate = TODAY() - 1
+			VAR _DayBeforeYesterday = TODAY() - 2
+			
+			VAR _YesterdayValue =
+			    CALCULATE(
+			        [Fill Rate%],
+			        FILTER(ALL('Date_Table'), 'Date_Table'[Date] = _YesterdayDate)
+			    )
+			
+			VAR _DayBeforeValue =
+			    CALCULATE(
+			        [Fill Rate%],
+			        FILTER(ALL('Date_Table'), 'Date_Table'[Date] = _DayBeforeYesterday)
+			    )
+			
+			VAR _PctChange =
+			    IF(
+			        ISBLANK(_YesterdayValue) || ISBLANK(_DayBeforeValue) || _DayBeforeValue = 0,
+			        BLANK(),
+			        (_YesterdayValue - _DayBeforeValue) / _DayBeforeValue
+			    )
+			
+			RETURN
+			   IF(ISBLANK(_PctChange),"",_PctChange)
+			
+			```
+		lineageTag: 42e92ab5-d455-4378-a0a4-d8ff19f1312f
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure '% Yesterday Sales Change Qty' = ```
+			
+			VAR _YesterdayDate = TODAY() - 1
+			VAR _DayBeforeYesterday = TODAY() - 2
+			
+			VAR _YesterdayValue =
+			    CALCULATE(
+			        SUM(PAN_INDIA_OUTWARD[Invoice QTY]),
+			        FILTER(ALL('Date_Table'), 'Date_Table'[Date] = _YesterdayDate)
+			    )
+			
+			VAR _DayBeforeValue =
+			    CALCULATE(
+			        SUM(PAN_INDIA_OUTWARD[Invoice QTY]),
+			        FILTER(ALL('Date_Table'), 'Date_Table'[Date] = _DayBeforeYesterday)
+			    )
+			
+			VAR _PctChange =
+			    IF(
+			        ISBLANK(_YesterdayValue) || ISBLANK(_DayBeforeValue) || _DayBeforeValue = 0,
+			        BLANK(),
+			        (_YesterdayValue - _DayBeforeValue) / _DayBeforeValue
+			    )
+			
+			RETURN
+			   IF(ISBLANK(_PctChange),"",_PctChange)
+			
+			```
+		lineageTag: af80350a-a63b-4b2e-9c08-bbb71a19af44
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure '% Yesterday OTIF % Change Qty' = ```
+			
+			VAR _YesterdayDate = TODAY() - 1
+			VAR _DayBeforeYesterday = TODAY() - 2
+			
+			VAR _YesterdayValue =
+			    CALCULATE(
+			       [OTIF Orders%],
+			        FILTER(ALL('Date_Table'), 'Date_Table'[Date] = _YesterdayDate)
+			    )
+			
+			VAR _DayBeforeValue =
+			    CALCULATE(
+			        [OTIF Orders%],
+			        FILTER(ALL('Date_Table'), 'Date_Table'[Date] = _DayBeforeYesterday)
+			    )
+			
+			VAR _PctChange =
+			    IF(
+			        ISBLANK(_YesterdayValue) || ISBLANK(_DayBeforeValue) || _DayBeforeValue = 0,
+			        BLANK(),
+			        (_YesterdayValue - _DayBeforeValue) / _DayBeforeValue
+			    )
+			
+			RETURN
+			   IF(ISBLANK(_PctChange),"",_PctChange)
+			
+			```
+		lineageTag: 43dafde1-861d-4596-af9b-b31c587e1951
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure '% Yesterday Breach % Change Qty' = ```
+			
+			VAR _YesterdayDate = TODAY() - 1
+			VAR _DayBeforeYesterday = TODAY() - 2
+			
+			VAR _YesterdayValue =
+			    CALCULATE(
+			        [InTime %],
+			        FILTER(ALL('Date_Table'), 'Date_Table'[Date] = _YesterdayDate)
+			    )
+			
+			VAR _DayBeforeValue =
+			    CALCULATE(
+			        [InTime %],
+			        FILTER(ALL('Date_Table'), 'Date_Table'[Date] = _DayBeforeYesterday)
+			    )
+			
+			VAR _PctChange =
+			    IF(
+			        ISBLANK(_YesterdayValue) || ISBLANK(_DayBeforeValue) || _DayBeforeValue = 0,
+			        BLANK(),
+			        (_YesterdayValue - _DayBeforeValue) / _DayBeforeValue
+			    )
+			
+			RETURN
+			   IF(ISBLANK(_PctChange),"",_PctChange)
+			
+			```
+		lineageTag: ab7c2f3a-a8cb-481d-a9eb-aa1a31f810e1
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'MTD Sales_Value' = ```
+			
+			VAR CurrentDate = TODAY() - 1 
+			VAR CurrentMonthStart = DATE(YEAR(CurrentDate), MONTH(CurrentDate), 1) 
+			
+			VAR _Result = 
+			    CALCULATE(
+			        SUM(PAN_INDIA_OUTWARD[Invoice Value]), 
+			        FILTER(
+			            ALL('Date_Table'), 
+			            'Date_Table'[Date] >= CurrentMonthStart && 
+			            'Date_Table'[Date] <= CurrentDate        
+			        )
+			    )
+			
+			RETURN
+			IF(ISBLANK(_Result),"",_Result)
+			```
+		lineageTag: e854e27c-685c-46c6-a059-8e8b21d42b40
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'PM-MTD FillRate_Value' = ```
+			
+			VAR CurrentDate = TODAY() - 1
+			VAR CurrentMonthStart = DATE(YEAR(CurrentDate), MONTH(CurrentDate), 1)
+			VAR DayNumber = DAY(CurrentDate)
+			
+			VAR PriorMonthStart = EDATE(CurrentMonthStart, -1)
+			VAR PriorMonthEnd = DATE(YEAR(PriorMonthStart), MONTH(PriorMonthStart), DayNumber)
+			
+			VAR Result =
+			    CALCULATE(
+			        [Fillrate_value%],
+			        FILTER(
+			            ALL(Date_Table),
+			            Date_Table[Date] >= PriorMonthStart &&
+			            Date_Table[Date] <= PriorMonthEnd
+			        )
+			    )
+			
+			RETURN
+			IF(ISBLANK(Result), "", Result)
+			
+			
+			```
+		lineageTag: 4d25bbae-f569-452d-9f13-458186216336
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure '% PM-MTD FillRate %_Value' = ```
+			
+			VAR CurrentDate = TODAY() - 1
+			VAR CurrentMonthStart = DATE(YEAR(CurrentDate), MONTH(CurrentDate), 1)
+			VAR DayNumber = DAY(CurrentDate)
+			
+			VAR PriorMonthStart = EDATE(CurrentMonthStart, -1)
+			VAR PriorMonthEnd = DATE(YEAR(PriorMonthStart), MONTH(PriorMonthStart), DayNumber)
+			
+			-- MTD Value for current month
+			VAR MTD_Value =
+			    COALESCE(
+			        CALCULATE(
+			            [Fillrate_value%],
+			            FILTER(
+			                ALL(Date_Table),
+			                Date_Table[Date] >= CurrentMonthStart &&
+			                Date_Table[Date] <= CurrentDate
+			            )
+			        ),
+			        0
+			    )
+			
+			-- Prior Month Value
+			VAR PM_Value =
+			    COALESCE(
+			        CALCULATE(
+			            [Fillrate_value%],
+			            FILTER(
+			                ALL(Date_Table),
+			                Date_Table[Date] >= PriorMonthStart &&
+			                Date_Table[Date] <= PriorMonthEnd
+			            )
+			        ),
+			        0
+			    )
+			
+			RETURN
+			IF(
+			    PM_Value <> 0,
+			    (MTD_Value - PM_Value) / PM_Value,
+			    0
+			)
+			
+			```
+		lineageTag: 2eb03dd3-3cc0-44ab-a715-2ed063712f65
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure '% Yesterday Fill Rate % Change Value' = ```
+			
+			VAR _YesterdayDate = TODAY() - 1
+			VAR _DayBeforeYesterday = TODAY() - 2
+			
+			VAR _YesterdayValue =
+			    CALCULATE(
+			        [Fillrate_value%],
+			        FILTER(ALL('Date_Table'), 'Date_Table'[Date] = _YesterdayDate)
+			    )
+			
+			VAR _DayBeforeValue =
+			    CALCULATE(
+			        [Fillrate_value%],
+			        FILTER(ALL('Date_Table'), 'Date_Table'[Date] = _DayBeforeYesterday)
+			    )
+			
+			VAR _PctChange =
+			    IF(
+			        ISBLANK(_YesterdayValue) || ISBLANK(_DayBeforeValue) || _DayBeforeValue = 0,
+			        BLANK(),
+			        (_YesterdayValue - _DayBeforeValue) / _DayBeforeValue
+			    )
+			
+			RETURN
+			   IF(ISBLANK(_PctChange),"",_PctChange)
+			
+			```
+		lineageTag: 8e985f52-3768-4f58-b65a-67e8c9e0254c
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'PM-MTD Sales_Value' = ```
+			
+			VAR CurrentDate = TODAY() - 1
+			VAR CurrentMonthStart = DATE(YEAR(CurrentDate), MONTH(CurrentDate), 1)
+			VAR DayNumber = DAY(CurrentDate)
+			
+			VAR PriorMonthStart = EDATE(CurrentMonthStart, -1)
+			VAR PriorMonthEnd = DATE(YEAR(PriorMonthStart), MONTH(PriorMonthStart), DayNumber)
+			
+			VAR Result =
+			    CALCULATE(
+			        SUM(PAN_INDIA_OUTWARD[Invoice Value]),
+			        FILTER(
+			            ALL(Date_Table),
+			            Date_Table[Date] >= PriorMonthStart &&
+			            Date_Table[Date] <= PriorMonthEnd
+			        )
+			    )
+			
+			RETURN
+			IF(ISBLANK(Result), "", Result)
+			
+			
+			```
+		lineageTag: ceb5f972-9029-4328-8964-04efd42c9494
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure '% PM-MTD Sales_Value' = ```
+			
+			VAR CurrentDate = TODAY() - 1
+			VAR CurrentMonthStart = DATE(YEAR(CurrentDate), MONTH(CurrentDate), 1)
+			VAR DayNumber = DAY(CurrentDate)
+			
+			VAR PriorMonthStart = EDATE(CurrentMonthStart, -1)
+			VAR PriorMonthEnd = DATE(YEAR(PriorMonthStart), MONTH(PriorMonthStart), DayNumber)
+			
+			-- MTD Value for current month
+			VAR MTD_Value =
+			    COALESCE(
+			        CALCULATE(
+			            SUM(PAN_INDIA_OUTWARD[Invoice Value]),
+			            FILTER(
+			                ALL(Date_Table),
+			                Date_Table[Date] >= CurrentMonthStart &&
+			                Date_Table[Date] <= CurrentDate
+			            )
+			        ),
+			        0
+			    )
+			
+			-- Prior Month Value
+			VAR PM_Value =
+			    COALESCE(
+			        CALCULATE(
+			            SUM(PAN_INDIA_OUTWARD[Invoice Value]),
+			            FILTER(
+			                ALL(Date_Table),
+			                Date_Table[Date] >= PriorMonthStart &&
+			                Date_Table[Date] <= PriorMonthEnd
+			            )
+			        ),
+			        0
+			    )
+			
+			RETURN
+			IF(
+			    PM_Value <> 0,
+			    (MTD_Value - PM_Value) / PM_Value,
+			    0
+			)
+			
+			```
+		lineageTag: 72bf1d0f-fee5-4e63-9f7a-df19848a1c7a
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'YTD Sales_Value' = ```
+			
+			VAR CurrentDate = TODAY() - 1
+			VAR CurrentYearStart = DATE(YEAR(CurrentDate), 4, 1) 
+			
+			RETURN
+			    CALCULATE(
+			        SUM(PAN_INDIA_OUTWARD[Invoice Value]),
+			        FILTER(
+			            ALL(Date_Table),
+			            Date_Table[Date] >= CurrentYearStart &&
+			            Date_Table[Date] <= CurrentDate
+			        )
+			    )
+			```
+		lineageTag: a063ec88-0416-4172-b2e8-d839bed651dd
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Yesterday sales_Value' = ```
+			
+			VAR _YesterdayDate = TODAY()-1
+			
+			VAR _Result = 
+			    CALCULATE(
+			        SUM(PAN_INDIA_OUTWARD[Invoice Value]), 
+			        FILTER(
+			            ALL('Date_Table'), 
+			            'Date_Table'[Date] = _YesterdayDate
+			        )
+			    )
+			RETURN
+			IF(ISBLANK(_Result),"",_Result)
+			```
+		lineageTag: 4312c22e-7941-4979-a3f4-55e9e58cd9a7
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure '% Yesterday Sales Change Value' = ```
+			
+			VAR _YesterdayDate = TODAY() - 1
+			VAR _DayBeforeYesterday = TODAY() - 2
+			
+			VAR _YesterdayValue =
+			    CALCULATE(
+			        SUM(PAN_INDIA_OUTWARD[Invoice Value]),
+			        FILTER(ALL('Date_Table'), 'Date_Table'[Date] = _YesterdayDate)
+			    )
+			
+			VAR _DayBeforeValue =
+			    CALCULATE(
+			        SUM(PAN_INDIA_OUTWARD[Invoice Value]),
+			        FILTER(ALL('Date_Table'), 'Date_Table'[Date] = _DayBeforeYesterday)
+			    )
+			
+			VAR _PctChange =
+			    IF(
+			        ISBLANK(_YesterdayValue) || ISBLANK(_DayBeforeValue) || _DayBeforeValue = 0,
+			        BLANK(),
+			        (_YesterdayValue - _DayBeforeValue) / _DayBeforeValue
+			    )
+			
+			RETURN
+			   IF(ISBLANK(_PctChange),"",_PctChange)
+			
+			```
+		lineageTag: 9a4343f8-88e9-4ff3-bb98-3a9917df1952
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Latest SO date' =
+			
+			Var _Latest = CALCULATE(MAX(PAN_INDIA_OUTWARD[SO Date]),REMOVEFILTERS(PAN_INDIA_OUTWARD))
+			RETURN
+			"Latest Refresh Date : "&_Latest
+		lineageTag: 36393c44-708e-4030-b995-673ddc390c1b
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Sales Channel'
+		dataType: string
+		lineageTag: c3b76019-8507-4422-87b9-31ed0802ad9e
+		summarizeBy: none
+		sourceColumn: Sales Channel
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Delivery Destination'
+		dataType: string
+		lineageTag: 7c4a7eca-7579-490e-87fc-e918c54754ae
+		summarizeBy: none
+		sourceColumn: Delivery Destination
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'SO Date'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 52800ce0-6d89-4c06-8183-d59e5723ee90
+		summarizeBy: none
+		sourceColumn: SO Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'SO Number'
+		dataType: string
+		lineageTag: 9c47410a-239d-4359-9790-ba57dc0aecf8
+		summarizeBy: none
+		sourceColumn: SO Number
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'SO QTY'
+		dataType: int64
+		formatString: 0
+		lineageTag: 0e10dc73-8df9-4977-8942-4d9ae59b302d
+		summarizeBy: sum
+		sourceColumn: SO QTY
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'SO Status'
+		dataType: string
+		lineageTag: 4118db9a-15e7-4bf4-b146-4afa6eb91cb1
+		summarizeBy: none
+		sourceColumn: SO Status
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Delivery Status'
+		dataType: string
+		lineageTag: bf7b891d-e59e-4c35-bd98-edb7ce6bb090
+		summarizeBy: none
+		sourceColumn: Delivery Status
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Appointment Id If any'
+		dataType: string
+		lineageTag: 4961eb2c-0d5b-44cc-8a23-bf2380b5abde
+		summarizeBy: none
+		sourceColumn: Appointment Id If any
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Appointment date'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 3eda3d4f-8dae-41aa-8ab5-e509250dee06
+		summarizeBy: none
+		sourceColumn: Appointment date
+
+		variation Variation
+			isDefault
+			relationship: 3a41a834-e9ab-4f29-8cc1-6ed49b144ec2
+			defaultHierarchy: LocalDateTable_cbe57742-83b4-4e1a-93d6-1d2c84bb9446.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Appointment Time'
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 2fb3d864-458c-4f3b-ab3d-81da194ce660
+		summarizeBy: none
+		sourceColumn: Appointment Time
+
+		variation Variation
+			isDefault
+			relationship: 23e5fb0e-08ee-4223-9e55-d10b59236742
+			defaultHierarchy: LocalDateTable_dc29dd2a-02e7-4420-b92e-f17e3e3236df.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Invoice Number'
+		dataType: string
+		lineageTag: 20bb0d6e-90c0-4ce2-bdbc-c339464a2163
+		summarizeBy: none
+		sourceColumn: Invoice Number
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Invoice QTY'
+		dataType: int64
+		formatString: 0
+		lineageTag: 780a89df-d9ab-4eb6-8761-edf776a93713
+		summarizeBy: sum
+		sourceColumn: Invoice QTY
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Invoice Value'
+		dataType: double
+		lineageTag: e1ad0df4-1e36-431d-bde4-8d2f56dcff65
+		summarizeBy: sum
+		sourceColumn: Invoice Value
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Box Count'
+		dataType: int64
+		formatString: 0
+		lineageTag: 185512ba-6d55-475e-82a4-56e9f704df69
+		summarizeBy: sum
+		sourceColumn: Box Count
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Transporter Name'
+		dataType: string
+		lineageTag: f154a92b-e182-425c-ae31-707e6f0b0aa0
+		summarizeBy: none
+		sourceColumn: Transporter Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Courier Name'
+		dataType: string
+		lineageTag: beb7ad02-9965-4781-93f6-6ab2be6e30d0
+		summarizeBy: none
+		sourceColumn: Courier Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'AWB NO / Voucher No'
+		dataType: string
+		lineageTag: 2b3b904f-402b-4f19-b2ce-8974513c1875
+		summarizeBy: none
+		sourceColumn: AWB NO / Voucher No
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Vehicle No'
+		dataType: string
+		lineageTag: 4ef06ec4-004d-4aad-9a34-85826160d8e7
+		summarizeBy: none
+		sourceColumn: Vehicle No
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Vehicle Size'
+		dataType: string
+		lineageTag: d7cde6ee-981f-438d-8d84-132a613c2dbf
+		summarizeBy: none
+		sourceColumn: Vehicle Size
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Dispatch Date'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 18bb007e-142f-4a16-a91b-811c51a6f26b
+		summarizeBy: none
+		sourceColumn: Dispatch Date
+
+		variation Variation
+			isDefault
+			relationship: 26a92357-d846-40f0-8f79-e80b38a3ced9
+			defaultHierarchy: LocalDateTable_d4c86899-b2d1-4de0-9f86-ef80fcc43c5e.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Delivery Date'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: e32f5836-a7c8-4274-8e27-5960d2641c17
+		summarizeBy: none
+		sourceColumn: Delivery Date
+
+		variation Variation
+			isDefault
+			relationship: 6286c83f-f646-4af4-a6dd-4c35592cdcc8
+			defaultHierarchy: LocalDateTable_c06e82b9-22c5-418f-8a40-8007766f8477.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'GRN QTY'
+		dataType: int64
+		formatString: 0
+		lineageTag: eb4a6b96-5016-4810-b235-6fae35f18e33
+		summarizeBy: sum
+		sourceColumn: GRN QTY
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Rejected QTY'
+		dataType: int64
+		formatString: 0
+		lineageTag: 00525a61-bf47-444b-90f2-f880d0b730ee
+		summarizeBy: sum
+		sourceColumn: Rejected QTY
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Logistics Cost'
+		dataType: int64
+		formatString: 0
+		lineageTag: 1c40bbae-d561-4b3c-95d6-1466329ea32e
+		summarizeBy: sum
+		sourceColumn: Logistics Cost
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Dispatched by'
+		dataType: string
+		lineageTag: 400e919a-e3e4-463c-8683-65401281fdc0
+		summarizeBy: none
+		sourceColumn: Dispatched by
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Total Box'
+		dataType: int64
+		formatString: 0
+		lineageTag: 93065128-0d70-43f3-81c7-3e7a46fec44d
+		summarizeBy: sum
+		sourceColumn: Total Box
+
+		annotation SummarizationSetBy = Automatic
+
+	column Region
+		dataType: string
+		lineageTag: ccad60be-a5eb-48db-81ad-9d4c859c1fc9
+		summarizeBy: none
+		sourceColumn: Region
+
+		annotation SummarizationSetBy = Automatic
+
+	column SLA_Breach = ```
+			
+			IF(
+			   
+			    [Appointment Date] <> [Delivery Date],
+			    "Breach",
+			    "No Breach"
+			)
+			
+			```
+		lineageTag: 6a62e0f1-43ba-49b6-b8c3-ef21f127bbdd
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Error Flag' = ```
+			
+			VAR DispatchDate = PAN_INDIA_OUTWARD[Dispatch Date]
+			VAR DeliveryDate = PAN_INDIA_OUTWARD[Delivery Date]
+			VAR TodayDate = TODAY() 
+			
+			RETURN
+			    IF (
+			        NOT ISBLANK(DispatchDate) && ISBLANK(DeliveryDate) && (TodayDate - DispatchDate > 2),
+			        "Flag Error",
+			        "No Error"
+			    )
+			```
+		lineageTag: b3cea2dd-f1a1-4b62-a64d-2e9a7c90f8b7
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Anomaly_Flag = ```
+			
+			IF (
+			    NOT(ISBLANK(PAN_INDIA_OUTWARD[Dispatch Date])) &&
+			    ISBLANK(PAN_INDIA_OUTWARD[Delivery Date]) &&
+			    DATEDIFF(PAN_INDIA_OUTWARD[Dispatch Date], TODAY(), DAY) > 2,
+			    1,
+			    0
+			)
+			
+			```
+		formatString: 0
+		lineageTag: 72f7b73d-02bb-464e-b943-eaf7e8f7fa36
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column Category
+		dataType: string
+		lineageTag: 601eb51b-0951-4691-bc97-7b52501790d3
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'PO Date'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 77a30bb3-5271-4a3d-be67-d74c298a839d
+		summarizeBy: none
+		sourceColumn: PO Date
+
+		variation Variation
+			isDefault
+			relationship: df28d59d-378c-4749-8b87-86b65756cc54
+			defaultHierarchy: LocalDateTable_ec26cde3-abac-4c05-83e4-94c917d18ec5.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'PO Number'
+		dataType: string
+		lineageTag: c86b677c-1d1a-4daf-b4b7-05ee8a2cc7a9
+		summarizeBy: none
+		sourceColumn: PO Number
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'PO Quantity'
+		dataType: int64
+		formatString: 0
+		lineageTag: ffc40c70-20ce-4605-971e-26b66898917c
+		summarizeBy: sum
+		sourceColumn: PO Quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Transporter Type'
+		dataType: string
+		lineageTag: 87123d60-6bdd-4245-a0bf-057083d24bdc
+		summarizeBy: none
+		sourceColumn: Transporter Type
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'PO Vs GRN Qty'
+		dataType: double
+		lineageTag: 86ce1b25-66a2-4efe-8812-4ac1fcdf9eb0
+		summarizeBy: sum
+		sourceColumn: PO Vs GRN Qty
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Remarks if any Short GRN'
+		dataType: string
+		lineageTag: f9b237c9-9d62-438c-81c4-6cf6e67e247c
+		summarizeBy: none
+		sourceColumn: Remarks if any Short GRN
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Reason Bucket'
+		dataType: string
+		lineageTag: d2d563ee-d9e5-4712-989c-45cf2549bdc9
+		summarizeBy: none
+		sourceColumn: Reason Bucket
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'DispatchPOD Link'
+		dataType: string
+		lineageTag: bc27ee7f-dc65-4a1a-931e-2cb3794976aa
+		summarizeBy: none
+		sourceColumn: DispatchPOD Link
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Fill Rate' = PAN_INDIA_OUTWARD[GRN QTY]/PAN_INDIA_OUTWARD[PO Quantity]
+		lineageTag: d54dde2e-3b0a-4f17-8af1-97138ea2cae5
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Is_Upcoming_Dispatch_PO = ```
+			
+			VAR Appointment_Date = PAN_INDIA_OUTWARD[Appointment date]
+			VAR Dispatch_Date = PAN_INDIA_OUTWARD[Dispatch Date]
+			VAR Days_Until_Appointment = DATEDIFF(TODAY(), Appointment_Date, DAY)
+			RETURN
+			    IF(
+			        NOT ISBLANK(Appointment_Date) &&
+			        ISBLANK(Dispatch_Date) &&
+			        Days_Until_Appointment > 0 &&
+			        Days_Until_Appointment <= 3,
+			        1, 
+			        0  
+			    )
+			```
+		formatString: 0
+		lineageTag: f83fc0ff-e8fe-4fe5-aacb-5e1429f3e2fd
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column Dispatch_Flag_Status = ```
+			
+			IF(
+			    PAN_INDIA_OUTWARD[Is_Appointment_Upcoming] = 1 &&
+			    PAN_INDIA_OUTWARD[Is_Appointment_No_Dispatch] = 1,
+			    "Red Flag",
+			    "No Red Flag"
+			)
+			
+			```
+		lineageTag: 39d88534-c381-422a-b10a-ea6f05768ab2
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Is_Appointment_No_Dispatch = ```
+			
+			IF(
+			    NOT ISBLANK(PAN_INDIA_OUTWARD[Appointment date]) &&
+			    ISBLANK(PAN_INDIA_OUTWARD[Dispatch Date]),
+			    1,
+			    0
+			)
+			
+			```
+		formatString: 0
+		lineageTag: c4ff3c9b-0a27-4b75-ad3c-f736a3550f15
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column Is_Appointment_Upcoming = ```
+			
+			VAR Days_Until_Appointment = DATEDIFF(TODAY(), PAN_INDIA_OUTWARD[Appointment date], DAY)
+			RETURN 
+			    IF(
+			        Days_Until_Appointment > 0 && Days_Until_Appointment <= 3,
+			        1,
+			        0
+			    )
+			
+			```
+		formatString: 0
+		lineageTag: d8da79b2-b157-49cd-b30d-087e79b5db79
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column Is_SO_Booked_No_Appointment = ```
+			
+			IF(
+			    NOT ISBLANK(PAN_INDIA_OUTWARD[SO Date]) &&
+			    ISBLANK(PAN_INDIA_OUTWARD[Appointment date]),
+			    1,
+			    0
+			)
+			
+			```
+		formatString: 0
+		lineageTag: 16081a6b-236e-4c9b-91af-cc4c042c4baa
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column Is_SO_Older_Than_1_Day = ```
+			
+			VAR Days_Since_SO = DATEDIFF(PAN_INDIA_OUTWARD[SO Date], TODAY(), DAY)
+			RETURN 
+			    IF(
+			        Days_Since_SO > 1,
+			        1,
+			        0
+			    )
+			
+			```
+		formatString: 0
+		lineageTag: ec7df8ec-769b-41a7-8b55-0fe84e1a96f6
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column SO_Red_Flag_Status = ```
+			
+			IF(
+			    PAN_INDIA_OUTWARD[Is_SO_Booked_No_Appointment] = 1 &&
+			    PAN_INDIA_OUTWARD[Is_SO_Older_Than_1_Day] = 1,
+			    "Red Flag",
+			    "No Red Flag"
+			)
+			
+			```
+		lineageTag: 3881d75c-5095-44e8-88d2-f97cdedeb339
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Is_Dispatch_Delayed = ```
+			
+			IF(
+			    DATEDIFF(PAN_INDIA_OUTWARD[Dispatch Date], TODAY(), DAY) > 3,
+			    1,
+			    0
+			)
+			
+			```
+		formatString: 0
+		lineageTag: 6ff09911-ad11-4466-beaf-f3d91b566b5f
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column Delivery_Red_Flag_Status = ```
+			
+			IF(
+			    ISBLANK(PAN_INDIA_OUTWARD[Delivery Date]) &&
+			    PAN_INDIA_OUTWARD[Is_Dispatch_Delayed] = 1,
+			    "Red Flag",
+			    "No Red Flag"
+			)
+			
+			```
+		lineageTag: e2fbedb9-c9d4-4092-9a31-d96c522f0fc0
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column GRN_Status = ```
+			
+			IF(
+			    NOT ISBLANK(PAN_INDIA_OUTWARD[Delivery Date]) &&
+			    ISBLANK(PAN_INDIA_OUTWARD[GRN QTY]),
+			    "Red Flag",
+			    "No Red Flag"
+			)
+			
+			```
+		lineageTag: d89e5230-a211-45bd-8a88-30dbda3fcbef
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Missing_Logistics_Cost = ```
+			
+			IF(
+			    NOT ISBLANK(PAN_INDIA_OUTWARD[Dispatch Date]) &&
+			    ISBLANK(PAN_INDIA_OUTWARD[Logistics Cost]),
+			    "Red Flag",
+			    "No Red Flag"
+			)
+			
+			```
+		lineageTag: 5eaf658f-9ada-4abc-a141-a960631c05fd
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column POD_Status = ```
+			
+			IF(
+			    NOT ISBLANK(PAN_INDIA_OUTWARD[Delivery Date]) &&
+			    ISBLANK(PAN_INDIA_OUTWARD[DispatchPOD Link]),
+			    "Red Flag",
+			    "No Red Flag"
+			)
+			
+			```
+		lineageTag: dd90a5d3-5bcc-41ea-a627-d92e5197bc5e
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Date Difference' = [Today_Date]-PAN_INDIA_OUTWARD[SO Date]
+		formatString: Long Date
+		lineageTag: 8326ef68-c558-46ed-ba07-5955ddd3156f
+		summarizeBy: sum
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Today_Date_column = TODAY()
+		formatString: General Date
+		lineageTag: 06e8168b-9aa6-4ce8-9289-1e395d3b0ac1
+		summarizeBy: none
+
+		variation Variation
+			isDefault
+			relationship: 150e8764-f8b9-4557-9eae-55a434a5c98a
+			defaultHierarchy: LocalDateTable_c4076afe-7c5d-4753-a37e-f20fe22aeedd.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column Date_Difference_AD = ```
+			DATEDIFF(TODAY(), PAN_INDIA_OUTWARD[Appointment date], DAY)
+			
+			```
+		formatString: 0
+		lineageTag: f3fa30b2-78ba-4af6-89ee-5a53bfaae516
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column Date_Diff_DD = ```
+			DATEDIFF(PAN_INDIA_OUTWARD[Dispatch Date], TODAY(), DAY)
+			
+			```
+		formatString: 0
+		lineageTag: 4d136547-4f90-4622-91d9-173939ef3e53
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column Missed_FillRate_column = ```
+			
+			DIVIDE(
+			    SUM(PAN_INDIA_OUTWARD[SO QTY]) - SUM(PAN_INDIA_OUTWARD[GRN QTY]),
+			    SUM(PAN_INDIA_OUTWARD[SO QTY])                                                         
+			)
+			```
+		lineageTag: b82cbe51-697a-4366-9b26-4b596836e6fb
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Value = ```
+			
+			IF(
+			    PAN_INDIA_OUTWARD[GRN QTY] >= PAN_INDIA_OUTWARD[PO Quantity],
+			    "Fulfilled",
+			    "Non Fulfilled"
+			)
+			
+			```
+		lineageTag: 5ccf0361-cb50-4ca1-b0cf-7bdfbd7fb649
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthYear = FORMAT(PAN_INDIA_OUTWARD[PO Date], "MMM YYYY")
+		lineageTag: 2c5ba043-ae7a-4bba-b9db-467e6d14ddb4
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Delivery status 2'
+		dataType: string
+		lineageTag: a4d94591-479f-408d-981d-5f7264b5afc1
+		summarizeBy: none
+		sourceColumn: Delivery status
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Outward Type'
+		dataType: string
+		lineageTag: cf099914-c8dc-4749-82bb-804114fe0573
+		summarizeBy: none
+		sourceColumn: Outward Type
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'If Not Used Box Then Entier Qrt'
+		dataType: string
+		lineageTag: 68ff6ce5-9686-42d7-be45-e5085ec0da2a
+		summarizeBy: none
+		sourceColumn: If Not Used Box Then Entier Qrt
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'DP015Master Crtn (72*37*47)CM'
+		dataType: string
+		lineageTag: c6b68653-9d8f-47cd-afd2-5e6ba7d6b839
+		summarizeBy: none
+		sourceColumn: DP015Master Crtn (72*37*47)CM
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'HPD Outer Box S (50*41*26)'
+		dataType: string
+		lineageTag: 94ebeb52-16c4-4b83-a645-67f5fa2b6214
+		summarizeBy: none
+		sourceColumn: HPD Outer Box S (50*41*26)
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'HPD Outer Box M (72*39*21)'
+		dataType: string
+		lineageTag: 82bda4c1-faa3-47da-8206-8b194e94947e
+		summarizeBy: none
+		sourceColumn: HPD Outer Box M (72*39*21)
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'HPD Outer Box L (60*44*24)'
+		dataType: string
+		lineageTag: 51048c22-7fb9-40fb-ba0f-ad53373f1a28
+		summarizeBy: none
+		sourceColumn: HPD Outer Box L (60*44*24)
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'HPD Outer Box XL (65*43*31)'
+		dataType: string
+		lineageTag: 36f61949-057e-4941-818f-4ab5632b5956
+		summarizeBy: none
+		sourceColumn: HPD Outer Box XL (65*43*31)
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Agricare Box (36*30*30)'
+		dataType: string
+		lineageTag: f3b6b88d-e157-4809-9274-dfe799e5641b
+		summarizeBy: none
+		sourceColumn: Agricare Box (36*30*30)
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Water Meter Box(15*15*15)'
+		dataType: string
+		lineageTag: a0662a3f-c558-4a23-80d8-cc1e49c41679
+		summarizeBy: none
+		sourceColumn: Water Meter Box(15*15*15)
+
+		annotation SummarizationSetBy = Automatic
+
+	column BareJr(12*12*26)CM
+		dataType: string
+		lineageTag: bb31ef22-fe0d-4267-a2cb-ad772a5ff4ab
+		summarizeBy: none
+		sourceColumn: BareJr(12*12*26)CM
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Tide Jr(10*10*26)CM'
+		dataType: string
+		lineageTag: b6fce53c-b749-47fb-aba5-4712f7a516f0
+		summarizeBy: none
+		sourceColumn: Tide Jr(10*10*26)CM
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Bare XS(8.5*8.5*21)CM'
+		dataType: string
+		lineageTag: b2703ed1-517b-4013-b0b7-59aea2955603
+		summarizeBy: none
+		sourceColumn: Bare XS(8.5*8.5*21)CM
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Bare Jr XL(12*12*38)CM'
+		dataType: string
+		lineageTag: a0cfb42f-2f8f-4388-baee-8639e856ca00
+		summarizeBy: none
+		sourceColumn: Bare Jr XL(12*12*38)CM
+
+		annotation SummarizationSetBy = Automatic
+
+	column '3 Stem Bamboo(22*10.5*6.5) CM'
+		dataType: string
+		lineageTag: 49d754a3-ef74-4268-b24c-c6ca0e445c8e
+		summarizeBy: none
+		sourceColumn: 3 Stem Bamboo(22*10.5*6.5) CM
+
+		annotation SummarizationSetBy = Automatic
+
+	column '1063 Outer(19*19*35)CM'
+		dataType: string
+		lineageTag: 7053d446-a7f2-460c-a0e0-c86b417921b2
+		summarizeBy: none
+		sourceColumn: 1063 Outer(19*19*35)CM
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Sprinkler(10.5*5*8.5)CM'
+		dataType: string
+		lineageTag: 300b62a5-fe4f-426a-96d1-c6788226715f
+		summarizeBy: none
+		sourceColumn: Sprinkler(10.5*5*8.5)CM
+
+		annotation SummarizationSetBy = Automatic
+
+	column NGP_Open_Box(15*15*13)CM
+		dataType: string
+		lineageTag: 43b313f7-8572-4a35-a68a-dc91a95ab7ae
+		summarizeBy: none
+		sourceColumn: NGP_Open_Box(15*15*13)CM
+
+		annotation SummarizationSetBy = Automatic
+
+	column Plant_Box_New_N_2kg_2024(18*18*30)CM
+		dataType: string
+		lineageTag: accc73e2-dd24-43bb-aef5-71c9d39ab531
+		summarizeBy: none
+		sourceColumn: Plant_Box_New_N_2kg_2024(18*18*30)CM
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Status If Undelivered'
+		dataType: string
+		lineageTag: dc4f2ae6-3c8f-494e-9578-1c4e4c5e8014
+		summarizeBy: none
+		sourceColumn: Status If Undelivered
+
+		annotation SummarizationSetBy = Automatic
+
+	column Fill_Rate
+		dataType: double
+		lineageTag: 5a3dbc2b-cc13-4b01-a6db-14f18c369431
+		summarizeBy: sum
+		sourceColumn: Fill_Rate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'If RTO AWB No.'
+		dataType: string
+		lineageTag: 9dcfea2c-208c-4b5a-a35a-0d58f4cfd5b0
+		summarizeBy: none
+		sourceColumn: If RTO AWB No.
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Audit Sheet'
+		dataType: string
+		lineageTag: b772cd7d-5628-4199-a1af-2a902e6ddb5b
+		summarizeBy: none
+		sourceColumn: Audit Sheet
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'PO Value'
+		dataType: double
+		lineageTag: d83088e1-4063-4d4c-8dce-6dc08dfd267e
+		summarizeBy: sum
+		sourceColumn: PO Value
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Week Number (Mon-Sun)' = ```
+			
+			WEEKNUM(PAN_INDIA_OUTWARD[SO Date], 2)   -- 2 = Monday as start of week
+			
+			
+			```
+		formatString: 0
+		lineageTag: 7a4903d4-e9bf-4636-8172-5f482bd4340d
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column year = YEAR(PAN_INDIA_OUTWARD[SO Date])
+		formatString: 0
+		lineageTag: 8bdc28a9-1efa-40b9-92bd-3461f1cfe60c
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column Check =
+			IF(PAN_INDIA_OUTWARD[GRN QTY]=PAN_INDIA_OUTWARD[PO Quantity],
+			"YES",
+			"NO")
+		lineageTag: 6a395802-5d80-403f-a665-b9fab50fb704
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column dummy = PAN_INDIA_OUTWARD[Delivery Date]<=PAN_INDIA_OUTWARD[Appointment date]
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 8880c3a3-f826-463f-9e11-a5c26c0d6365
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column new = PAN_INDIA_OUTWARD[GRN QTY]= PAN_INDIA_OUTWARD[PO Quantity]
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: bc3e199f-6557-4ef1-8977-ceb5c6319601
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition PAN_INDIA_OUTWARD = m
+		mode: import
+		source =
+				let
+				    Source = Table.Combine({OUTWARD_North, OUTWARD_South, OUTWARD_West}),
+				    #"Renamed Columns" = Table.RenameColumns(Source,{{"Fill Rate", "Fill_Rate"}}),
+				    Custom1 = Table.TransformColumns(
+				    #"Renamed Columns",
+				    {
+				        {"SO Date", each try Date.FromText(_, "en-GB") otherwise try Date.FromText(_, "en-US") otherwise null, type date},
+				        {"Appointment date", each try Date.FromText(_, "en-GB") otherwise try Date.FromText(_, "en-US") otherwise null, type date},
+				        {"PO Date", each try Date.FromText(_, "en-GB") otherwise try Date.FromText(_, "en-US") otherwise null, type date},
+				        {"Dispatch Date", each try Date.FromText(_, "en-GB") otherwise try Date.FromText(_, "en-US") otherwise null, type date},
+					{"Delivery Date", each try Date.FromText(_, "en-GB") otherwise try Date.FromText(_, "en-US") otherwise null, type date}
+				    }
+				),
+				    #"Changed Type" = Table.TransformColumnTypes(Custom1,{{"PO Date", type date}}),
+				    #"Filtered Rows" = Table.SelectRows(#"Changed Type", each [SO Date] <> null and [SO Date] <> "")
+				in
+				    #"Filtered Rows"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

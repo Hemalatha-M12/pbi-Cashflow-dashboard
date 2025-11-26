@@ -1,0 +1,171 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.3.0/schema.json",
+  "name": "19771f44c9c1c61bcc20",
+  "position": {
+    "x": 662.54360056014741,
+    "y": 4171.8700701937742,
+    "z": 8000,
+    "height": 414.76306701732807,
+    "width": 983.0423341644464,
+    "tabOrder": 7000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "QCOM_Availability_Replication_SellersApp"
+                    }
+                  },
+                  "Property": "Product Name"
+                }
+              },
+              "queryRef": "QCOM_Availability_Replication_SellersApp.Product Name",
+              "nativeQueryRef": "Product Name"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Replication_Percentage_Range"
+                    }
+                  },
+                  "Property": "Replication_Percentage2"
+                }
+              },
+              "queryRef": "Replication_Percentage_Range.Replication_Percentage2",
+              "nativeQueryRef": "Replication %",
+              "displayName": "Replication %"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "QCOM_Availability_Replication_SellersApp"
+                    }
+                  },
+                  "Property": "Replication %"
+                }
+              },
+              "queryRef": "QCOM_Availability_Replication_SellersApp.Replication %",
+              "nativeQueryRef": "Replication %1"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "QCOM_Availability_Replication_SellersApp"
+                  }
+                },
+                "Property": "Replication %"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ]
+      }
+    },
+    "objects": {
+      "values": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "columnHeaders": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "columnWidth": [
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "594.1320393833198D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "QCOM_Availability_Replication_SellersApp.Product Name"
+          }
+        }
+      ],
+      "columnFormatting": [
+        {
+          "properties": {
+            "styleHeader": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "styleTotal": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "alignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Right'"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Replication_Percentage_Range.Replication_Percentage2"
+          }
+        }
+      ],
+      "total": [
+        {
+          "properties": {
+            "totals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

@@ -1,0 +1,142 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.3.0/schema.json",
+  "name": "a9c2866e380cc7998b55",
+  "position": {
+    "x": 9.1471493077351411,
+    "y": 1457.4457896991325,
+    "z": 21000,
+    "height": 460.40651515600211,
+    "width": 2256.2968292413348,
+    "tabOrder": 18000
+  },
+  "visual": {
+    "visualType": "clusteredBarChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FIN_Product_Cost_For_COGS_Dashboard"
+                    }
+                  },
+                  "Property": "Item Name"
+                }
+              },
+              "queryRef": "FIN_Product_Cost_For_COGS_Dashboard.Item Name",
+              "nativeQueryRef": "Item Name",
+              "active": true
+            }
+          ]
+        },
+        "Tooltips": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FIN_Product_Cost_For_COGS_Dashboard"
+                    }
+                  },
+                  "Property": "Product Cost% by Secondary Sales"
+                }
+              },
+              "queryRef": "FIN_Product_Cost_For_COGS_Dashboard.Product Cost% by Primary Sales",
+              "nativeQueryRef": "Product Cost % ",
+              "displayName": "Product Cost % "
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FIN_Product_Cost_For_COGS_Dashboard"
+                    }
+                  },
+                  "Property": "Rank_Secondary_Sales"
+                }
+              },
+              "queryRef": "FIN_Product_Cost_For_COGS_Dashboard.Rank_Secondary_Sales",
+              "nativeQueryRef": "Sales",
+              "displayName": "Sales"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "FIN_Product_Cost_For_COGS_Dashboard"
+                  }
+                },
+                "Property": "Rank_Secondary_Sales"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "objects": {
+      "dataPoint": [
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#4DAFAF'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "labels": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

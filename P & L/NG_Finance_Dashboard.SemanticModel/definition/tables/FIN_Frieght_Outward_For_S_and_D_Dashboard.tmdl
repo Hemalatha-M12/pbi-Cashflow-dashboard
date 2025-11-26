@@ -1,0 +1,124 @@
+table FIN_Frieght_Outward_For_S_and_D_Dashboard
+	lineageTag: a394e321-7fec-43a1-b66a-84651580e23d
+
+	column Zone
+		dataType: string
+		lineageTag: f2e7e2b7-af31-4248-a87b-e2d7eb1215c8
+		summarizeBy: none
+		sourceColumn: Zone
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month-Year
+		dataType: string
+		lineageTag: ef235a8b-f264-44f3-88b3-f89c71fc6d88
+		summarizeBy: none
+		sourceColumn: Month-Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column Category_Group
+		dataType: string
+		lineageTag: f0b853de-2133-4975-87e7-2e2975770fba
+		summarizeBy: none
+		sourceColumn: Category_Group
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Transporter Name'
+		dataType: string
+		lineageTag: 5204d14b-104b-4314-b666-e5a4029a14cf
+		summarizeBy: none
+		sourceColumn: Transporter Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Source
+		dataType: string
+		lineageTag: fcb1de33-c80d-4283-90a0-a58c39685a93
+		summarizeBy: none
+		sourceColumn: Source
+
+		annotation SummarizationSetBy = Automatic
+
+	column Destination
+		dataType: string
+		lineageTag: 5aa26696-205f-490c-8177-b45f0ad0f4a8
+		summarizeBy: none
+		sourceColumn: Destination
+
+		annotation SummarizationSetBy = Automatic
+
+	column Category
+		dataType: string
+		lineageTag: b232e32a-630e-4c52-a296-f8fe21ed7735
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Vehicle Type'
+		dataType: string
+		lineageTag: 43d0023e-f146-4aea-b831-1b4918577640
+		summarizeBy: none
+		sourceColumn: Vehicle Type
+
+		annotation SummarizationSetBy = Automatic
+
+	column Channels
+		dataType: string
+		lineageTag: e7dfd15c-83f4-45ee-8215-7d13d36b76cd
+		summarizeBy: none
+		sourceColumn: Channels
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Total Frieght Charges'
+		dataType: double
+		lineageTag: b356d078-f386-4a3e-a9cf-9aee4926bc3e
+		summarizeBy: sum
+		sourceColumn: Total Frieght Charges
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Connector
+		dataType: string
+		lineageTag: 1efbb3c7-7d08-44c4-97ee-4d8d4d1a7bed
+		summarizeBy: none
+		sourceColumn: Connector
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FIN_Frieght_Outward_For_S_and_D_Dashboard = m
+		mode: import
+		source = ```
+				let
+				    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present_FINANCE", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+				    #"Other Overhead, Misc, Freight xlsx" = Source{[Name="Other Overhead, Misc, Freight.xlsx"]}[Content],
+				    #"Imported Excel Workbook" = Excel.Workbook(#"Other Overhead, Misc, Freight xlsx"),
+				    #"Freight Outward_Sheet" = #"Imported Excel Workbook"{[Item="Freight Outward",Kind="Sheet"]}[Data],
+				    #"Removed Top Rows" = Table.Skip(#"Freight Outward_Sheet",1),
+				    #"Promoted Headers" = Table.PromoteHeaders(#"Removed Top Rows", [PromoteAllScalars=true]),
+				    #"Removed Other Columns" = Table.SelectColumns(#"Promoted Headers",{"Entry Date", "Zone", "Category", "Channels", "Voucher Series", "Trip Date", "Expense Type", "Transporter Name", "Source", "Destination", "Total Charges", "Vehicle Type", "Invoice/ Voucher No.", "Invoice Date", "Invoice QTY", "Total Invoice Amount"}),
+				    #"Filtered Rows" = Table.SelectRows(#"Removed Other Columns", each [Invoice Date] <> null and [Invoice Date] <> ""),
+				    #"Added Custom" = Table.AddColumn(#"Filtered Rows", "Month-Year", each Date.ToText([Invoice Date], "MMM-yyyy")),
+				    #"Added Custom1" = Table.AddColumn(#"Added Custom", "Category_Group", each if [Category] = "Ecom" or [Category] = "Qcom" then "Online" 
+				  else if [Category] = "Retail" then "Retail" 
+				  else [Channels]),
+				    #"Reordered Columns2" = Table.ReorderColumns(#"Added Custom1",{"Month-Year", "Category_Group", "Category", "Channels", "Total Charges", "Invoice Date"}),
+				    #"Removed Columns1" = Table.RemoveColumns(#"Reordered Columns2",{"Invoice Date", "Entry Date", "Voucher Series", "Trip Date", "Expense Type", "Invoice/ Voucher No.", "Invoice QTY", "Total Invoice Amount"}),
+				    #"Reordered Columns" = Table.ReorderColumns(#"Removed Columns1",{"Month-Year", "Category_Group", "Category", "Channels", "Zone", "Transporter Name", "Source", "Destination", "Vehicle Type", "Total Charges"}),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Reordered Columns",{{"Month-Year", type text}, {"Category_Group", type text}, {"Total Charges", type number}}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Changed Type1",{{"Total Charges", "Total Frieght Charges"}}),
+				    #"Added Custom2" = Table.AddColumn(#"Renamed Columns", "Connector", each [#"Month-Year"] & "-" & [Category_Group] & "-" & [Category] & "-" & [Channels]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Added Custom2",{{"Connector", type text}})
+				in
+				    #"Changed Type"
+				```
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,114 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.3.0/schema.json",
+  "name": "599b8caf5cb3fbbbcd7c",
+  "position": {
+    "x": 21.80936887630191,
+    "y": 165.7512034598945,
+    "z": 3000,
+    "height": 481.98705216627218,
+    "width": 715.34729914270258,
+    "tabOrder": 2000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Max_Date_Summary_Table"
+                    }
+                  },
+                  "Property": "Table Name"
+                }
+              },
+              "queryRef": "Max_Date_Summary_Table.Table Name",
+              "nativeQueryRef": "Table Name"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Max_Date_Summary_Table"
+                    }
+                  },
+                  "Property": "Max_Available_Date"
+                }
+              },
+              "queryRef": "Max_Date_Summary_Table.Max_summary",
+              "nativeQueryRef": "Max_Available_Date"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Max_Date_Summary_Table"
+                    }
+                  },
+                  "Property": "Responsible Person"
+                }
+              },
+              "queryRef": "Max_Date_Summary_Table.Responsible Person",
+              "nativeQueryRef": "Responsible Person"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Max_Date_Summary_Table"
+                  }
+                },
+                "Property": "Max_Available_Date"
+              }
+            },
+            "direction": "Descending"
+          }
+        ]
+      }
+    },
+    "objects": {
+      "total": [
+        {
+          "properties": {
+            "totals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "columnWidth": [
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "354.3623693654742D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Max_Date_Summary_Table.Table Name"
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

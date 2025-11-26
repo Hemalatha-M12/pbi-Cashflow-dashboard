@@ -1,0 +1,145 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json",
+  "name": "354c159e6108c00b03d3",
+  "displayName": "Duplicate of Retail Checklist Analysis",
+  "displayOption": "FitToWidth",
+  "height": 2800,
+  "width": 1800,
+  "objects": {
+    "outspacePane": [
+      {
+        "properties": {
+          "width": {
+            "expr": {
+              "Literal": {
+                "Value": "191L"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#EDF0F1'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visibility": "HiddenInViewMode",
+  "visualInteractions": [
+    {
+      "source": "00fcc72dc08dc627be3c",
+      "target": "f5ee9ce0102ec0081a03",
+      "type": "NoFilter"
+    },
+    {
+      "source": "00fcc72dc08dc627be3c",
+      "target": "ba92e89ad539dc346e60",
+      "type": "NoFilter"
+    },
+    {
+      "source": "00fcc72dc08dc627be3c",
+      "target": "999da578850ac0a8b039",
+      "type": "NoFilter"
+    },
+    {
+      "source": "00fcc72dc08dc627be3c",
+      "target": "4853cdfd96067097c6d7",
+      "type": "NoFilter"
+    },
+    {
+      "source": "00fcc72dc08dc627be3c",
+      "target": "de7b423008e457dbb73d",
+      "type": "NoFilter"
+    },
+    {
+      "source": "4853cdfd96067097c6d7",
+      "target": "00fcc72dc08dc627be3c",
+      "type": "NoFilter"
+    },
+    {
+      "source": "4853cdfd96067097c6d7",
+      "target": "fa02ddf7d77923525ece",
+      "type": "NoFilter"
+    },
+    {
+      "source": "4853cdfd96067097c6d7",
+      "target": "f5ee9ce0102ec0081a03",
+      "type": "NoFilter"
+    },
+    {
+      "source": "4853cdfd96067097c6d7",
+      "target": "de7b423008e457dbb73d",
+      "type": "NoFilter"
+    },
+    {
+      "source": "a7ea6040bb1a045897ca",
+      "target": "00fcc72dc08dc627be3c",
+      "type": "NoFilter"
+    },
+    {
+      "source": "a7ea6040bb1a045897ca",
+      "target": "4853cdfd96067097c6d7",
+      "type": "NoFilter"
+    },
+    {
+      "source": "00fcc72dc08dc627be3c",
+      "target": "a7ea6040bb1a045897ca",
+      "type": "NoFilter"
+    },
+    {
+      "source": "4853cdfd96067097c6d7",
+      "target": "a7ea6040bb1a045897ca",
+      "type": "NoFilter"
+    },
+    {
+      "source": "16d92940db41e91e0005",
+      "target": "39bdd76cdb1b28dba806",
+      "type": "NoFilter"
+    },
+    {
+      "source": "16d92940db41e91e0005",
+      "target": "186a8800130d95431058",
+      "type": "NoFilter"
+    },
+    {
+      "source": "16d92940db41e91e0005",
+      "target": "00fcc72dc08dc627be3c",
+      "type": "NoFilter"
+    },
+    {
+      "source": "16d92940db41e91e0005",
+      "target": "4853cdfd96067097c6d7",
+      "type": "NoFilter"
+    },
+    {
+      "source": "00fcc72dc08dc627be3c",
+      "target": "39bdd76cdb1b28dba806",
+      "type": "NoFilter"
+    },
+    {
+      "source": "4853cdfd96067097c6d7",
+      "target": "39bdd76cdb1b28dba806",
+      "type": "NoFilter"
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+table Selector
+	lineageTag: ab5e1e06-6e39-4d80-9c6c-38130b20a70f
+
+	column Selector
+		lineageTag: 847291bf-4024-4cda-ae67-0522ebc95cc0
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'Selector Order'
+
+		relatedColumnDetails
+			groupByColumn: 'Selector Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Selector Fields'
+		isHidden
+		lineageTag: bd55482c-9589-4940-90a1-abaf7708c19d
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'Selector Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Selector Order'
+		isHidden
+		formatString: 0
+		lineageTag: 6d74182a-5e83-4ead-9744-f6c70ebe23bb
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Selector = calculated
+		mode: import
+		source =
+				{
+				    ("Total Sales", NAMEOF('QCOM_Itemwise_Sales'[Total Sales_Qcom]), 0),
+				    ("Quantity Sold", NAMEOF('QCOM_Itemwise_Sales'[Quantity Sold]), 1),
+				    ("Avg Sales Value", NAMEOF('_Measures'[Avg Sales Value]), 2),
+				    ("Fill Rate%", NAMEOF('_Measures'[Fill Rate%]), 3),
+				    ("Replication %", NAMEOF('QCOM_Availability_Replication_SellersApp'[Replication %]), 4),
+				    ("ACoS", NAMEOF('_Measures'[QCom_ACoS]), 6),
+				    ("TACoS", NAMEOF('_Measures'[QCom_TACoS]), 7)
+				}
+
+	annotation PBI_Id = 4202c41e43e64867ad0ff82ce98459f4
+

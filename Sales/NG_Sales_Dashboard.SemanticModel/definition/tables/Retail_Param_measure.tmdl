@@ -1,0 +1,92 @@
+table Retail_Param_measure
+	lineageTag: 3337013b-9b6c-4fe2-9a89-cc60fd2b77da
+
+	measure 'MTD Sales_Retail for MDQ %' = ```
+			
+			VAR RefDate = TODAY() - 1
+			VAR CurrentMonthStart = DATE(YEAR(RefDate), MONTH(RefDate), 1)
+			
+			RETURN
+			CALCULATE(
+			    [Retail_Total_Sales],
+			    FILTER(
+			        ALL('Date_Table'),
+			        'Date_Table'[Date] >= CurrentMonthStart &&
+			        'Date_Table'[Date] <= RefDate
+			    )
+			)
+			
+			```
+		lineageTag: 47d345be-329a-416b-98e0-98fc8a389073
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Last Month MTD Sales_Retail for MDQ %' = ```
+			
+			VAR RefDate = TODAY() - 1
+			VAR DaysInMTD = DAY(RefDate)
+			
+			VAR PriorMonthStart = EOMONTH(RefDate, -2) + 1
+			VAR PriorMonthEnd = PriorMonthStart + DaysInMTD - 1
+			
+			RETURN
+			CALCULATE(
+			    [Retail_Total_Sales],
+			    FILTER(
+			        ALL('Date_Table'),
+			        'Date_Table'[Date] >= PriorMonthStart &&
+			        'Date_Table'[Date] <= PriorMonthEnd
+			    )
+			)
+			
+			```
+		lineageTag: 1994e81c-81cb-4fde-9271-cbc0a6cdc4fd
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Retail_Param_measure
+		lineageTag: dcca0c7e-feb8-4026-907f-f7873a91a6d1
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'Retail_Param_measure Order'
+
+		relatedColumnDetails
+			groupByColumn: 'Retail_Param_measure Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Retail_Param_measure Fields'
+		isHidden
+		lineageTag: d620c349-e3ad-4f77-b42d-ffcec787874d
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'Retail_Param_measure Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Retail_Param_measure Order'
+		isHidden
+		formatString: 0
+		lineageTag: 56e91413-ea9c-4882-a3ae-b0c5b043875c
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Retail_Param_measure = calculated
+		mode: import
+		source =
+				{
+				    ("Sales", NAMEOF('Ranking Option'[Rank_shortdesc_Sales_retail]), 0),
+				    ("Quantity", NAMEOF('Ranking Option'[Rank_shortdesc_qty_retail]), 1),
+				    ("MTD Growth%", NAMEOF('Ranking Option'[Rank_shortdesc_mtdgrowth_retail]), 2)
+				}
+
+	annotation PBI_Id = 82f57e99a6c94145a940b47b25fbc2db
+

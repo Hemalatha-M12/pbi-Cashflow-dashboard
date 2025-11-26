@@ -1,0 +1,147 @@
+expression 'Subfolder Path where files are present_Sales' = "https://yavdain.sharepoint.com/sites/PublicFileSharing/Shared Documents/EXTERNAL_NG_TEAM/Data_Updates" meta [IsParameterQuery=true, Type="Any", IsParameterQueryRequired=true]
+	lineageTag: 9e78de2e-520b-40a8-bca8-6cf9bda18b56
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text
+
+expression Temp =
+		let
+		    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+		    Inward = Source{[Name="Inward"]}[Content],
+		    #"Pan India Inward_data xlsx" = Inward{[Name="Pan India Inward_data.xlsx"]}[Content],
+		    #"Imported Excel Workbook" = Excel.Workbook(#"Pan India Inward_data xlsx"),
+		    Consolidated_Inward_data_Sheet = #"Imported Excel Workbook"{[Item="Consolidated_Inward_data",Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(Consolidated_Inward_data_Sheet, [PromoteAllScalars=true]),
+		    #"Replaced Value" = Table.ReplaceValue(#"Promoted Headers","(blank)","",Replacer.ReplaceValue,{"Gate Entry Date"}),
+		    #"Replaced Value1" = Table.ReplaceValue(#"Replaced Value","(blank)","",Replacer.ReplaceValue,{"Inward Rate"}),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Replaced Value1",{{"Region", type text}, {"Inward Type", type text}, {"PO No", type text}, {"Party Name", type text}, {"Item Code", type text}, {"Item Name", type text}, {"Group", type text}, {"PO Rate", type number}, {"PO Date", type date}, {"Rejection reason", type text}, {"Sum of PO Qty", type number}, {"Sum of PO Value", type number}, {"Sum of Recieved Qty", type number}, {"Sum of Approved Qty", type number}, {"Sum of Rejected Qty", Int64.Type}, {"Sum of GST Assessable Value", type number}, {"Sum of Debit Note Amount", type number}, {"Sum of Debit Note Qty", Int64.Type}, {"Inward Rate", type number}, {"Gate Entry Date", type date}})
+		in
+		    #"Changed Type"
+	lineageTag: 6b7ad05c-46a2-4804-b02b-5d147d4abf8d
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Exception
+
+expression OUTWARD_North =
+		let
+		    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+		    Outward = Source{[Name="Outward"]}[Content],
+		    #"Pan India Outward_data xlsx" = Outward{[Name="Pan India Outward_data.xlsx"]}[Content],
+		    #"Imported Excel Workbook" = Excel.Workbook(#"Pan India Outward_data xlsx"),
+		    #"North-Sohna_Sheet" = #"Imported Excel Workbook"{[Item="North-Sohna",Kind="Sheet"]}[Data],
+		    #"Removed Top Rows" = Table.Skip(#"North-Sohna_Sheet",1),
+		    #"Promoted Headers" = Table.PromoteHeaders(#"Removed Top Rows", [PromoteAllScalars=true]),
+		    #"Filtered Rows" = Table.SelectRows(#"Promoted Headers", each ([PO Date] <> "#N/A" and [PO Date] <> "-" and [PO Date] <> "7/30/2025\" and [PO Date] <> "_") and ([SO Date] <> "N/A" and [SO Date] <> "NA") and ([Appointment date] <> "-" and [Appointment date] <> "19-Jun_2025" and [Appointment date] <> "23Jun_2025" and [Appointment date] <> "28TH  mail" and [Appointment date] <> "2ND JULY" and [Appointment date] <> "30th mailed" and [Appointment date] <> "3rd sep" and [Appointment date] <> "5TH MAIL" and [Appointment date] <> "6th September" and [Appointment date] <> "7_July-2025" and [Appointment date] <> "Cancel" and [Appointment date] <> "Cancelled" and [Appointment date] <> "CANCELLED" and [Appointment date] <> "cancelled" and [Appointment date] <> "cancelled post creation" and [Appointment date] <> "did not supply" and [Appointment date] <> "Dispatch throw shiprocket green channel" and [Appointment date] <> "N/A" and [Appointment date] <> "NA" and [Appointment date] <> "plant po not disptach" and [Appointment date] <> "Will be cancelled") and ([Dispatch Date] <> "01-Sep-0225" and [Dispatch Date] <> "03-Aug-0225" and [Dispatch Date] <> "29-Ag-2025" and [Dispatch Date] <> "NA") and ([Delivery Date] <> 0 and [Delivery Date] <> 55 and [Delivery Date] <> "JPIP")),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Filtered Rows",{{"PO Number", type text}, {"PO Date", type text}, {"PO Quantity", Int64.Type}, {"SO Date", type text}, {"SO Number", type text}, {"SO QTY", Int64.Type}, {"Appointment date", type text}, {"Appointment Time", type datetime}, {"Invoice Number", type text}, {"Invoice QTY", Int64.Type}, {"Invoice Value", type number}, {"Box Count", Int64.Type}, {"AWB NO / Voucher No", type text}, {"Vehicle Size", type text}, {"Dispatch Date", type text}, {"Delivery Date", type text}, {"GRN QTY", Int64.Type}, {"Rejected QTY", Int64.Type}, {"PO Vs GRN Qty", type number}, {"Remarks if any Short GRN", type text}, {"Logistics Cost", Int64.Type}, {"Total Box", Int64.Type}, {"Fill Rate", type number}, {"PO Value", type number}, {"If RTO AWB No.", type text}}),
+		    #"Removed Errors" = Table.RemoveRowsWithErrors(#"Changed Type", {"PO Quantity", "SO Date", "SO QTY",  "Appointment Time", "Invoice QTY", "Invoice Value",  "GRN QTY", "Rejected QTY", "PO Vs GRN Qty", "Logistics Cost", "Fill Rate", "Audit Sheet"})
+		in
+		    #"Removed Errors"
+	lineageTag: a6358cdd-5cdd-47a9-bba3-7cb30b82e554
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression OUTWARD_South =
+		let
+		    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+		    Outward = Source{[Name="Outward"]}[Content],
+		    #"Pan India Outward_data xlsx" = Outward{[Name="Pan India Outward_data.xlsx"]}[Content],
+		    #"Imported Excel Workbook" = Excel.Workbook(#"Pan India Outward_data xlsx"),
+		    #"South-BLR_Sheet" = #"Imported Excel Workbook"{[Item="South-BLR",Kind="Sheet"]}[Data],
+		    #"Removed Top Rows" = Table.Skip(#"South-BLR_Sheet",1),
+		    #"Promoted Headers" = Table.PromoteHeaders(#"Removed Top Rows", [PromoteAllScalars=true]),
+		    #"Filtered Rows" = Table.SelectRows(#"Promoted Headers", each ([PO Date] <> "#N/A" and [PO Date] <> "#NA" and [PO Date] <> "-") and ([SO Date] <> "Bengaluru B3 - Feeder Warehouse" and [SO Date] <> "N/A") and ([Appointment date] <> "0-Jan-1900" and [Appointment date] <> "8th September" and [Appointment date] <> "Cancelled" and [Appointment date] <> "cancelled post creation" and [Appointment date] <> "Dispatch throw shiprocket green channel" and [Appointment date] <> "N/A" and [Appointment date] <> "Requested 1-Jul-2025" and [Appointment date] <> "REQUESTED FOR 6TH JULY")),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Filtered Rows",{{"PO Number", type text}, {"PO Date", type text}, {"PO Quantity", Int64.Type}, {"SO Date", type text}, {"SO Number", type text}, {"SO QTY", Int64.Type}, {"Appointment date", type text}, {"Appointment Time", type datetime}, {"Invoice Number", type text}, {"Invoice QTY", Int64.Type}, {"Invoice Value", type number}, {"Box Count", Int64.Type}, {"AWB NO / Voucher No", type text}, {"Vehicle Size", type text}, {"Dispatch Date", type text}, {"Delivery Date", type text}, {"GRN QTY", Int64.Type}, {"Rejected QTY", Int64.Type}, {"PO Vs GRN Qty", type number}, {"Remarks if any Short GRN", type text}, {"Logistics Cost", Int64.Type}, {"Total Box", Int64.Type}, {"Fill Rate", type number}, {"PO Value", type number}, {"If RTO AWB No.", type text}, {"Delivery Destination", type text}}),
+		    #"Removed Errors" = Table.RemoveRowsWithErrors(#"Changed Type", {"PO Quantity", "SO Date", "SO QTY",  "Appointment Time", "Invoice QTY", "Invoice Value","GRN QTY", "Rejected QTY", "PO Vs GRN Qty", "Logistics Cost", "Fill Rate", "Audit Sheet"})
+		in
+		    #"Removed Errors"
+	lineageTag: d637c137-3ca5-4d50-95ad-b1478b1ad5a1
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression OUTWARD_West =
+		let
+		    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+		    Outward = Source{[Name="Outward"]}[Content],
+		    #"Pan India Outward_data xlsx" = Outward{[Name="Pan India Outward_data.xlsx"]}[Content],
+		    #"Imported Excel Workbook" = Excel.Workbook(#"Pan India Outward_data xlsx"),
+		    #"West-Shapur_Sheet" = #"Imported Excel Workbook"{[Item="West-Shapur",Kind="Sheet"]}[Data],
+		    #"Removed Top Rows" = Table.Skip(#"West-Shapur_Sheet",1),
+		    #"Promoted Headers" = Table.PromoteHeaders(#"Removed Top Rows", [PromoteAllScalars=true]),
+		    #"Filtered Rows" = Table.SelectRows(#"Promoted Headers", each ([PO Date] <> "#NA" and [PO Date] <> "-") and ([SO Date] <> "N/A") and ([Appointment date] <> "14TH AUG MAIL" and [Appointment date] <> "14TH MAIL" and [Appointment date] <> "29TH MAIL" and [Appointment date] <> "7th September" and [Appointment date] <> "8th September" and [Appointment date] <> "CANCELLED" and [Appointment date] <> "Cancelled" and [Appointment date] <> "cancelled post creation" and [Appointment date] <> "Dispatch throw shiprocket green channel" and [Appointment date] <> "N/A")),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Filtered Rows",{{"PO Number", type text}, {"PO Date", type text}, {"PO Quantity", Int64.Type}, {"SO Date", type text}, {"SO Number", type text}, {"SO QTY", Int64.Type}, {"Appointment date", type text}, {"Appointment Time", type datetime}, {"Invoice Number", type text}, {"Invoice QTY", Int64.Type}, {"Invoice Value", type number}, {"Box Count", Int64.Type}, {"AWB NO / Voucher No", type text}, {"Vehicle Size", type text}, {"Dispatch Date", type text}, {"Delivery Date", type text}, {"GRN QTY", Int64.Type}, {"Rejected QTY", Int64.Type}, {"PO Vs GRN Qty", type number}, {"Remarks if any Short GRN", type text}, {"Logistics Cost", Int64.Type}, {"Total Box", Int64.Type}, {"Fill Rate", type number}, {"PO Value", type number}, {"If RTO AWB No.", type text}}),
+		    #"Removed Errors" = Table.RemoveRowsWithErrors(#"Changed Type", {"PO Quantity",  "SO QTY",  "Appointment Time", "Invoice QTY", "Invoice Value", "GRN QTY", "Rejected QTY", "PO Vs GRN Qty", "Logistics Cost", "Fill Rate", "Audit Sheet"})
+		in
+		    #"Removed Errors"
+	lineageTag: 3b2e74e6-60e4-4b77-bc0a-ac7d85becc47
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression MainPath = "https://yavdain.sharepoint.com/sites/PublicFileSharing/nurturinggreen/" meta [IsParameterQuery=true, Type="Any", IsParameterQueryRequired=true]
+	lineageTag: 37e3cb8b-59ea-4ca1-ace6-eea0aa85bcfb
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text
+
+expression 'Subfolder Path where files are present' = "https://yavdain.sharepoint.com/sites/PublicFileSharing/nurturinggreen/Shared Documents/EXTERNAL_NG_TEAM/Supply_Chain_Data_Updates/Phase_2_Data" meta [IsParameterQuery=true, Type="Any", IsParameterQueryRequired=true]
+	lineageTag: a997f231-0e8e-4ffe-8c11-17a6fef4c409
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text
+
+expression SharePoint_Data_Extract =
+		let
+		    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+		    Outward = Source{[Name="Outward"]}[Content],
+		    #"Pan India Outward_data xlsx" = Outward{[Name="Pan India Outward_data.xlsx"]}[Content],
+		    #"Imported Excel Workbook" = Excel.Workbook(#"Pan India Outward_data xlsx")
+		in
+		    #"Imported Excel Workbook"
+	lineageTag: 9b584141-cfe3-4356-8d13-ce6644bd2e9f
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression OUTWARD_DeliveryLocation =
+		let
+		    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+		    Outward = Source{[Name="Outward"]}[Content],
+		    #"Pan India Outward_data xlsx" = Outward{[Name="Pan India Outward_data.xlsx"]}[Content],
+		    #"Imported Excel Workbook" = Excel.Workbook(#"Pan India Outward_data xlsx"),
+		    #"Delivery Location_Sheet" = #"Imported Excel Workbook"{[Item="Delivery Location",Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(#"Delivery Location_Sheet", [PromoteAllScalars=true]),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Region", type text}, {"Delivery Locations", type text}, {"Short Name", type text}, {"Column4", type text}, {"Column5", type any}, {"Reason Bucket", type text}, {"Sub Reason", type text}, {"Column8", type any}, {"Column9", type any}, {"Column10", type any}, {"Column11", type any}, {"Column12", type any}, {"Column13", type any}, {"Column14", type any}, {"Column15", type any}, {"Column16", type any}, {"Column17", type any}, {"Column18", type any}, {"Column19", type any}, {"Column20", type any}, {"Column21", type any}, {"Column22", type any}, {"Column23", type any}, {"Column24", type any}, {"Column25", type any}, {"Column26", type any}, {"Column27", type any}}),
+		    #"Removed Other Columns" = Table.SelectColumns(#"Changed Type",{"Region", "Delivery Locations", "Short Name", "Reason Bucket", "Sub Reason"})
+		in
+		    #"Removed Other Columns"
+	lineageTag: cae4920e-fae1-49f5-89c4-cec156dd0e1b
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression 'Last Refresh Date' =
+		let
+		    Source = DateTime.LocalNow(),
+		    #"Converted to Table" = #table(1, {{Source}}),
+		    #"Renamed Columns" = Table.RenameColumns(#"Converted to Table",{{"Column1", "DateTime"}}),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Renamed Columns",{{"DateTime", type date}}),
+		    #"Renamed Columns1" = Table.RenameColumns(#"Changed Type",{{"DateTime", "Date"}})
+		in
+		    #"Renamed Columns1"
+	lineageTag: b78d8152-a9d9-4ce9-bfcd-7a759acaa08f
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

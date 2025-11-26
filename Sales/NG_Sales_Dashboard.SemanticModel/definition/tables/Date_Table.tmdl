@@ -1,0 +1,242 @@
+table Date_Table
+	lineageTag: fe2667f7-d08c-4f74-9f4b-4f2cbd544234
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: Long Date
+		lineageTag: a81fcb8b-7b94-40b2-804d-94ba510d092c
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Year
+		dataType: string
+		lineageTag: 78f442e4-d6bf-4669-85b6-abb3e1ecb24f
+		summarizeBy: none
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month
+		dataType: int64
+		formatString: 0
+		lineageTag: 372e75f9-5e35-4dd9-8831-e41964a2c30e
+		summarizeBy: sum
+		sourceColumn: Month
+
+		annotation SummarizationSetBy = Automatic
+
+	column Day
+		dataType: int64
+		formatString: 0
+		lineageTag: 9453da5e-3ea4-4e12-804e-6214dcf83409
+		summarizeBy: sum
+		sourceColumn: Day
+
+		annotation SummarizationSetBy = Automatic
+
+	column Weekday
+		dataType: string
+		lineageTag: 6ac3d1f9-eeff-40b4-a902-408ff3d183fb
+		summarizeBy: none
+		sourceColumn: Weekday
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Name'
+		dataType: string
+		lineageTag: 32df9c0b-0033-43a6-abf1-0ce394865ed4
+		summarizeBy: none
+		sourceColumn: Month Name
+		sortByColumn: Month
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quarter
+		dataType: string
+		lineageTag: f7303934-3c22-403f-99e2-cda8320ec6e7
+		summarizeBy: none
+		sourceColumn: Quarter
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Week Number'
+		dataType: int64
+		formatString: 0
+		lineageTag: 93e3f2b4-36d2-44b2-8998-c6ab0a15158b
+		summarizeBy: sum
+		sourceColumn: Week Number
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Is Weekend'
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: c0804eec-7a5c-4b6d-945d-530088eae01d
+		summarizeBy: none
+		sourceColumn: Is Weekend
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthYear = FORMAT('Date_Table'[Date], "YYYY-MM")
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 49d3f9d2-b438-48e4-8d2c-4423ee926af6
+		summarizeBy: none
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Week Start Date' = DATEADD(Date_Table[Date], -WEEKDAY(Date_Table[Date], 2) + 1, DAY)
+		formatString: Long Date
+		lineageTag: 5e772690-5bd4-473a-97be-eda80c541941
+		summarizeBy: none
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Week_Label = ```
+			
+			"Week " & FORMAT('Date_Table'[Week Start Date], "WW") & 
+			"-" & FORMAT('Date_Table'[Week Start Date], "YYYY")
+			
+			```
+		lineageTag: 0d225827-5d7c-44d2-ab5f-e280d6f818b5
+		summarizeBy: none
+		sortByColumn: Week(Sort)
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column Week_Number = "Week " & FORMAT(Date_Table[Date], "WW")
+		lineageTag: 60a67ec8-2914-4d10-86ff-fa970a462162
+		summarizeBy: none
+		sortByColumn: 'Week Number'
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month-Year = ```
+			FORMAT(Date_Table[Date], "MMM-yy")
+			
+			```
+		lineageTag: a018177c-e7bc-4a72-8e27-504f594c7608
+		summarizeBy: none
+		sortByColumn: MonthYear
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column Day_Number = FORMAT(Date_Table[Date], "D")
+		lineageTag: 518533ec-c264-4b08-a466-ead7e0063f00
+		summarizeBy: none
+		sortByColumn: Day
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column Week(Sort) = ```
+			YEAR('Date_Table'[Week Start Date]) * 100 + WEEKNUM('Date_Table'[Week Start Date], 1)
+			
+			```
+		formatString: 0
+		lineageTag: bf0a57d9-285d-45a4-bcd3-0e5aed2f273d
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column Day_Number_with_Month = ```
+			
+			FORMAT(Date_Table[Date], "D") & 
+			" (" & FORMAT(Date_Table[Date], "MMM YYYY") & ")"
+			
+			```
+		lineageTag: 06499175-9dc4-4aca-a1c3-f0bf165796fa
+		summarizeBy: none
+		sortByColumn: Date
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsNotToday = Date_Table[Date] < TODAY()
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 43c9967b-83a8-42a6-992e-53e4c6dded04
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsNotTodayYest = Date_Table[Date] < TODAY()-1
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: f0a7f24c-a8fe-49d9-9cf1-f166872e83cd
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Date_Table = m
+		mode: import
+		source = ```
+				let
+				    // Define start and end dates
+				    StartDate = #date(2024, 4, 1),
+				    EndDate = Date.From(DateTime.FixedLocalNow()),
+				    
+				    // Generate a list of dates
+				    DateList = List.Dates(
+				        StartDate, 
+				        Duration.Days(EndDate - StartDate) + 1, 
+				        #duration(1, 0, 0, 0)
+				    ),
+				    
+				    // Convert list to table
+				    DateTable = Table.FromList(DateList, Splitter.SplitByNothing(), {"Date"}),
+				    
+				    // Add calculated columns
+				    AddYear = Table.AddColumn(DateTable, "Year", each Date.Year([Date]), Int64.Type),
+				    AddMonth = Table.AddColumn(AddYear, "Month", each Date.Month([Date]), Int64.Type),
+				    AddDay = Table.AddColumn(AddMonth, "Day", each Date.Day([Date]), Int64.Type),
+				    AddWeekday = Table.AddColumn(AddDay, "Weekday", each Date.DayOfWeekName([Date]), type text),
+				    AddMonthName = Table.AddColumn(AddWeekday, "Month Name", each Date.MonthName([Date]), type text),
+				    AddQuarter = Table.AddColumn(AddMonthName, "Quarter", each "Q" & Text.From(Date.QuarterOfYear([Date])), type text),
+				    AddWeekNumber = Table.AddColumn(AddQuarter, "Week Number", each Date.WeekOfYear([Date]), Int64.Type),
+				    AddIsWeekend = Table.AddColumn(AddWeekNumber, "Is Weekend", each if Date.DayOfWeek([Date], Day.Monday) >= 5 then true else false, type logical),
+				    
+				    // Explicitly set column types
+				    #"Changed Type" = Table.TransformColumnTypes(
+				        AddIsWeekend,
+				        {
+				            {"Date", type date}, 
+				            {"Year", type text}, 
+				            {"Month", Int64.Type}, 
+				            {"Day", Int64.Type}, 
+				            {"Week Number", Int64.Type}, 
+				            {"Month Name", type text}, 
+				            {"Quarter", type text}, 
+				            {"Weekday", type text}
+				        }
+				    )
+				in
+				    #"Changed Type"
+				```
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,37 @@
+model Model
+	culture: en-IN
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: en-IN
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["Date_Table","MainPath","Subfolder Path where files are present","SharePoint_Data_Extract","Temp","OUTWARD_North","OUTWARD_South","OUTWARD_West","OUTWARD_DeliveryLocation","PAN_INDIA_INWARD","PAN_INDIA_OUTWARD","Subfolder Path where files are present_Sales","Inventory","Last Refresh Date"]
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_ProTooling = ["CalcGroup","DevMode"]
+
+ref table DateTableTemplate_f5f75ae9-2360-4061-98da-140a86c71da6
+ref table Date_Table
+ref table 'Calculation group'
+ref table TopBottom
+ref table 'View By'
+ref table 'Top N Selection'
+ref table TopBottomSwitch
+ref table PAN_INDIA_OUTWARD
+ref table LocalDateTable_d4c86899-b2d1-4de0-9f86-ef80fcc43c5e
+ref table PAN_INDIA_INWARD
+ref table LocalDateTable_ec26cde3-abac-4c05-83e4-94c917d18ec5
+ref table LocalDateTable_cbe57742-83b4-4e1a-93d6-1d2c84bb9446
+ref table LocalDateTable_c06e82b9-22c5-418f-8a40-8007766f8477
+ref table LocalDateTable_c4076afe-7c5d-4753-a37e-f20fe22aeedd
+ref table LocalDateTable_dc29dd2a-02e7-4420-b92e-f17e3e3236df
+ref table LocalDateTable_b4d0efbc-a579-4d2e-926f-af7b6a3ac318
+ref table Inventory
+ref table LocalDateTable_0fca4a4d-d423-42c0-8c37-afdc71dd00cd
+ref table LocalDateTable_b98cf393-59e0-47b8-b2b4-d4a020c185f3
+
+ref cultureInfo en-IN
+

@@ -1,0 +1,67 @@
+table Overheads_Param_Measure
+	lineageTag: b7f178a1-f7f0-44cc-8278-cc30365cb459
+
+	measure 'Overheads Title' =
+			
+			Var Param = SELECTEDVALUE(Overheads_Param_Measure[Overheads_Param_Measure Fields])
+			VAR StartPos = SEARCH("[", Param, 1) + 1
+			VAR EndPos = SEARCH("]", Param, StartPos)-2
+			VAR Length = EndPos - StartPos
+			VAR Mid1 =  MID(Param, StartPos, Length)
+			RETURN
+			" Dynamic Comparison Trends : "&Mid1&" Trend Over Time"
+		lineageTag: 12d032e7-9b7a-4ba3-a955-000cd2c928b7
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Overheads_Param_Measure
+		lineageTag: ddf16a12-87fd-48f8-863c-f9a18f601a26
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'Overheads_Param_Measure Order'
+
+		relatedColumnDetails
+			groupByColumn: 'Overheads_Param_Measure Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Overheads_Param_Measure Fields'
+		isHidden
+		lineageTag: ef4a7de2-9aac-433a-9bc1-64f956bfc208
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'Overheads_Param_Measure Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Overheads_Param_Measure Order'
+		isHidden
+		formatString: 0
+		lineageTag: d33ab61b-4f4c-4c0d-b94b-2cdb78a62ace
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Overheads_Param_Measure = calculated
+		mode: import
+		source =
+				{
+				    ("Total Salaries", NAMEOF('Consolidated_all_tables'[Total Salaries%]), 0),
+				    ("Marketing Expenses", NAMEOF('Consolidated_all_tables'[Marketing Expenses%]), 1),
+				    ("Professional Consultancy Expenses", NAMEOF('Consolidated_all_tables'[Professional Consultancy Expenses%]), 2),
+				    ("Technology Expenses", NAMEOF('Consolidated_all_tables'[Technology Expenses%]), 3),
+				    ("Tour & Travel Expenses", NAMEOF('Consolidated_all_tables'[Tour & Travel Expenses%]), 4),
+				    ("Other Expenses", NAMEOF('Consolidated_all_tables'[Other Expenses%]), 5),
+				    ("Finance Cost", NAMEOF('Consolidated_all_tables'[Finance Cost%]), 6),
+				    ("Rent", NAMEOF('Consolidated_all_tables'[Rent%]), 7)
+				}
+
+	annotation PBI_Id = cea13eb701444e97935896200fe767f6
+

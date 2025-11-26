@@ -1,0 +1,216 @@
+table FIN_Wages_For_COGS_Dashboard
+	lineageTag: a1a9f324-40c9-4b68-8934-2211baa4087a
+
+	measure 'Total units handled per labour' = SUM(FIN_Wages_For_COGS_Dashboard[Units handled per labour])
+		lineageTag: a33f444e-d802-414d-a198-a968fe5220a8
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total avg wages per labour' = SUM(FIN_Wages_For_COGS_Dashboard[Average wages per labour (Rs.)])
+		lineageTag: 242e524c-8aaf-489e-9743-c1c1d15a3f27
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total units handling cost per labour' = SUM(FIN_Wages_For_COGS_Dashboard[Units handling cost per labour (Rs.)])
+		lineageTag: f73051e0-6c4b-4515-babc-ec870b7a144c
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total overtime %' = SUM(FIN_Wages_For_COGS_Dashboard[Overtime % (w.r.t wages)])
+		lineageTag: 671ce300-23f5-47f8-ac27-02458e0b55d3
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Wages' = SUM(FIN_Wages_For_COGS_Dashboard[Total Wages (Rs.)])
+		lineageTag: 9eef16b2-18e6-4431-a536-15bf9fa4db9d
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Month-Year
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 7a73700d-4256-41be-945b-923b58e4e40b
+		summarizeBy: none
+		sourceColumn: Month-Year
+
+		variation Variation
+			isDefault
+			relationship: 0b9cf4c8-3c4a-4bf0-83ff-db0c33c5b452
+			defaultHierarchy: LocalDateTable_f92e78d6-274c-4318-b500-e5038d4d89da.'Date Hierarchy'
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Region
+		dataType: string
+		lineageTag: b3f2dff9-2ac5-44c7-afb1-e4e132eebb2b
+		summarizeBy: none
+		sourceColumn: Region
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Wages (Rs.)'
+		dataType: int64
+		formatString: 0
+		lineageTag: 5ae41404-1443-4d0e-afbc-b1a662685a44
+		summarizeBy: sum
+		sourceColumn: Wages (Rs.)
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Overtime Wages (Rs.)'
+		dataType: int64
+		formatString: 0
+		lineageTag: f6ba30c5-48e6-4778-9f7e-cf3fa3fc99d2
+		summarizeBy: sum
+		sourceColumn: Overtime Wages (Rs.)
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Outsourced labour (Rs.)'
+		dataType: int64
+		formatString: 0
+		lineageTag: 30bcca7f-7bfa-43a8-a140-e3877852a2ab
+		summarizeBy: sum
+		sourceColumn: Outsourced labour (Rs.)
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Total Wages (Rs.)'
+		dataType: int64
+		formatString: 0
+		lineageTag: 05aed8c7-ac71-441e-a4d6-3155afefed54
+		summarizeBy: sum
+		sourceColumn: Total Wages (Rs.)
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Units handled Inward'
+		dataType: int64
+		formatString: 0
+		lineageTag: b839b397-273d-430c-b750-a6b154abb5ca
+		summarizeBy: sum
+		sourceColumn: Units handled Inward
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Units handled Outward'
+		dataType: int64
+		formatString: 0
+		lineageTag: 789ed7cb-397b-41db-939a-64414df8d9ab
+		summarizeBy: sum
+		sourceColumn: Units handled Outward
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Total Units handled'
+		dataType: int64
+		formatString: 0
+		lineageTag: 6b61f4dd-be47-44da-8182-4f9348fe3fec
+		summarizeBy: sum
+		sourceColumn: Total Units handled
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'No. of labours'
+		dataType: int64
+		formatString: 0
+		lineageTag: 4c0fc181-7e71-4d40-8ab5-a08eee5138f0
+		summarizeBy: sum
+		sourceColumn: No. of labours
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Units handled per labour'
+		dataType: double
+		lineageTag: 7e645132-299d-41d5-b6fb-aab0ce5af43f
+		summarizeBy: sum
+		sourceColumn: Units handled per labour
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Average wages per labour (Rs.)'
+		dataType: double
+		lineageTag: fec5005b-f613-4eef-be59-d152eba8bdf9
+		summarizeBy: sum
+		sourceColumn: Average wages per labour (Rs.)
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Units handling cost per labour (Rs.)'
+		dataType: double
+		lineageTag: 8d527184-7e6d-4c36-9728-237f6d4a72cb
+		summarizeBy: sum
+		sourceColumn: Units handling cost per labour (Rs.)
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Overtime % (w.r.t wages)'
+		dataType: double
+		lineageTag: 2566b5a6-5e25-4890-b6d1-f0d75a0278e8
+		summarizeBy: sum
+		sourceColumn: Overtime % (w.r.t wages)
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Standard hours in a day'
+		dataType: int64
+		formatString: 0
+		lineageTag: 8e865e2e-3c56-45ba-a55c-c7923b335278
+		summarizeBy: sum
+		sourceColumn: Standard hours in a day
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Total labour hrs.'
+		dataType: int64
+		formatString: 0
+		lineageTag: 9cea8d28-14c9-4e06-95c6-476b95595a18
+		summarizeBy: sum
+		sourceColumn: Total labour hrs.
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Labour hour per unit'
+		dataType: double
+		lineageTag: fccaf361-ca3b-4110-a55d-2e8dd6a11ba8
+		summarizeBy: sum
+		sourceColumn: Labour hour per unit
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition FIN_Wages_For_COGS_Dashboard = m
+		mode: import
+		source =
+				let
+				    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present_FINANCE", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+				    #"Wages and Salaries xlsx" = Source{[Name="Wages and Salaries.xlsx"]}[Content],
+				    #"Imported Excel Workbook" = Excel.Workbook(#"Wages and Salaries xlsx"),
+				    Wages_Sheet = #"Imported Excel Workbook"{[Item="Wages",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Wages_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Region", type text}, {"Month", type date}, {"Wages (Rs.)", Int64.Type}, {"Overtime Wages (Rs.)", Int64.Type}, {"Outsourced labour (Rs.)", Int64.Type}, {"Total Wages (Rs.)", Int64.Type}, {"Units handled Inward", Int64.Type}, {"Units handled Outward", Int64.Type}, {"Total Units handled", Int64.Type}, {"No. of labours", Int64.Type}, {"Units handled per labour", type number}, {"Average wages per labour (Rs.)", type number}, {"Units handling cost per labour (Rs.)", type number}, {"Primary Sales (Rs.)", type text}, {"Wages to Revenue %", type text}, {"Overtime % (w.r.t wages)", type number}, {"Standard hours in a day", Int64.Type}, {"Total labour hrs.", Int64.Type}, {"Labour hour per unit", type number}, {"Column20", type any}}),
+				    #"Removed Other Columns" = Table.SelectColumns(#"Changed Type",{"Region", "Month", "Wages (Rs.)", "Overtime Wages (Rs.)", "Outsourced labour (Rs.)", "Total Wages (Rs.)", "Units handled Inward", "Units handled Outward", "Total Units handled", "No. of labours", "Units handled per labour", "Average wages per labour (Rs.)", "Units handling cost per labour (Rs.)", "Overtime % (w.r.t wages)", "Standard hours in a day", "Total labour hrs.", "Labour hour per unit"}),
+				    #"Added Custom" = Table.AddColumn(#"Removed Other Columns", "Month-Year", each Date.ToText([Month], "MMM-yyyy")),
+				    #"Reordered Columns" = Table.ReorderColumns(#"Added Custom",{"Month-Year", "Region", "Month", "Wages (Rs.)", "Overtime Wages (Rs.)", "Outsourced labour (Rs.)", "Total Wages (Rs.)", "Units handled Inward", "Units handled Outward", "Total Units handled", "No. of labours", "Units handled per labour", "Average wages per labour (Rs.)", "Units handling cost per labour (Rs.)", "Overtime % (w.r.t wages)", "Standard hours in a day", "Total labour hrs.", "Labour hour per unit"}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Reordered Columns",{"Month"}),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Removed Columns",{{"Month-Year", type text}, {"Overtime % (w.r.t wages)", Percentage.Type}})
+				in
+				    #"Changed Type1"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

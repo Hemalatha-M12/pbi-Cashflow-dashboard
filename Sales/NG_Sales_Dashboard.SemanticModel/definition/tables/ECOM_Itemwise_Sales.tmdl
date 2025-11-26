@@ -1,0 +1,231 @@
+table ECOM_Itemwise_Sales
+	lineageTag: 9f60a622-a510-4273-b5b8-4b80b9932804
+
+	column Date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 0e28324d-9392-4b3e-984a-aa49d7244258
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column ASIN
+		dataType: string
+		lineageTag: ce857d30-7810-4143-9b52-498228091357
+		summarizeBy: none
+		sourceColumn: ASIN
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Product Title'
+		dataType: string
+		lineageTag: ff4eefad-1902-4828-a97c-99bd95018f30
+		summarizeBy: none
+		sourceColumn: Product Title
+
+		annotation SummarizationSetBy = Automatic
+
+	column Brand
+		dataType: string
+		lineageTag: d41504cc-1b63-48f8-bf9e-a66a922e1129
+		summarizeBy: none
+		sourceColumn: Brand
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Ordered Revenue'
+		dataType: double
+		lineageTag: e71ace3f-8cb2-4827-a8a8-cdfb90d9b051
+		summarizeBy: sum
+		sourceColumn: Ordered Revenue
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Ordered Units'
+		dataType: int64
+		formatString: 0
+		lineageTag: 110afc78-ed84-4f5c-aaa9-616a51fe116a
+		summarizeBy: sum
+		sourceColumn: Ordered Units
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Shipped Revenue'
+		dataType: int64
+		formatString: 0
+		lineageTag: e50e2c1a-d057-4649-9b2a-795cf9330a00
+		summarizeBy: sum
+		sourceColumn: Shipped Revenue
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Shipped COGS'
+		dataType: int64
+		formatString: 0
+		lineageTag: be859364-ad9c-4804-a7e9-a86ec0e14df1
+		summarizeBy: sum
+		sourceColumn: Shipped COGS
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Shipped Units'
+		dataType: int64
+		formatString: 0
+		lineageTag: d7a9301f-cc04-47b1-a380-fddc25e9cf5d
+		summarizeBy: sum
+		sourceColumn: Shipped Units
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Customer Returns'
+		dataType: int64
+		formatString: 0
+		lineageTag: 6ed20c6d-b101-4d32-b34f-f7b7d5355cc7
+		summarizeBy: sum
+		sourceColumn: Customer Returns
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthYear =
+			FORMAT (
+			    'ECOM_Itemwise_Sales'[Date],
+			    "MMM YYYY"
+			)
+		lineageTag: 9b43f11d-e281-45d6-a0ad-9cc33b852e65
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Connector_EcomMonthly = 'ECOM_Itemwise_Sales'[MonthYear] & "-" & 'ECOM_Itemwise_Sales'[ASIN]
+		lineageTag: 3a720902-00c3-4f7e-a6ed-7f38a308be0d
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column MTD_Target = RELATED ( 'ECOM_Monthly Target'[Monthly_Target] )
+		lineageTag: 9a21a429-36b3-4fb0-a20b-6dd056f94734
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column KeyCountOccurrence_in_a_Month =
+			CALCULATE (
+			    COUNTROWS ( 'ECOM_Itemwise_Sales' ),
+			    ALLEXCEPT (
+			        'ECOM_Itemwise_Sales',
+			        'ECOM_Itemwise_Sales'[Connector_EcomMonthly],
+			        'ECOM_Itemwise_Sales'[MonthYear]
+			    )
+			)
+		formatString: 0
+		lineageTag: 2cde3060-fd71-4026-9e4a-5a1fe960a60c
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column MTD_Target_Calculated_Ecom =
+			DIVIDE (
+			    'ECOM_Itemwise_Sales'[MTD_Target],
+			    'ECOM_Itemwise_Sales'[KeyCountOccurrence_in_a_Month]
+			)
+		lineageTag: 45ea5daf-864d-4d68-b475-2eaccc8b0973
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Actual Contibution %' = RELATED ( 'ECOM_Monthly Target'[Actual Contibution %] )
+		lineageTag: 6f9efbb7-ab22-407d-bd2f-fa3e07dd6556
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Actual Contribution' = 'ECOM_Itemwise_Sales'[Ordered Revenue] * 'ECOM_Itemwise_Sales'[Actual Contibution %]
+		lineageTag: 4d1ed741-ef32-421c-a773-85ec2e338186
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Product Name' = ```
+			SUBSTITUTE(SUBSTITUTE(ECOM_Itemwise_Sales[Product Title], "Nurturing Green® ", ""), "Nurturing Green " , "")
+			
+			```
+		lineageTag: 709cfb01-b1ad-431d-b5bb-ed2bac209665
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Unit SP' = DIVIDE(ECOM_Itemwise_Sales[Ordered Revenue], ECOM_Itemwise_Sales[Ordered Units],0)
+		lineageTag: 476e99c6-2048-49b1-b499-36de2b3087b5
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Running_Ratio = ```
+			DIVIDE (
+			    (ECOM_Itemwise_Sales[MTD_Day] ),
+			    DAY (
+			        EOMONTH (
+			            [Date],
+			            0
+			        )
+			    )
+			)
+			
+			```
+		lineageTag: b23e1413-9fde-4dba-b91f-7fca80cb46dc
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Running_MTD_Target = ECOM_Itemwise_Sales[MTD_Target_Calculated_Ecom] * ECOM_Itemwise_Sales[Running_Ratio]
+		lineageTag: 9d6121cd-586a-484b-a387-d04184ebe81c
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column MTD_Day = DAY(CALCULATE(MAX(ECOM_Itemwise_Sales[Date]), ALL('ECOM_Itemwise_Sales')))
+		formatString: 0
+		lineageTag: f9ef3261-36e4-442d-bbd7-8eb21cfaccb6
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	partition ECOM_Itemwise_Sales = m
+		mode: import
+		source =
+				let
+				   Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+				    #"ECom data Structure xlsx" = Source{[Name="ECom data Structure.xlsx"]}[Content],
+				    #"Imported Excel Workbook" = Excel.Workbook(#"ECom data Structure xlsx"),
+				    #"ECom itemwise sales" = #"Imported Excel Workbook"{[Item="Itemwise_sales_data",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(#"ECom itemwise sales", [PromoteAllScalars=true]),
+				    #"Removed Other Columns" = Table.SelectColumns(#"Promoted Headers",{"Date", "ASIN", "Product Title", "Brand", "Ordered Revenue", "Ordered Units", "Shipped Revenue", "Shipped COGS", "Shipped Units", "Customer Returns"}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Removed Other Columns",{{"Date", type date}, {"ASIN", type text}, {"Product Title", type text}, {"Brand", type text}, {"Ordered Revenue", type number}, {"Ordered Units", Int64.Type}, {"Shipped Revenue", Int64.Type}, {"Shipped COGS", Int64.Type}, {"Shipped Units", Int64.Type}, {"Customer Returns", Int64.Type}}),
+				    #"Filtered Rows" = Table.SelectRows(#"Changed Type", each [Date] <> null and [Date] <> ""),
+				    #"Filtered Rows1" = Table.SelectRows(#"Filtered Rows", each [Product Title] <> null and [Product Title] <> "")
+				in
+				    #"Filtered Rows1"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

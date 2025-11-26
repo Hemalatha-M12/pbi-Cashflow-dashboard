@@ -1,0 +1,70 @@
+table 'Calculation group Fin'
+	lineageTag: 9e750936-8f5e-4ff0-ac23-2af7f0634724
+
+	calculationGroup
+		precedence: 1
+
+		calculationItem PM: = ```
+				
+				VAR CurrentDate = TODAY()
+				VAR PriorMonthDate = DATE(YEAR(CurrentDate), MONTH(CurrentDate) - 1, 1)
+				
+				RETURN
+				    CALCULATE(
+				        SELECTEDMEASURE(),
+				        'Date_Table'[Month-Year] = PriorMonthDate
+				    )
+				
+				
+				```
+
+		calculationItem PY: = ```
+				
+				VAR CurrentDate = TODAY()
+				VAR PriorYearDate = DATE(YEAR(CurrentDate) - 1, MONTH(CurrentDate), 1)
+				
+				RETURN
+				    CALCULATE(
+				        SELECTEDMEASURE(),
+				        'Date_Table'[Month-Year] = PriorYearDate
+				    )
+				
+				```
+
+		calculationItem YTD: = ```
+				
+				VAR CurrentDate = TODAY()
+				VAR CurrentYear = YEAR(CurrentDate)
+				VAR StartOfFinancialYear =
+				    DATE(
+				        IF(MONTH(CurrentDate) >= 4, CurrentYear, CurrentYear - 1),
+				        4,
+				        1
+				    )
+				 
+				RETURN
+				    CALCULATE(
+				        SELECTEDMEASURE(),
+				        'Date_Table'[Month-Year] >= StartOfFinancialYear &&
+				        'Date_Table'[Month-Year] <= CurrentDate
+				    )
+				```
+
+	column 'Fin calculation group'
+		dataType: string
+		lineageTag: 6998e2ca-6d7a-4a24-a157-93bfcebb2048
+		summarizeBy: none
+		sourceColumn: Name
+		sortByColumn: Ordinal
+
+		annotation SummarizationSetBy = Automatic
+
+	column Ordinal
+		dataType: int64
+		formatString: 0
+		lineageTag: 1a7b00e6-d66a-4ed6-9fe0-4166e105a339
+		summarizeBy: sum
+		sourceColumn: Ordinal
+
+		annotation SummarizationSetBy = Automatic
+

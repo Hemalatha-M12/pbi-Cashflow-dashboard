@@ -1,0 +1,36 @@
+table RETAIL_HS_to_HC_GroupCode_Mapping
+	lineageTag: 19013933-b384-43e6-b464-f0c5813a6a88
+
+	column 'ShoppersStop Style Desc'
+		dataType: string
+		lineageTag: 37f6f16e-fdbd-4c0e-99e8-94370e86d7a8
+		summarizeBy: none
+		sourceColumn: ShoppersStop Style Desc
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'HC SHORT DESC'
+		dataType: string
+		lineageTag: f3e58aef-5c33-4715-ae64-3db110c0405a
+		summarizeBy: none
+		sourceColumn: HC SHORT DESC
+
+		annotation SummarizationSetBy = Automatic
+
+	partition RETAIL_HS_to_HC_GroupCode_Mapping = m
+		mode: import
+		source =
+				let
+				    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+				    #"Retail_MDQ_Actuals xlsx" = Source{[Name="Retail_MDQ_Actuals.xlsx"]}[Content],
+				    #"Imported Excel Workbook" = Excel.Workbook(#"Retail_MDQ_Actuals xlsx"),
+				    HStoHCCommonMapping_Sheet = #"Imported Excel Workbook"{[Item="HStoHCCommonMapping",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(HStoHCCommonMapping_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"ShoppersStop Style Desc", type text}, {"HC SHORT DESC", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

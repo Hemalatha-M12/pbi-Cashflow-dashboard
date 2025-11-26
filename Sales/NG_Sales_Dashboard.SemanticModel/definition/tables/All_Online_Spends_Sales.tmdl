@@ -1,0 +1,100 @@
+table All_Online_Spends_Sales
+	lineageTag: 3170f82d-b0dc-4685-9bca-55df142b18b1
+
+	column Date/Month
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 6f36a310-68a2-433a-a2a9-179011df92ab
+		summarizeBy: none
+		sourceColumn: Date/Month
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Channel
+		dataType: string
+		lineageTag: 6a81990d-3ed1-4063-8000-d98c08126a42
+		summarizeBy: none
+		sourceColumn: Channel
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Ad Sales'
+		dataType: double
+		lineageTag: 94699cbc-72b0-4ea1-878a-247e5a9b2274
+		summarizeBy: sum
+		sourceColumn: Ad Sales
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Organic Sales'
+		dataType: double
+		lineageTag: 14041591-c70e-473e-aba6-65fd1961b59d
+		summarizeBy: sum
+		sourceColumn: Organic Sales
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Ad Spend'
+		dataType: double
+		lineageTag: d42889d3-94f8-4e91-b0c8-2acadffda524
+		summarizeBy: sum
+		sourceColumn: Ad Spend
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Total Sales'
+		dataType: double
+		lineageTag: b986f0ae-b5e9-4ace-9261-db55c264f7a5
+		summarizeBy: sum
+		sourceColumn: Total Sales
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition All_Online_Spends_Sales = m
+		mode: import
+		source =
+				let
+				    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+				    #"Daily Online Sales Report -NG xlsx" = Source{[Name="Daily Online Sales Report -NG.xlsx"]}[Content],
+				    #"Imported Excel Workbook" = Excel.Workbook(#"Daily Online Sales Report -NG xlsx"),
+				    #"Detailed Summary_Sheet" = #"Imported Excel Workbook"{[Item="Detailed Summary",Kind="Sheet"]}[Data],
+				    #"Removed Top Rows" = Table.Skip(#"Detailed Summary_Sheet",1),
+				    #"Promoted Headers" = Table.PromoteHeaders(#"Removed Top Rows", [PromoteAllScalars=true]),
+				    #"Removed Other Columns" = Table.SelectColumns(#"Promoted Headers",{"Date/Month", "Amz Total Sales", "Amz Ad Sales", "Amz Organic Sales", "Amz Ad Spend", "Blinkit Total Sales ", "Blinkit Organic Sales", "Blinkit Ad Sales ", " Blinkit Ad Spend", "Zepto Total Sales", "Zepto Ad Sales", " Zepto Ad Spend"}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Removed Other Columns",{{"Date/Month", type date}, {"Amz Total Sales", type number}, {"Amz Ad Sales", type number}, {"Amz Organic Sales", type number}, {"Amz Ad Spend", type number}, {"Blinkit Total Sales ", type number}, {"Blinkit Organic Sales", type number}, {"Blinkit Ad Sales ", type number}, {" Blinkit Ad Spend", type number}, {"Zepto Total Sales", type number}, {"Zepto Ad Sales", type number}, {" Zepto Ad Spend", type number}}),
+				    #"Removed Errors" = Table.RemoveRowsWithErrors(#"Changed Type", {"Date/Month"}),
+				    #"Filtered Rows" = Table.SelectRows(#"Removed Errors", each [#"Date/Month"] <> null and [#"Date/Month"] <> ""),
+				    #"Unpivoted Other Columns" = Table.UnpivotOtherColumns(#"Filtered Rows", {"Date/Month"}, "Attribute", "Value"),
+				    #"Filtered Rows4" = Table.SelectRows(#"Unpivoted Other Columns", each true),
+				    #"Trimmed Text1" = Table.TransformColumns(#"Filtered Rows4",{{"Attribute", Text.Trim, type text}}),
+				    #"Split Column by Delimiter" = Table.SplitColumn(#"Trimmed Text1", "Attribute", Splitter.SplitTextByEachDelimiter({" "}, QuoteStyle.Csv, false), {"Attribute.1", "Attribute.2"}),
+				    #"Changed Type2" = Table.TransformColumnTypes(#"Split Column by Delimiter",{{"Attribute.1", type text}, {"Attribute.2", type text}}),
+				    #"Replaced Value" = Table.ReplaceValue(#"Changed Type2","-","",Replacer.ReplaceText,{"Attribute.2"}),
+				    #"Trimmed Text" = Table.TransformColumns(#"Replaced Value",{{"Attribute.2", Text.Trim, type text}}),
+				    #"Cleaned Text" = Table.TransformColumns(#"Trimmed Text",{{"Attribute.2", Text.Clean, type text}}),
+				    #"Replaced Value1" = Table.ReplaceValue(#"Cleaned Text","units","Units",Replacer.ReplaceText,{"Attribute.2"}),
+				    #"Filtered Rows3" = Table.SelectRows(#"Replaced Value1", each true),
+				    #"Renamed Columns" = Table.RenameColumns(#"Filtered Rows3",{{"Attribute.1", "Channel"}}),
+				    #"Filtered Rows1" = Table.SelectRows(#"Renamed Columns", each [Attribute.2] <> null and [Attribute.2] <> ""),
+				    #"Filtered Rows2" = Table.SelectRows(#"Filtered Rows1", each [Channel] <> null and [Channel] <> ""),
+				    #"Pivoted Column" = Table.Pivot(#"Filtered Rows2", List.Distinct(#"Filtered Rows2"[Attribute.2]), "Attribute.2", "Value"),
+				    // Replace nulls with 0 for all columns except the first two
+				    #"Replaced Nulls" = Table.TransformColumns(#"Pivoted Column", List.Transform(List.Skip(Table.ColumnNames(#"Pivoted Column"), 2), each {_, each if _ = null then 0 else _, type nullable number})),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Replaced Nulls",{{"Total Sales", type number}})
+				in
+				    #"Changed Type1"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

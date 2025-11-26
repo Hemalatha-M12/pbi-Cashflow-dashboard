@@ -1,0 +1,90 @@
+table FIN_OMF_Other_Overheads_For_Overheads_Dashboard
+	lineageTag: f916f879-13c9-453b-b865-a04462eeaa11
+
+	column Month-Year
+		dataType: string
+		lineageTag: 42d95be7-b1b6-48ab-acfa-276f78f387f9
+		summarizeBy: none
+		sourceColumn: Month-Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column Category_Group
+		dataType: string
+		lineageTag: eb3077c5-da79-420b-bb23-d8c4e4173445
+		summarizeBy: none
+		sourceColumn: Category_Group
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Expense Head'
+		dataType: string
+		lineageTag: e56b0e5c-77af-47d8-bdd5-cc958256d9da
+		summarizeBy: none
+		sourceColumn: Expense Head
+
+		annotation SummarizationSetBy = Automatic
+
+	column Category
+		dataType: string
+		lineageTag: a8a3b561-5782-4e3e-b7e2-bda6004b9e68
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = Automatic
+
+	column Channels
+		dataType: string
+		lineageTag: 854b57c6-b8b5-4da5-b941-157363865025
+		summarizeBy: none
+		sourceColumn: Channels
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Monthly Amount'
+		dataType: double
+		lineageTag: 2b8bc0be-bd81-4ba1-9ced-b5edaa45026b
+		summarizeBy: sum
+		sourceColumn: Monthly Amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Connector
+		dataType: string
+		lineageTag: 460a62c5-e347-486d-ba07-52fb6125be07
+		summarizeBy: none
+		sourceColumn: Connector
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FIN_OMF_Other_Overheads_For_Overheads_Dashboard = m
+		mode: import
+		source = ```
+				let
+				    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present_FINANCE", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+				    #"Other Overhead, Misc, Freight xlsx" = Source{[Name="Other Overhead, Misc, Freight.xlsx"]}[Content],
+				    #"Imported Excel Workbook" = Excel.Workbook(#"Other Overhead, Misc, Freight xlsx"),
+				    #"Other Overhead-Dashboard_Sheet" = #"Imported Excel Workbook"{[Item="Other Overhead-Dashboard",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(#"Other Overhead-Dashboard_Sheet", [PromoteAllScalars=true]),
+				    #"Removed Other Columns" = Table.SelectColumns(#"Promoted Headers",{"Expense Head", "Category", "Channels", "Month", "Amount"}),
+				    #"Filtered Rows" = Table.SelectRows(#"Removed Other Columns", each [Month] <> null and [Month] <> ""),
+				    #"Added Custom" = Table.AddColumn(#"Filtered Rows", "Month-Year", each Date.ToText([Month], "MMM-yyyy")),
+				    #"Added Custom1" = Table.AddColumn(#"Added Custom", "Category_Group", each if [Category] = "Ecom" or [Category] = "Qcom" then "Online" 
+				  else if [Category] = "Retail" then "Retail" 
+				  else [Channels]),
+				    #"Removed Columns" = Table.RemoveColumns(#"Added Custom1",{"Month"}),
+				    #"Reordered Columns" = Table.ReorderColumns(#"Removed Columns",{"Month-Year", "Category_Group", "Expense Head", "Category", "Channels", "Amount"}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Reordered Columns",{{"Month-Year", type text}, {"Category_Group", type text}, {"Amount", type number}}),
+				    #"Grouped Rows" = Table.Group(#"Changed Type", {"Month-Year", "Category_Group", "Expense Head", "Category", "Channels"}, {{"Monthly Amount", each List.Sum([Amount]), type nullable number}}),
+				    #"Added Custom2" = Table.AddColumn(#"Grouped Rows", "Connector", each [#"Month-Year"] & "-" & [Category_Group] & "-" & [Category] & "-" & [Channels]),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Added Custom2",{{"Connector", type text}})
+				in
+				    #"Changed Type1"
+				```
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,81 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json",
+  "name": "57d91bfee621654a0860",
+  "displayName": "P & L Dashboard",
+  "displayOption": "FitToWidth",
+  "height": 5750,
+  "width": 3000,
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#EDF0F1'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "50D"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visualInteractions": [
+    {
+      "source": "d0cf611aae809c397190",
+      "target": "5d288922e1798cbcce07",
+      "type": "NoFilter"
+    },
+    {
+      "source": "7a5ed19e649d0c76d061",
+      "target": "5d288922e1798cbcce07",
+      "type": "NoFilter"
+    },
+    {
+      "source": "0d48da636d64431a0d44",
+      "target": "5d288922e1798cbcce07",
+      "type": "NoFilter"
+    },
+    {
+      "source": "e2d8e958a9b49b8b8392",
+      "target": "5d288922e1798cbcce07",
+      "type": "NoFilter"
+    },
+    {
+      "source": "7a5ed19e649d0c76d061",
+      "target": "d0cf611aae809c397190",
+      "type": "DataFilter"
+    },
+    {
+      "source": "0d48da636d64431a0d44",
+      "target": "d0cf611aae809c397190",
+      "type": "NoFilter"
+    },
+    {
+      "source": "7a5ed19e649d0c76d061",
+      "target": "8a806e2885731c8c9139",
+      "type": "NoFilter"
+    },
+    {
+      "source": "0d48da636d64431a0d44",
+      "target": "8a806e2885731c8c9139",
+      "type": "NoFilter"
+    },
+    {
+      "source": "e2d8e958a9b49b8b8392",
+      "target": "8a806e2885731c8c9139",
+      "type": "NoFilter"
+    }
+  ]
+}

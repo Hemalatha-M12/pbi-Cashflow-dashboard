@@ -1,0 +1,235 @@
+table 'RETAIL_MG Calculations'
+	lineageTag: d00a9dcf-c7df-4729-b420-eab77cb1ace7
+
+	column Region
+		dataType: string
+		lineageTag: fd3893c7-cf76-4f34-9d6e-46d5bf6a6f0b
+		summarizeBy: none
+		sourceColumn: Region
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Store Code'
+		dataType: string
+		lineageTag: 69c9ab85-a932-47fa-9c60-eed2fcda63ec
+		summarizeBy: none
+		sourceColumn: Store Code
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Store Name'
+		dataType: string
+		lineageTag: cdb6e936-52ad-4c13-bb9f-7265ff3ea130
+		summarizeBy: none
+		sourceColumn: Store Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column RRP
+		dataType: double
+		lineageTag: feb8e052-3ac5-4b8b-9a61-ea7a3c9158e1
+		summarizeBy: sum
+		sourceColumn: RRP
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column GST%
+		dataType: double
+		lineageTag: 70cd4898-599b-41ed-8bec-7790c8aa132e
+		summarizeBy: sum
+		sourceColumn: GST%
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column NOT
+		dataType: double
+		lineageTag: ffc18202-0119-499f-b765-dadb43ef4b41
+		summarizeBy: sum
+		sourceColumn: NOT
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ASPD
+		dataType: int64
+		formatString: 0
+		lineageTag: 89b93975-16f0-4865-9fa2-2aee2f7df840
+		summarizeBy: sum
+		sourceColumn: ASPD
+
+		annotation SummarizationSetBy = Automatic
+
+	column AREA
+		dataType: double
+		lineageTag: 676006f4-740a-45b4-8098-cf722a874d88
+		summarizeBy: sum
+		sourceColumn: AREA
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column SPF
+		dataType: int64
+		formatString: 0
+		lineageTag: c68ed314-00bc-477f-88b8-8dda3517e09a
+		summarizeBy: sum
+		sourceColumn: SPF
+
+		annotation SummarizationSetBy = Automatic
+
+	column Margin%
+		dataType: double
+		lineageTag: 4ace2dac-ad94-4868-bb76-eb34caf60e01
+		summarizeBy: sum
+		sourceColumn: Margin%
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column MPF
+		dataType: int64
+		formatString: 0
+		lineageTag: 2c7f98d4-a903-41eb-952b-0116b60ae7aa
+		summarizeBy: sum
+		sourceColumn: MPF
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'sales Target_As per Agg'
+		dataType: double
+		lineageTag: c8f30d6f-e9d6-453d-99db-67959a306639
+		summarizeBy: sum
+		sourceColumn: sales Target_As per Agg
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Act.Sales'
+		dataType: double
+		lineageTag: 2cd674c9-657f-48e8-bead-c796903d1ce0
+		summarizeBy: sum
+		sourceColumn: Act.Sales
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Debit Value_As per Agg'
+		dataType: double
+		lineageTag: feed127e-ad74-4b33-a8f0-753b5df3c482
+		summarizeBy: sum
+		sourceColumn: Debit Value_As per Agg
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column '% of MG Achieved_As per Agg'
+		dataType: double
+		lineageTag: 9774fd5a-e9ac-4618-985d-7ef198d346c8
+		summarizeBy: sum
+		sourceColumn: % of MG Achieved_As per Agg
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Trading Days'
+		dataType: int64
+		formatString: 0
+		lineageTag: 4179d91d-df9d-4461-a1f9-5bdcd23975b3
+		summarizeBy: sum
+		sourceColumn: Trading Days
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Target pr day'
+		dataType: double
+		lineageTag: d3e45437-50db-4aae-8b17-e004f8e7c93f
+		summarizeBy: sum
+		sourceColumn: Target pr day
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Area as per NG'
+		dataType: double
+		lineageTag: c7970dca-85c7-4d04-a8f7-7d12720e9a55
+		summarizeBy: sum
+		sourceColumn: Area as per NG
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'NOT required as per NG'
+		dataType: double
+		lineageTag: a622bbc1-db07-442d-a248-b38c16e48b0b
+		summarizeBy: sum
+		sourceColumn: NOT required as per NG
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'RRP required as per NG'
+		dataType: double
+		lineageTag: 62f6a9a9-9461-4105-9af9-0922930118c6
+		summarizeBy: sum
+		sourceColumn: RRP required as per NG
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'MG Amt. as per occupancy'
+		dataType: double
+		lineageTag: 73060442-23a6-46bc-96c8-5e391ea8d3a3
+		summarizeBy: sum
+		sourceColumn: MG Amt. as per occupancy
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Connector_MG = 'RETAIL_MG Calculations'[Region] & "-" & 'RETAIL_MG Calculations'[Store Name]
+		lineageTag: 146fffea-587a-4a5b-96ba-8647a2a83807
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'S.No.'
+		dataType: string
+		lineageTag: 46c60ead-3104-445c-98f3-526aed579152
+		summarizeBy: none
+		sourceColumn: S.No.
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'RETAIL_MG Calculations' = m
+		mode: import
+		source =
+				let
+				Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+				    #"Retail Data Structure xlsx" = Source{[Name="Retail Data Structure.xlsx"]}[Content],
+				    #"Imported Excel Workbook" = Excel.Workbook(#"Retail Data Structure xlsx"),
+				    #"Retailmgcalculations" = #"Imported Excel Workbook"{[Item="MG_SQFT_Data",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(#"Retailmgcalculations", [PromoteAllScalars=true]),
+				    #"Filtered Rows" = Table.SelectRows(#"Promoted Headers", each [#"S.No."] <> null and [#"S.No."] <> ""),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Filtered Rows",{{"S.No.", type text}, {"Region", type text}, {"Store Code", type text}, {"Store Name", type text}, {"RRP", type number}, {"GST%", type number}, {"NOT", type number}, {"ASPD", Int64.Type}, {"AREA", type number}, {"SPF", Int64.Type}, {"Margin%", type number}, {"MPF", Int64.Type}, {"sales Target_As per Agg", type number}, {"Act.Sales", type number}, {"Debit Value_As per Agg", type number}, {"% of MG Achieved_As per Agg", type number}, {"Trading Days", Int64.Type}, {"Target pr day", type number}, {"Area as per NG", type number}, {"NOT required as per NG", type number}, {"RRP required as per NG", type number}, {"MG Amt. as per occupancy", type number}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

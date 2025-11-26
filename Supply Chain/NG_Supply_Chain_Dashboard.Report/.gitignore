@@ -1,0 +1,19 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor/IDE folders
+.vscode/
+.idea/
+
+# Cursor AI or local dev logs
+*.log
+node_modules/
+
+# Power BI temp/cache
+*.pbix.cache
+*.pbiptmp
+*.local
+
+# Any lock or backup files
+*.bak

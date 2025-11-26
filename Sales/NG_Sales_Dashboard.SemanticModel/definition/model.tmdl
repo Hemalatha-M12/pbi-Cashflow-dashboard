@@ -1,0 +1,108 @@
+model Model
+	culture: en-IN
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: en-IN
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+queryGroup 'Transform File from SharePoint_Data_Extract_Availability'
+
+	annotation PBI_QueryGroupOrder = 0
+
+queryGroup 'Transform File from SharePoint_Data_Extract_Availability\Helper Queries'
+
+	annotation PBI_QueryGroupOrder = 0
+
+annotation PBI_QueryOrder = ["Date_Table","All_City_Region","QCOM_Pricing_Sheet","QCOM_Monthly_Target","QCOM_Itemwise_Sales","RETAIL_Itemwise_Sales","RETAIL_Store_Dim_Region and Location","RETAIL_Monthly_Target","RETAIL_MG Calculations","ECOM_Itemwise_Sales","ECOM_Monthly Target","Dynamic_selections","_Measures","RETAIL_Staff_Average","All_Online_Spends_Sales","ViewByTable","QCOM_Availability_Replication_SellersApp","QCOM_Visibility_SellersApp","RETAIL_RTV_HomeCentre","RETAIL_RTV_ShoppersStop","Overall_RTV","MainPath","Subfolder Path where files are present","SharePoint_Data_Extract","Temp","RETAIL_reference_MDQ","RETAIL_HS_to_HC_GroupCode_Mapping","RETAIL_HomeCenter_Actual_MDQ","RETAIL_ShoppersStop_Actual_MDQ","RETAIL_Actual_MDQ","QCOM_PO_SellersApp","RETAIL_Staff_Rating_Detailed","Product_Qcom","Product_Retail","Product_Ecom","Dim_AllProduct_Table","Qcom_NPD_Listings","RETAIL_Checklist_Analysis","RETAIL_Itemwise_Sales_Reliance","QCOM_Sales_to_Sellers_AppID_Mapping","RETAIL_PO","Subfolder Path where files are present_Availability","SharePoint_Data_Extract_Availability","Parameter1","Transform Sample File","Sample File","Transform File"]
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_ProTooling = ["CalcGroup","DevMode"]
+
+ref table DateTableTemplate_f5f75ae9-2360-4061-98da-140a86c71da6
+ref table Date_Table
+ref table All_City_Region
+ref table QCOM_Pricing_Sheet
+ref table QCOM_Monthly_Target
+ref table QCOM_Itemwise_Sales
+ref table 'Calculation group'
+ref table 'RETAIL_Store_Dim_Region and Location'
+ref table RETAIL_Monthly_Target
+ref table 'RETAIL_MG Calculations'
+ref table ECOM_Itemwise_Sales
+ref table 'ECOM_Monthly Target'
+ref table 'Dynamic Dates'
+ref table RETAIL_Itemwise_Sales
+ref table Dynamic_selections
+ref table _Measures
+ref table TopBottom
+ref table 'Ranking Option'
+ref table Metric
+ref table All_Online_Spends_Sales
+ref table SummaryTable_frontend
+ref table ViewByTable
+ref table QCOM_Availability_Replication_SellersApp
+ref table QCOM_Visibility_SellersApp
+ref table 'View By'
+ref table 'Top N Selection'
+ref table 'Axis Selector'
+ref table Qcom_Param_measure
+ref table Summary_Param_measure
+ref table Retail_Param_measure
+ref table Ecom_Param_measure
+ref table Overall_RTV
+ref table LocalDateTable_beaa3ea0-a9bd-42be-89c6-f39a04950469
+ref table LocalDateTable_b7341ae7-c54d-498f-b935-cf9bf718e74a
+ref table Replication_Percentage_Range
+ref table City_Group_Ranking
+ref table SharePoint_Data_Extract
+ref table LocalDateTable_ca66420d-5129-45f4-94ef-41ee0ab66c1e
+ref table LocalDateTable_82744927-932d-441a-ac1e-e8c574712baa
+ref table LocalDateTable_a2c900e9-7f10-43b2-b632-cffb07f23e71
+ref table Temp
+ref table RETAIL_Staff_Rating_Detailed
+ref table RETAIL_reference_MDQ
+ref table RETAIL_HS_to_HC_GroupCode_Mapping
+ref table RETAIL_HomeCenter_Actual_MDQ
+ref table LocalDateTable_0dc1534f-2323-4311-a40b-edea5589b580
+ref table RETAIL_ShoppersStop_Actual_MDQ
+ref table LocalDateTable_a96f2558-4f24-4ad3-aade-2d553a3cc24c
+ref table RETAIL_Actual_MDQ
+ref table QCOM_PO_SellersApp
+ref table Product_Qcom
+ref table Product_Retail
+ref table Product_Ecom
+ref table Dim_AllProduct_Table
+ref table RETAIL_Staff_Average
+ref table Max_Date_Summary_Table
+ref table LocalDateTable_8a8c9ad4-e627-49e0-a181-3af2df55651d
+ref table RETAIL_RTV_HomeCentre
+ref table LocalDateTable_a062f25b-2ced-4201-9e2c-ea01c56f4c0a
+ref table RETAIL_RTV_ShoppersStop
+ref table LocalDateTable_cc73c4fc-fc07-4ad8-a710-1593c6c4801b
+ref table LocalDateTable_6e0a3200-7037-4eef-aa24-ecdb7ca156c7
+ref table LocalDateTable_b54df1bf-acba-4cb3-bfc0-573ca8ff8f7d
+ref table Qcom_NPD_Listings
+ref table LocalDateTable_2c9d8b6e-5508-435c-bb99-fe1f76226161
+ref table RETAIL_Checklist_Analysis
+ref table RETAIL_Itemwise_Sales_Reliance
+ref table LocalDateTable_23fd88b6-e0d1-435c-94c3-92688b9c8fc8
+ref table QCOM_Sales_to_Sellers_AppID_Mapping
+ref table Selector
+ref table MonthNum
+ref table Retail_Selector
+ref table Ecom_Selector
+ref table RETAIL_PO
+ref table LocalDateTable_067b8a56-68a9-4eaf-ba8b-69aa61d7269c
+ref table TopBottomSwitch
+ref table Checklist_Selector
+ref table StatusFilterTable
+ref table LocalDateTable_7651545c-0f92-48db-89f4-2ac7a1537388
+ref table SharePoint_Data_Extract_Availability
+ref table LocalDateTable_d5525a55-a6b2-43e8-9a50-68f16a50ada9
+ref table LocalDateTable_cf57d4e1-6679-4bef-a90e-9626399d13a4
+
+ref cultureInfo en-IN
+

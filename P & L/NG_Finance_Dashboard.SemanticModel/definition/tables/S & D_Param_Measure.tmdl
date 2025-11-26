@@ -1,0 +1,62 @@
+table 'S & D_Param_Measure'
+	lineageTag: ca68584f-4d26-4125-b454-d0e2b83766dc
+
+	measure 'S & D Title' =
+			
+			Var Param = SELECTEDVALUE('S & D_Param_Measure'[S & D_Param_Measure Fields])
+			VAR StartPos = SEARCH("[", Param, 1) + 1
+			VAR EndPos = SEARCH("]", Param, StartPos)-2
+			VAR Length = EndPos - StartPos
+			VAR Mid1 =  MID(Param, StartPos, Length)
+			RETURN
+			" Dynamic Comparison Trends : "&Mid1&" Trend Over Time"
+		lineageTag: b8e15246-035d-4336-9984-6c44106551f4
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'S & D_Param_Measure'
+		lineageTag: 5734d796-7982-4139-a8cb-c493e9820ba0
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'S & D_Param_Measure Order'
+
+		relatedColumnDetails
+			groupByColumn: 'S & D_Param_Measure Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'S & D_Param_Measure Fields'
+		isHidden
+		lineageTag: c570a9c1-5d0c-4db4-89e5-e160bf8f5680
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'S & D_Param_Measure Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'S & D_Param_Measure Order'
+		isHidden
+		formatString: 0
+		lineageTag: c33e18c9-7b67-4be3-87ab-da9249dd9eed
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'S & D_Param_Measure' = calculated
+		mode: import
+		source =
+				{
+				    ("MG", NAMEOF('Consolidated_all_tables'[MG %]), 0),
+				    ("Freight Outwards", NAMEOF('Consolidated_all_tables'[Freight Outwards %]), 1),
+				    ("Advertisement", NAMEOF('Consolidated_all_tables'[Advertisement %]), 2)
+				}
+
+	annotation PBI_Id = 262236c144ef424689a8212fdf9ce5b8
+

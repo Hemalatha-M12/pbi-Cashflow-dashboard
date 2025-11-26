@@ -1,0 +1,45 @@
+table QCOM_Sales_to_Sellers_AppID_Mapping
+	lineageTag: b5bce809-d6d1-4b27-b979-81cc15a9da4c
+
+	column Platform
+		dataType: string
+		lineageTag: f503f434-39cf-4de1-8efe-41a6444d167f
+		summarizeBy: none
+		sourceColumn: Platform
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Sellers App Product ID'
+		dataType: string
+		lineageTag: 6663bb43-61f3-4d5b-9ea3-7693192c873a
+		summarizeBy: none
+		sourceColumn: Sellers App Product ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Sales Data Product ID'
+		dataType: string
+		lineageTag: 9ccb6de5-cb6a-4684-bf9b-00508d520934
+		summarizeBy: none
+		sourceColumn: Sales Data Product ID
+
+		annotation SummarizationSetBy = Automatic
+
+	partition QCOM_Sales_to_Sellers_AppID_Mapping = m
+		mode: import
+		source =
+				let
+				    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+				    #"Qcom Data Structure xlsx" = Source{[Name="Qcom Sellers App data.xlsx"]}[Content],
+				    #"Imported Excel Workbook" = Excel.Workbook(#"Qcom Data Structure xlsx"),
+				    #"Sales to Sellers App ID Mapping_Sheet" = #"Imported Excel Workbook"{[Item="Sales to Sellers App ID Mapping",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(#"Sales to Sellers App ID Mapping_Sheet", [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Platform", type text}, {"Sellers App Product ID", type text}, {"Sales Data Product ID", type text}}),
+				    #"Uppercased Text" = Table.TransformColumns(#"Changed Type",{{"Sellers App Product ID", Text.Upper, type text}, {"Sales Data Product ID", Text.Upper, type text}})
+				in
+				    #"Uppercased Text"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

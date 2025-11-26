@@ -1,0 +1,70 @@
+expression MainPath = "https://yavdain.sharepoint.com/sites/PublicFileSharing/nurturinggreen/" meta [IsParameterQuery=true, Type="Any", IsParameterQueryRequired=true]
+	lineageTag: 9f661c40-f28c-424a-8043-c8393d56709a
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text
+
+expression 'Subfolder Path where files are present' = "https://yavdain.sharepoint.com/sites/PublicFileSharing/nurturinggreen/Shared Documents/EXTERNAL_NG_TEAM/Data_Updates" meta [IsParameterQuery=true, Type="Any", IsParameterQueryRequired=true]
+	lineageTag: c14b0c33-2b2f-497c-a6df-6430665b24c0
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text
+
+expression 'Subfolder Path where files are present_Availability' = "https://yavdain.sharepoint.com/sites/PublicFileSharing/nurturinggreen/Shared Documents/EXTERNAL_NG_TEAM/Data_Updates/Sellers_App_Availability_Data_Only" meta [IsParameterQuery=true, Type="Any", IsParameterQueryRequired=true]
+	lineageTag: 4b282fe5-4dc0-402b-bc3e-571922639a41
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text
+
+expression Parameter1 = #"Sample File" meta [IsParameterQuery=true, BinaryIdentifier=#"Sample File", Type="Binary", IsParameterQueryRequired=true]
+	lineageTag: 74acb6c2-8d28-4c55-ba1b-49b43262077a
+	queryGroup: 'Transform File from SharePoint_Data_Extract_Availability\Helper Queries'
+
+	annotation PBI_ResultType = Binary
+
+expression 'Transform Sample File' =
+		let
+		    Source = Excel.Workbook(Parameter1, null, true),
+		    SellersApp_Availability_Sheet = Source{[Item="SellersApp_Availability",Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(SellersApp_Availability_Sheet, [PromoteAllScalars=true])
+		in
+		    #"Promoted Headers"
+	lineageTag: 3c2b76fe-0a67-4a65-92ea-794d59459225
+	queryGroup: 'Transform File from SharePoint_Data_Extract_Availability'
+
+	annotation PBI_ResultType = Table
+
+expression 'Sample File' =
+		let
+		    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+		    Sellers_App_Availability_Data_Only = Source{[Name="Sellers_App_Availability_Data_Only"]}[Content],
+		    #"Filtered Rows" = Table.SelectRows(Sellers_App_Availability_Data_Only, each Text.Contains([Name], "_")),
+		    Navigation1 = #"Filtered Rows"{0}[Content]
+		in
+		    Navigation1
+	lineageTag: 0f4babcb-da74-4e5e-bfb4-8f1a1e524249
+	queryGroup: 'Transform File from SharePoint_Data_Extract_Availability\Helper Queries'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Binary
+
+expression 'Transform File' =
+		let
+		    Source = (Parameter1 as binary) => let
+		    Source = Excel.Workbook(Parameter1, null, true),
+		    SellersApp_Availability_Sheet = Source{[Item="SellersApp_Availability",Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(SellersApp_Availability_Sheet, [PromoteAllScalars=true])
+		in
+		    #"Promoted Headers"
+		in
+		    Source
+	mAttributes: [ FunctionQueryBinding = "{""exemplarFormulaName"":""Transform Sample File""}" ]
+	lineageTag: e41266a1-0287-446a-b548-7ca62475cc9b
+	queryGroup: 'Transform File from SharePoint_Data_Extract_Availability\Helper Queries'
+
+	annotation PBI_ResultType = Function
+

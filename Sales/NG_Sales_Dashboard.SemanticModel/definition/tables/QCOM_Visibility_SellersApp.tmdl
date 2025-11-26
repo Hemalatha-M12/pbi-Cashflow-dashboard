@@ -1,0 +1,291 @@
+table QCOM_Visibility_SellersApp
+	lineageTag: 68be71b1-d140-4d36-a507-fb8de0220ab1
+
+	column Date
+		dataType: dateTime
+		formatString: dd mmmm yyyy
+		lineageTag: 726764c2-8a5f-4fb6-a384-8f90e63e43ea
+		summarizeBy: none
+		sourceColumn: Date
+
+		variation Variation
+			isDefault
+			relationship: debf417e-b666-4b91-b28e-886670132113
+			defaultHierarchy: LocalDateTable_beaa3ea0-a9bd-42be-89c6-f39a04950469.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column 'Brand Name'
+		dataType: string
+		lineageTag: 0be1ea0d-9964-4d2c-bb5a-4b7fb1ab3ae7
+		summarizeBy: none
+		sourceColumn: Brand Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Platform
+		dataType: string
+		lineageTag: 86f130bc-8ade-4059-85e8-cc29ecd9fb83
+		summarizeBy: none
+		sourceColumn: Platform
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Product Name'
+		dataType: string
+		lineageTag: 87bc34ef-0503-48a9-9561-1ebe7b11efc0
+		summarizeBy: none
+		sourceColumn: Product Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Keyword
+		dataType: string
+		lineageTag: a897e440-a33f-4b84-94fa-4ece4c7294b1
+		summarizeBy: none
+		sourceColumn: Keyword
+
+		annotation SummarizationSetBy = Automatic
+
+	column Mrp
+		dataType: int64
+		formatString: 0
+		lineageTag: 2b8c9b70-ba0a-4cd8-bbad-f4bd43070971
+		summarizeBy: sum
+		sourceColumn: Mrp
+
+		annotation SummarizationSetBy = Automatic
+
+	column Price
+		dataType: int64
+		formatString: 0
+		lineageTag: 095f611e-7513-4601-8af8-a0093ed0d5b8
+		summarizeBy: sum
+		sourceColumn: Price
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Discount Percentage'
+		dataType: int64
+		formatString: 0
+		lineageTag: cddeefb5-e768-498c-85bd-6b72d96c13bb
+		summarizeBy: sum
+		sourceColumn: Discount Percentage
+
+		annotation SummarizationSetBy = Automatic
+
+	column Pinocde
+		dataType: string
+		lineageTag: 8bbaa368-0d9a-440a-9e24-46e17f154479
+		summarizeBy: none
+		sourceColumn: Pinocde
+
+		annotation SummarizationSetBy = Automatic
+
+	column Position
+		dataType: int64
+		formatString: 0
+		lineageTag: 196d5a82-f4a6-45d3-88ef-0ae6067dd545
+		summarizeBy: sum
+		sourceColumn: Position
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation __PBI_SemanticLinks = [{"LinkTarget":{"TableName":"QCOM_Visibility_SellersApp","TableItemName":"Position (groups)","ObjectType":4},"LinkType":"UsedInGroup"}]
+
+	column 'Max Order Quantity'
+		dataType: int64
+		formatString: 0
+		lineageTag: ac481177-4020-4095-a406-2a481853bbef
+		summarizeBy: sum
+		sourceColumn: Max Order Quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Is Organic'
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 01fa1888-4e12-402b-9619-23ee758da08f
+		summarizeBy: none
+		sourceColumn: Is Organic
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Page Position'
+		dataType: int64
+		formatString: 0
+		lineageTag: ae3dcf0b-cf6d-439c-acb8-7542448bfe01
+		summarizeBy: sum
+		sourceColumn: Page Position
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Dark Store ID'
+		dataType: string
+		lineageTag: 2c3a19f3-90d4-429f-a7f5-0cfd1e94a5fc
+		summarizeBy: none
+		sourceColumn: Dark Store ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Dark Store Name'
+		dataType: string
+		lineageTag: d2854a69-5f8f-4635-a67d-811b4ceb5acd
+		summarizeBy: none
+		sourceColumn: Dark Store Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Area Name'
+		dataType: string
+		lineageTag: 66ca2a57-f084-45a7-9fec-61326f82b02c
+		summarizeBy: none
+		sourceColumn: Area Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Position (groups)' =
+			SWITCH(
+				TRUE,
+				ISBLANK('QCOM_Visibility_SellersApp'[Position]),
+				"(Blank)",
+				'QCOM_Visibility_SellersApp'[Position] IN {1,
+					2,
+					3},
+				"01-03",
+				'QCOM_Visibility_SellersApp'[Position] IN {4,
+					5,
+					6},
+				"04-06",
+				'QCOM_Visibility_SellersApp'[Position] IN {7,
+					8,
+					9,
+					10},
+				"07-10",
+				'QCOM_Visibility_SellersApp'[Position] IN {11,
+					12,
+					13,
+					14,
+					15,
+					16,
+					17,
+					18,
+					19,
+					20},
+				"11-20",
+				"Beyond 20"
+			)
+		formatString: 0
+		lineageTag: cf6bc36b-4242-4118-b7c9-21854d776262
+		summarizeBy: none
+
+		extendedProperty GroupingMetadata =
+				{
+				  "version": 0,
+				  "groupedColumns": [
+				    {
+				      "Column": {
+				        "Expression": {
+				          "SourceRef": {
+				            "Entity": "QCOM_Visibility_SellersApp"
+				          }
+				        },
+				        "Property": "Position"
+				      }
+				    }
+				  ]
+				}
+
+		annotation GroupingDesignState = {"Version":0,"Sources":[{"Name":"q","Entity":"QCOM_Visibility_SellersApp"}],"GroupedColumns":[{"Column":{"Expression":{"SourceRef":{"Source":"q"}},"Property":"Position"}}],"GroupItems":[{"DisplayName":"(Blank)","BlankDefaultPlaceholder":true},{"DisplayName":"01-03","Expression":{"In":{"Expressions":[{"Column":{"Expression":{"SourceRef":{"Source":"q"}},"Property":"Position"}}],"Values":[[{"Literal":{"Value":"1L"}}],[{"Literal":{"Value":"2L"}}],[{"Literal":{"Value":"3L"}}]]}}},{"DisplayName":"04-06","Expression":{"In":{"Expressions":[{"Column":{"Expression":{"SourceRef":{"Source":"q"}},"Property":"Position"}}],"Values":[[{"Literal":{"Value":"4L"}}],[{"Literal":{"Value":"5L"}}],[{"Literal":{"Value":"6L"}}]]}}},{"DisplayName":"07-10","Expression":{"In":{"Expressions":[{"Column":{"Expression":{"SourceRef":{"Source":"q"}},"Property":"Position"}}],"Values":[[{"Literal":{"Value":"7L"}}],[{"Literal":{"Value":"8L"}}],[{"Literal":{"Value":"9L"}}],[{"Literal":{"Value":"10L"}}]]}}},{"DisplayName":"11-20","Expression":{"In":{"Expressions":[{"Column":{"Expression":{"SourceRef":{"Source":"q"}},"Property":"Position"}}],"Values":[[{"Literal":{"Value":"11L"}}],[{"Literal":{"Value":"12L"}}],[{"Literal":{"Value":"13L"}}],[{"Literal":{"Value":"14L"}}],[{"Literal":{"Value":"15L"}}],[{"Literal":{"Value":"16L"}}],[{"Literal":{"Value":"17L"}}],[{"Literal":{"Value":"18L"}}],[{"Literal":{"Value":"19L"}}],[{"Literal":{"Value":"20L"}}]]}}},{"DisplayName":"Beyond 20"}]}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Product Name_1' = ```
+			SUBSTITUTE(SUBSTITUTE(QCOM_Visibility_SellersApp[Product Name], "Nurturing Green - ", ""), "Nurturing Green " , "")
+			
+			```
+		lineageTag: cc416d8d-ee6e-4e9f-a474-d700887a9013
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column NewDateColumn = ```
+			
+			IF(
+			    ISBLANK([Date]),
+			    BLANK(),
+			    VAR DayPart = LEFT([Date], 2)  -- Extract first 2 characters (Day)
+			    VAR MonthPart = MID([Date], 4, 2)  -- Extract middle 2 characters (Month)
+			    VAR YearPart = RIGHT([Date], 4)  -- Extract last 4 characters (Year)
+			 
+			    RETURN MonthPart & "/" & DayPart & "/" & YearPart
+			)
+			```
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: c0a22a2c-42e5-4a43-875f-a040ea2ad32d
+		summarizeBy: none
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Organic Differences'
+		dataType: string
+		lineageTag: 7318c706-575e-42d3-a8af-bc45275159b4
+		summarizeBy: none
+		sourceColumn: Organic Differences
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Product ID'
+		dataType: string
+		lineageTag: 3aed99c8-7c83-4590-8cdd-ee3c9b4fb09a
+		summarizeBy: none
+		sourceColumn: Product ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Extracted_ProductID
+		dataType: string
+		lineageTag: fd60f285-6b58-48b9-838f-3df7b00b51a2
+		summarizeBy: none
+		sourceColumn: Extracted_ProductID
+
+		annotation SummarizationSetBy = Automatic
+
+	partition QCOM_Visibility_SellersApp = m
+		mode: import
+		source =
+				let
+				     Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+				    #"Qcom Data Structure xlsx" = Source{[Name="Qcom Sellers App data.xlsx"]}[Content],
+				    #"Imported Excel Workbook" = Excel.Workbook(#"Qcom Data Structure xlsx"),
+				    #"Qcom_visibility_sellerapp" = #"Imported Excel Workbook"{[Item="SellersApp_Visibility",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(#"Qcom_visibility_sellerapp", [PromoteAllScalars=true]),
+				    #"Removed Other Columns" = Table.SelectColumns(#"Promoted Headers",{"Date", "Brand Name", "Platform", "Product ID", "Product Name", "Keyword", "Mrp", "Price", "Discount Percentage", "Pinocde", "Position", "Max Order Quantity", "Is Organic", "Page Position", "Dark Store ID", "Dark Store Name", "Area Name"}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Removed Other Columns",{{"Date", type date}, {"Brand Name", type text}, {"Platform", type text}, {"Product Name", type text}, {"Keyword", type text}, {"Mrp", Int64.Type}, {"Price", Int64.Type}, {"Discount Percentage", Int64.Type}, {"Pinocde", type text}, {"Position", Int64.Type}, {"Max Order Quantity", Int64.Type}, {"Is Organic", type logical}, {"Page Position", Int64.Type}, {"Dark Store ID", type text}, {"Dark Store Name", type text}, {"Area Name", type text}}),
+				    #"Filtered Rows" = Table.SelectRows(#"Changed Type", each [Brand Name] = "Nurturing Green"),
+				    #"Duplicated Column" = Table.DuplicateColumn(#"Filtered Rows", "Is Organic", "Is Organic - Copy"),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Duplicated Column",{{"Is Organic - Copy", type text}}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Changed Type1",{{"Is Organic - Copy", "Organic Differences"}}),
+				    #"Replaced Value" = Table.ReplaceValue(#"Renamed Columns","true","Organic",Replacer.ReplaceText,{"Organic Differences"}),
+				    #"Replaced Value1" = Table.ReplaceValue(#"Replaced Value","false","In Organic",Replacer.ReplaceText,{"Organic Differences"}),
+				    #"Changed Type2" = Table.TransformColumnTypes(#"Replaced Value1",{{"Product ID", type text}}),
+				    #"Uppercased Text1" = Table.TransformColumns(#"Changed Type2",{{"Product ID", Text.Upper, type text}}),
+				    #"Merged Queries" = Table.NestedJoin(#"Uppercased Text1", {"Product ID"}, QCOM_Sales_to_Sellers_AppID_Mapping, {"Sellers App Product ID"}, "QCOM_Sales_to_Sellers_AppID_Mapping", JoinKind.LeftOuter),
+				    #"Expanded QCOM_Sales_to_Sellers_AppID_Mapping" = Table.ExpandTableColumn(#"Merged Queries", "QCOM_Sales_to_Sellers_AppID_Mapping", {"Sales Data Product ID"}, {"QCOM_Sales_to_Sellers_AppID_Mapping.Sales Data Product ID"}),
+				    #"Renamed Columns1" = Table.RenameColumns(#"Expanded QCOM_Sales_to_Sellers_AppID_Mapping",{{"QCOM_Sales_to_Sellers_AppID_Mapping.Sales Data Product ID", "Extracted_ProductID"}})
+				in
+				    #"Renamed Columns1"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,69 @@
+table RETAIL_RTV_HomeCentre
+	lineageTag: 776aa0eb-ec84-4d96-8143-d31217a09843
+
+	column Date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 4c7fa53e-724d-4f62-8788-d54452e9a434
+		summarizeBy: none
+		sourceColumn: Date
+
+		variation Variation
+			isDefault
+			relationship: b67f94cd-802b-4073-aff8-e061934da48a
+			defaultHierarchy: LocalDateTable_a062f25b-2ced-4201-9e2c-ea01c56f4c0a.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column RTV_QTY
+		dataType: int64
+		formatString: 0
+		lineageTag: fb02909c-cac5-470a-b5f0-19d19f5c48a5
+		summarizeBy: sum
+		sourceColumn: RTV_QTY
+
+		annotation SummarizationSetBy = Automatic
+
+	column RTV_VALUE
+		dataType: double
+		lineageTag: 62a8acb3-25d2-41af-a9d0-a1b2d9c40e64
+		summarizeBy: sum
+		sourceColumn: RTV_VALUE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Source
+		dataType: string
+		lineageTag: 7b7e77e0-524c-4525-a2d6-6d173e6cc66a
+		summarizeBy: none
+		sourceColumn: Source
+
+		annotation SummarizationSetBy = Automatic
+
+	partition RETAIL_RTV_HomeCentre = m
+		mode: import
+		source =
+				let
+				 Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+				    #"Retail Data Structure xlsx" = Source{[Name="Retail Data Structure.xlsx"]}[Content],
+				    #"Imported Excel Workbook" = Excel.Workbook(#"Retail Data Structure xlsx"),
+				    #"RetailRTVHomecentre" = #"Imported Excel Workbook"{[Item="RTV_HomeCentre",Kind="Sheet"]}[Data],
+				    #"Promoted Headers1" = Table.PromoteHeaders(RetailRTVHomecentre, [PromoteAllScalars=true]),
+				    #"Removed Other Columns" = Table.SelectColumns(#"Promoted Headers1",{"RTV_QTY", "RTV_VALUE", "RTV_SHIP_DATE"}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Removed Other Columns",{{"RTV_SHIP_DATE", type date}, {"RTV_VALUE", type number}, {"RTV_QTY", Int64.Type}}),
+				    #"Reordered Columns" = Table.ReorderColumns(#"Changed Type",{"RTV_SHIP_DATE", "RTV_QTY", "RTV_VALUE"}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Reordered Columns",{{"RTV_SHIP_DATE", "Date"}}),
+				    #"Added Custom" = Table.AddColumn(#"Renamed Columns", "Source", each "HomeCentre"),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Added Custom",{{"Source", type text}}),
+				    #"Filtered Rows" = Table.SelectRows(#"Changed Type1", each [Date] <> null and [Date] <> "")
+				in
+				    #"Filtered Rows"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,53 @@
+table Retail_Selector
+	lineageTag: d8a3a3ee-e78a-43e4-937e-530d05f977b1
+
+	column Retail_Selector
+		lineageTag: 07a9df23-0399-46e5-804e-560c09b9b765
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'Retail_Selector Order'
+
+		relatedColumnDetails
+			groupByColumn: 'Retail_Selector Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Retail_Selector Fields'
+		isHidden
+		lineageTag: b848f7f5-7a9a-4411-b794-6f3cea5d22f6
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'Retail_Selector Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Retail_Selector Order'
+		isHidden
+		formatString: 0
+		lineageTag: 30bca315-ee63-4f03-b232-8a5cf996fa61
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Retail_Selector = calculated
+		mode: import
+		source =
+				{
+				    ("Total Sales", NAMEOF('_Measures'[Retail_Total_Sales]), 0),
+				    ("Net_MG", NAMEOF('_Measures'[Retail_Net_MG]), 1),
+				    ("Quantity Sold", NAMEOF('_Measures'[Retail_QuantitySold]), 2),
+				    ("SSF", NAMEOF('_Measures'[Retail_SSF]), 3),
+				    ("MDQ%", NAMEOF('RETAIL_Actual_MDQ'[MDQ%_measure]), 4),
+				    ("RTV_QTY", NAMEOF('Overall_RTV'[Overall_RTV_QTY]), 5),
+				    ("RTV_Value", NAMEOF('Overall_RTV'[Overall_RTV_Value]), 6)
+				}
+
+	annotation PBI_Id = c81a7c678bb64bc189f7b8e4089378b3
+

@@ -1,0 +1,1287 @@
+expression MainPath = "https://yavdain.sharepoint.com/sites/PublicFileSharing/nurturinggreen/" meta [IsParameterQuery=true, Type="Any", IsParameterQueryRequired=true]
+	lineageTag: 9f661c40-f28c-424a-8043-c8393d56709a
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text
+
+expression 'Subfolder Path where files are present' = "https://yavdain.sharepoint.com/sites/PublicFileSharing/nurturinggreen/Shared Documents/EXTERNAL_NG_TEAM/Data_Updates" meta [IsParameterQuery=true, Type="Any", IsParameterQueryRequired=true]
+	lineageTag: c14b0c33-2b2f-497c-a6df-6430665b24c0
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text
+
+expression 'Subfolder Path where files are present_FINANCE' = "https://yavdain.sharepoint.com/sites/PublicFileSharing/nurturinggreen/Shared Documents/EXTERNAL_NG_TEAM/Finance_Data_Updates" meta [IsParameterQuery=true, Type="Any", IsParameterQueryRequired=true]
+	lineageTag: c4daf1b5-3a71-4727-8f5a-de5997c16735
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text
+
+expression SharePoint_Data_Extract =
+		let
+		    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content])
+		in
+		    Source
+	lineageTag: 0f7ab53a-ed9c-4a4d-b91a-be97e5943f39
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression FINANCE_SharePoint_Data_Extract =
+		let
+		    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present_FINANCE", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content])
+		in
+		    Source
+	lineageTag: a8166197-d1ed-49c7-a607-7fd644f29e37
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression QCOM_Sales =
+		let
+		    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+		    #"Qcom Data Structure xlsx" = Source{[Name="Qcom Data Structure.xlsx"]}[Content],
+		    #"Imported Excel Workbook" = Excel.Workbook(#"Qcom Data Structure xlsx"),
+		    #"Itemwise_sales_data_Sheet" = #"Imported Excel Workbook"{[Item="Itemwise_sales_data",Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(#"Itemwise_sales_data_Sheet", [PromoteAllScalars=true]),
+		    #"Removed Other Columns" = Table.SelectColumns(#"Promoted Headers",{"Sales Date", "SKU Name", "SKU ID", "City", "Brand Name", "SKU Category", "Quantity","Platform"}),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Removed Other Columns",{{"Sales Date", type date}, {"SKU Name", type text}, {"SKU ID", type text}, {"City", type text}, {"Brand Name", type text}, {"SKU Category", type text}, {"Quantity", Int64.Type},  {"Platform", type text}}),
+		    #"Filtered Rows1" = Table.SelectRows(#"Changed Type", each [Sales Date] > #date(2024, 12, 31)),
+		    #"Uppercased Text" = Table.TransformColumns(#"Filtered Rows1",{{"SKU ID", Text.Upper, type text}}),
+		    #"Added Custom5" = Table.AddColumn(#"Uppercased Text", "Month-Year", each Date.ToText([Sales Date], "MMM-yyyy")),
+		    #"Changed Type4" = Table.TransformColumnTypes(#"Added Custom5",{{"Month-Year", type text}}),
+		    #"Added Custom6" = Table.AddColumn(#"Changed Type4", "Price_Connector", each [#"Month-Year"]&"-"&[SKU ID]),
+		    #"Changed Type5" = Table.TransformColumnTypes(#"Added Custom6",{{"Price_Connector", type text}}),
+		    #"Merged Queries" = Table.NestedJoin(#"Changed Type5", {"Price_Connector"}, QCOM_Pricing_Sheet, {"Price_Connector"}, "QCOM_Pricing_Sheet", JoinKind.LeftOuter),
+		    #"Expanded QCOM_Pricing_Sheet1" = Table.ExpandTableColumn(#"Merged Queries", "QCOM_Pricing_Sheet", {"Recommended Selling Price"}, {"QCOM_Pricing_Sheet.Recommended Selling Price"}),
+		    #"Renamed Columns1" = Table.RenameColumns(#"Expanded QCOM_Pricing_Sheet1",{{"QCOM_Pricing_Sheet.Recommended Selling Price", "Selling Price"}}),
+		    #"Uppercased Text1" = Table.TransformColumns(#"Renamed Columns1",{{"City", Text.Upper, type text}}),
+		    #"Trimmed Text" = Table.TransformColumns(#"Uppercased Text1",{{"City", Text.Trim, type text}}),
+		    #"Merged Queries1" = Table.NestedJoin(#"Trimmed Text", {"City"}, All_City_Region, {"Cities"}, "QCOM_City_Region", JoinKind.LeftOuter),
+		    #"Expanded QCOM_City_Region" = Table.ExpandTableColumn(#"Merged Queries1", "QCOM_City_Region", {"Regions"}, {"Regions"}),
+		    #"Added Custom" = Table.AddColumn(#"Expanded QCOM_City_Region", "Sales", each [Quantity]*[Selling Price]),
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Added Custom",{{"Sales", type number}}),
+		    #"Removed Other Columns1" = Table.SelectColumns(#"Changed Type1",{"Platform", "Month-Year", "Sales"}),
+		    #"Renamed Columns" = Table.RenameColumns(#"Removed Other Columns1",{{"Platform", "Channels"}}),
+		    #"Added Custom1" = Table.AddColumn(#"Renamed Columns", "Category", each "Qcom"),
+		    #"Added Custom2" = Table.AddColumn(#"Added Custom1", "Category_Group", each "Online"),
+		    #"Reordered Columns" = Table.ReorderColumns(#"Added Custom2",{"Month-Year", "Category_Group", "Category", "Channels", "Sales"}),
+		    #"Changed Type2" = Table.TransformColumnTypes(#"Reordered Columns",{{"Category_Group", type text}, {"Category", type text}}),
+		    #"Capitalized Each Word" = Table.TransformColumns(#"Changed Type2",{{"Channels", Text.Proper, type text}}),
+		    #"Grouped Rows" = Table.Group(#"Capitalized Each Word", {"Month-Year", "Category_Group", "Category", "Channels"}, {{"Total Sales", each List.Sum([Sales]), type nullable number}}),
+		    #"Added Custom4" = Table.AddColumn(#"Grouped Rows", "Connector", each [#"Month-Year"] & "-" & [Category_Group] & "-" & [Category] & "-" & [Channels]),
+		    #"Changed Type3" = Table.TransformColumnTypes(#"Added Custom4",{{"Connector", type text}})
+		in
+		    #"Changed Type3"
+	lineageTag: d7fb10ea-3800-4c14-91f2-f12c1e5d9a03
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression ECOM_Sales =
+		let
+		   Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+		    #"ECom data Structure xlsx" = Source{[Name="ECom data Structure.xlsx"]}[Content],
+		    #"Imported Excel Workbook" = Excel.Workbook(#"ECom data Structure xlsx"),
+		    #"ECom itemwise sales" = #"Imported Excel Workbook"{[Item="Itemwise_sales_data",Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(#"ECom itemwise sales", [PromoteAllScalars=true]),
+		    #"Removed Other Columns" = Table.SelectColumns(#"Promoted Headers",{"Date", "ASIN", "Product Title", "Brand", "Ordered Revenue", "Ordered Units", "Shipped Revenue", "Shipped COGS", "Shipped Units", "Customer Returns"}),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Removed Other Columns",{{"Date", type date}, {"ASIN", type text}, {"Product Title", type text}, {"Brand", type text}, {"Ordered Revenue", type number}, {"Ordered Units", Int64.Type}, {"Shipped Revenue", Int64.Type}, {"Shipped COGS", Int64.Type}, {"Shipped Units", Int64.Type}, {"Customer Returns", Int64.Type}}),
+		    #"Filtered Rows2" = Table.SelectRows(#"Changed Type", each [Date] > #date(2024, 12, 31)),
+		    #"Filtered Rows1" = Table.SelectRows(#"Filtered Rows2", each [Product Title] <> null and [Product Title] <> ""),
+		    #"Added Custom" = Table.AddColumn(#"Filtered Rows1", "Category", each "Ecom"),
+		    #"Added Custom1" = Table.AddColumn(#"Added Custom", "Category_Group", each "Online"),
+		    #"Added Custom2" = Table.AddColumn(#"Added Custom1", "Month-Year", each Date.ToText([Date], "MMM-yyyy")),
+		    #"Added Custom3" = Table.AddColumn(#"Added Custom2", "Channels", each "Amazon"),
+		    #"Removed Other Columns1" = Table.SelectColumns(#"Added Custom3",{"Ordered Revenue", "Category", "Category_Group", "Month-Year", "Channels"}),
+		    #"Reordered Columns" = Table.ReorderColumns(#"Removed Other Columns1",{"Month-Year", "Category_Group", "Category", "Channels", "Ordered Revenue"}),
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Reordered Columns",{{"Month-Year", type text}, {"Category_Group", type text}, {"Category", type text}, {"Channels", type text}}),
+		    #"Grouped Rows" = Table.Group(#"Changed Type1", {"Month-Year", "Category_Group", "Category", "Channels"}, {{"Total Sales", each List.Sum([Ordered Revenue]), type nullable number}}),
+		    #"Added Custom4" = Table.AddColumn(#"Grouped Rows", "Connector", each [#"Month-Year"] & "-" & [Category_Group] & "-" & [Category] & "-" & [Channels]),
+		    #"Changed Type2" = Table.TransformColumnTypes(#"Added Custom4",{{"Connector", type text}})
+		in
+		    #"Changed Type2"
+	lineageTag: 5617b815-4dbf-4624-8b0c-1872e3fc27cd
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression RETAIL_Sales =
+		let
+		   Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+		    #"Retail Data Structure xlsx" = Source{[Name="Retail Data Structure.xlsx"]}[Content],
+		    #"Imported Excel Workbook" = Excel.Workbook(#"Retail Data Structure xlsx"),
+		    #"Retailitemwise sales" = #"Imported Excel Workbook"{[Item="Itemwise_Sales_Data",Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(#"Retailitemwise sales", [PromoteAllScalars=true]),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"SALEDATE", type date}, {"LOC_NUM", Int64.Type}, {"LOCATION_NAME", type text}, {"ITEM", type text}, {"EAN_CODE", type text}, {"ITEM_DESC_SECONDARY", type text}, {"SHORT_DESC", type text}, {"DIV_NAME", type text}, {"DEPT_NAME", type text}, {"CLASS_NAME", type text}, {"SUB_NAME", type text}, {"BRAND_DESC", type text}, {"SUP_NAME", type text}, {"COLOR_DESC", type text}, {"SIZE_DESC", type text}, {"QTY", Int64.Type}, {"SALRRP", type number}, {"TAX", type number}, {"SALNOT", type number}, {"SALMRP", Int64.Type}}),
+		    #"Filtered Rows2" = Table.SelectRows(#"Changed Type", each [SALEDATE] > #date(2024, 12, 31)),
+		    #"Filtered Rows" = Table.SelectRows(#"Filtered Rows2", each [LOCATION_NAME] <> null and [LOCATION_NAME] <> ""),
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Filtered Rows",{{"SALEDATE", type date}, {"LOC_NUM", type text}}),
+		    #"Removed Other Columns" = Table.SelectColumns(#"Changed Type1",{"SALEDATE", "LOC_NUM", "LOCATION_NAME", "ITEM", "EAN_CODE", "ITEM_DESC_SECONDARY", "SHORT_DESC", "DIV_NAME", "DEPT_NAME", "CLASS_NAME", "SUB_NAME", "BRAND_DESC", "SUP_NAME", "COLOR_DESC", "SIZE_DESC", "QTY", "SALRRP", "TAX", "SALNOT", "SALMRP"}),
+		    #"Added Custom" = Table.AddColumn(#"Removed Other Columns", "New_EAN", each Text.Remove([EAN_CODE],"#")),
+		    #"Changed Type2" = Table.TransformColumnTypes(#"Added Custom",{{"New_EAN", type text}}),
+		    #"Removed Columns" = Table.RemoveColumns(#"Changed Type2",{"EAN_CODE"}),
+		    #"Renamed Columns" = Table.RenameColumns(#"Removed Columns",{{"New_EAN", "EAN_CODE"}}),
+		    #"Reordered Columns" = Table.ReorderColumns(#"Renamed Columns",{"SALEDATE", "LOC_NUM", "LOCATION_NAME", "ITEM", "EAN_CODE", "ITEM_DESC_SECONDARY", "SHORT_DESC", "DIV_NAME", "DEPT_NAME", "CLASS_NAME", "SUB_NAME", "BRAND_DESC", "SUP_NAME", "COLOR_DESC", "SIZE_DESC", "QTY", "SALRRP", "TAX", "SALNOT", "SALMRP"}),
+		    #"Appended Query" = Table.Combine({#"Reordered Columns", RETAIL_Itemwise_Sales_Reliance}),
+		    #"Trimmed Text" = Table.TransformColumns(#"Appended Query",{{"LOC_NUM", Text.Trim, type text}}),
+		    #"Removed Other Columns1" = Table.SelectColumns(#"Trimmed Text",{"SALEDATE", "LOC_NUM", "SALNOT"}),
+		    #"Merged Queries" = Table.NestedJoin(#"Removed Other Columns1", {"LOC_NUM"}, #"RETAIL_Store_Dim_Region and Location", {"LOC_NUM"}, "RETAIL_Store_Dim_Region and Location", JoinKind.LeftOuter),
+		    #"Expanded RETAIL_Store_Dim_Region and Location" = Table.ExpandTableColumn(#"Merged Queries", "RETAIL_Store_Dim_Region and Location", {"City"}, {"RETAIL_Store_Dim_Region and Location.City"}),
+		    #"Merged Queries1" = Table.NestedJoin(#"Expanded RETAIL_Store_Dim_Region and Location", {"RETAIL_Store_Dim_Region and Location.City"}, All_City_Region, {"Cities"}, "All_City_Region", JoinKind.LeftOuter),
+		    #"Expanded All_City_Region" = Table.ExpandTableColumn(#"Merged Queries1", "All_City_Region", {"Regions"}, {"All_City_Region.Regions"}),
+		    #"Removed Columns1" = Table.RemoveColumns(#"Expanded All_City_Region",{"RETAIL_Store_Dim_Region and Location.City"}),
+		    #"Renamed Columns1" = Table.RenameColumns(#"Removed Columns1",{{"All_City_Region.Regions", "Regions"}}),
+		    #"Added Custom1" = Table.AddColumn(#"Renamed Columns1", "Category_Group", each "Retail"),
+		    #"Added Custom2" = Table.AddColumn(#"Added Custom1", "Category", each "Retail"),
+		    #"Added Custom3" = Table.AddColumn(#"Added Custom2", "Channels", each [Category] & " " & [Regions]),
+		    #"Added Custom4" = Table.AddColumn(#"Added Custom3", "Month-Year", each Date.ToText([SALEDATE], "MMM-yyyy")),
+		    #"Removed Columns2" = Table.RemoveColumns(#"Added Custom4",{"SALEDATE", "LOC_NUM", "Regions"}),
+		    #"Renamed Columns2" = Table.RenameColumns(#"Removed Columns2",{{"SALNOT", "SALRRP"}}),
+		    #"Reordered Columns1" = Table.ReorderColumns(#"Renamed Columns2",{"Month-Year", "Category_Group", "Category", "Channels", "SALRRP"}),
+		    #"Changed Type3" = Table.TransformColumnTypes(#"Reordered Columns1",{{"Month-Year", type text}, {"Category_Group", type text}, {"Category", type text}, {"Channels", type text}}),
+		    #"Grouped Rows" = Table.Group(#"Changed Type3", {"Month-Year", "Category_Group", "Category", "Channels"}, {{"Total Sales", each List.Sum([SALRRP]), type nullable number}}),
+		    #"Added Custom5" = Table.AddColumn(#"Grouped Rows", "Connector", each [#"Month-Year"] & "-" & [Category_Group] & "-" & [Category] & "-" & [Channels]),
+		    #"Changed Type4" = Table.TransformColumnTypes(#"Added Custom5",{{"Connector", type text}})
+		in
+		    #"Changed Type4"
+	lineageTag: b3933c27-d48c-4849-bc96-3ef5c29761f5
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression QCOM_Pricing_Sheet =
+		let
+		    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+		    #"Qcom Data Structure xlsx" = Source{[Name="Qcom Data Structure.xlsx"]}[Content],
+		    #"Imported Excel Workbook" = Excel.Workbook(#"Qcom Data Structure xlsx"),
+		    #"Alternate Pricing Data (SP)_Sheet" = #"Imported Excel Workbook"{[Item="RSP_data_without_Tax",Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(#"Alternate Pricing Data (SP)_Sheet", [PromoteAllScalars=true]),
+		    #"Unpivoted Other Columns" = Table.UnpivotOtherColumns(#"Promoted Headers", {"Category/Platform", "Platform ID (SKU ID)", "Ean Code", "ERP Code"}, "Attribute", "Value"),
+		    #"Renamed Columns" = Table.RenameColumns(#"Unpivoted Other Columns",{{"Attribute", "Date"}}),
+		    #"Changed Type2" = Table.TransformColumnTypes(#"Renamed Columns",{{"Date", type date}, {"Value", Int64.Type}}),
+		    #"Added Custom" = Table.AddColumn(#"Changed Type2", "Month-Year", each Date.ToText([Date], "MMM-yyyy")),
+		    #"Changed Type3" = Table.TransformColumnTypes(#"Added Custom",{{"Month-Year", type text}, {"Platform ID (SKU ID)", type text}}),
+		    #"Uppercased Text" = Table.TransformColumns(#"Changed Type3",{{"Platform ID (SKU ID)", Text.Upper, type text}}),
+		    #"Added Custom1" = Table.AddColumn(#"Uppercased Text", "Price_Connector", each [#"Month-Year"]&"-"&[#"Platform ID (SKU ID)"]),
+		    #"Changed Type4" = Table.TransformColumnTypes(#"Added Custom1",{{"Price_Connector", type text}}),
+		    #"Reordered Columns" = Table.ReorderColumns(#"Changed Type4",{"Price_Connector", "Value", "Category/Platform", "Platform ID (SKU ID)", "Ean Code", "ERP Code", "Date", "Month-Year"}),
+		    #"Removed Other Columns1" = Table.SelectColumns(#"Reordered Columns",{"Price_Connector", "Value"}),
+		    #"Renamed Columns1" = Table.RenameColumns(#"Removed Other Columns1",{{"Value", "Recommended Selling Price"}})
+		in
+		    #"Renamed Columns1"
+	lineageTag: d8fab21c-e8b7-4462-b3e3-b087b3343b86
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression 'RETAIL_Store_Dim_Region and Location' =
+		let
+		    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+		    #"Retail Data Structure xlsx" = Source{[Name="Retail Data Structure.xlsx"]}[Content],
+		    #"Imported Excel Workbook" = Excel.Workbook(#"Retail Data Structure xlsx"),
+		    #"Retailstoredimregion" = #"Imported Excel Workbook"{[Item="Mapping_Store_Dimensions",Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(#"Retailstoredimregion", [PromoteAllScalars=true]),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{  {"City", type text}}),
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Changed Type",{{"LOC_NUM", type text}}),
+		    #"Uppercased Text" = Table.TransformColumns(#"Changed Type1",{{"City", Text.Upper, type text}}),
+		    #"Trimmed Text" = Table.TransformColumns(#"Uppercased Text",{{"City", Text.Trim, type text}, {"LOC_NUM", Text.Trim, type text}})
+		in
+		    #"Trimmed Text"
+	lineageTag: 4993c853-ea5d-4599-ab23-54796efa5f8b
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression Product_Qcom =
+		let
+		    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+		    #"Dim_Products_Table xlsx" = Source{[Name="Dim_Products_Table.xlsx"]}[Content],
+		    #"Imported Excel Workbook" = Excel.Workbook(#"Dim_Products_Table xlsx"),
+		    Qcom_Sheet = #"Imported Excel Workbook"{[Item="Qcom",Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(Qcom_Sheet, [PromoteAllScalars=true]),
+		    #"Removed Other Columns" = Table.SelectColumns(#"Promoted Headers",{"Product_ID", "Fixed_Product_Name", "Category"}),
+		    #"Added Custom" = Table.AddColumn(#"Removed Other Columns", "Source", each "Qcom"),
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Added Custom",{{"Product_ID", type text}, {"Source", type text}})
+		in
+		    #"Changed Type1"
+	lineageTag: 884cd831-6a49-4c8f-9e33-fc8b2f274b90
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression Product_Retail =
+		let
+		    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+		    #"Dim_Products_Table xlsx" = Source{[Name="Dim_Products_Table.xlsx"]}[Content],
+		    #"Imported Excel Workbook" = Excel.Workbook(#"Dim_Products_Table xlsx"),
+		    Retail_Sheet = #"Imported Excel Workbook"{[Item="Retail",Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(Retail_Sheet, [PromoteAllScalars=true]),
+		    #"Removed Other Columns" = Table.SelectColumns(#"Promoted Headers",{"Product_ID", "Fixed_Product_Name", "Category"}),
+		    #"Added Custom" = Table.AddColumn(#"Removed Other Columns", "Source", each "Retail"),
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Added Custom",{{"Product_ID", type text}, {"Fixed_Product_Name", type text}, {"Source", type text}})
+		in
+		    #"Changed Type1"
+	lineageTag: 54f8ea99-dc02-432f-9553-b1e71760c610
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression Product_Ecom =
+		let
+		    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+		    #"Dim_Products_Table xlsx" = Source{[Name="Dim_Products_Table.xlsx"]}[Content],
+		    #"Imported Excel Workbook" = Excel.Workbook(#"Dim_Products_Table xlsx"),
+		    Ecom_Sheet = #"Imported Excel Workbook"{[Item="Ecom",Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(Ecom_Sheet, [PromoteAllScalars=true]),
+		    #"Removed Other Columns" = Table.SelectColumns(#"Promoted Headers",{"ASIN", "Fixed_Product_Name", "Category"}),
+		    #"Added Custom" = Table.AddColumn(#"Removed Other Columns", "Source", each "Ecom"),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Added Custom",{{"Source", type text}}),
+		    #"Renamed Columns" = Table.RenameColumns(#"Changed Type",{{"ASIN", "Product_ID"}})
+		in
+		    #"Renamed Columns"
+	lineageTag: 6b8266b8-aff9-4493-8658-a6a4372699e6
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression RETAIL_Itemwise_Sales_Reliance =
+		let
+		    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+		    #"Retail Data Structure xlsx" = Source{[Name="Retail Data Structure.xlsx"]}[Content],
+		    #"Imported Excel Workbook" = Excel.Workbook(#"Retail Data Structure xlsx"),
+		    Reliance_Itemwise_Sales_Data_Sheet = #"Imported Excel Workbook"{[Item="Reliance_Itemwise_Sales_Data",Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(Reliance_Itemwise_Sales_Data_Sheet, [PromoteAllScalars=true]),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"SALEDATE", type date}, {"EAN_CODE", type text}, {"QTY", Int64.Type}, {"SALRRP", type number}, {"SALMRP", Int64.Type}, {"TAX", type number}, {"SALNOT", type number}}),
+		    #"Merged Queries" = Table.NestedJoin(#"Changed Type", {"LOCATION_NAME"}, #"RETAIL_Store_Dim_Region and Location", {"Location_Short"}, "RETAIL_Store_Dim_Region and Location", JoinKind.LeftOuter),
+		    #"Expanded RETAIL_Store_Dim_Region and Location" = Table.ExpandTableColumn(#"Merged Queries", "RETAIL_Store_Dim_Region and Location", {"LOC_NUM"}, {"RETAIL_Store_Dim_Region and Location.LOC_NUM"}),
+		    #"Removed Columns" = Table.RemoveColumns(#"Expanded RETAIL_Store_Dim_Region and Location",{"LOC_NUM"}),
+		    #"Renamed Columns" = Table.RenameColumns(#"Removed Columns",{{"RETAIL_Store_Dim_Region and Location.LOC_NUM", "LOC_NUM"}}),
+		    #"Reordered Columns" = Table.ReorderColumns(#"Renamed Columns",{"SALEDATE", "LOC_NUM", "LOCATION_NAME", "ITEM", "EAN_CODE", "ITEM_DESC_SECONDARY", "SHORT_DESC", "DIV_NAME", "DEPT_NAME", "CLASS_NAME", "SUB_NAME", "BRAND_DESC", "SUP_NAME", "COLOR_DESC", "SIZE_DESC", "QTY", "SALRRP", "TAX", "SALNOT", "SALMRP"}),
+		    #"Filtered Rows" = Table.SelectRows(#"Reordered Columns", each [SALEDATE] <> null and [SALEDATE] <> "")
+		in
+		    #"Filtered Rows"
+	lineageTag: 8aa52049-0c9d-4ccb-9e04-2b1d69138a95
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression FIN_Sales_Return_Register = ```
+		let
+		    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present_FINANCE", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+		    #"Sale Return Register xlsx" = Source{[Name="Sale Return Register.xlsx"]}[Content],
+		    #"Imported Excel Workbook" = Excel.Workbook(#"Sale Return Register xlsx"),
+		    Sheet1_Sheet = #"Imported Excel Workbook"{[Item="Sheet1",Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(Sheet1_Sheet, [PromoteAllScalars=true]),
+		    #"Removed Other Columns" = Table.SelectColumns(#"Promoted Headers",{"Category", "Channels", "Date", "Total Amount"}),
+		    #"Added Custom1" = Table.AddColumn(#"Removed Other Columns", "Category_Grouped", each if [Category] = "Ecom" or [Category] = "Qcom" then "Online" 
+		  else if [Category] = "Retail" then "Retail" 
+		  else [Channels]),
+		    #"Added Custom" = Table.AddColumn(#"Added Custom1", "Month-Year", each Date.ToText([Date], "MMM-yyyy")),
+		    #"Reordered Columns1" = Table.ReorderColumns(#"Added Custom",{"Month-Year", "Date", "Category_Grouped", "Category", "Channels", "Total Amount"}),
+		    #"Removed Columns1" = Table.RemoveColumns(#"Reordered Columns1",{"Date"}),
+		    #"Changed Type3" = Table.TransformColumnTypes(#"Removed Columns1",{{"Month-Year", type text}, {"Category_Grouped", type text}, {"Total Amount", type number}}),
+		    #"Filtered Rows" = Table.SelectRows(#"Changed Type3", each [#"Month-Year"] <> null and [#"Month-Year"] <> ""),
+		    #"Grouped Rows" = Table.Group(#"Filtered Rows", {"Month-Year", "Category_Grouped", "Category", "Channels"}, {{"Total_Return_Amount", each List.Sum([Total Amount]), type nullable number}}),
+		    #"Added Custom2" = Table.AddColumn(#"Grouped Rows", "Connector", each [#"Month-Year"] & "-" & [Category_Grouped] & "-" & [Category] & "-" & [Channels]),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Added Custom2",{{"Connector", type text}})
+		in
+		    #"Changed Type"
+		```
+	lineageTag: 632c9812-30fd-4173-a5dd-71b7000260d5
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression FIN_Trade_Discount_Channel_Margin =
+		let
+		    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present_FINANCE", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+		    #"Trade Discount_Channel Margin xlsx" = Source{[Name="Trade Discount_Channel Margin.xlsx"]}[Content],
+		    #"Imported Excel Workbook" = Excel.Workbook(#"Trade Discount_Channel Margin xlsx"),
+		    #"Trade Discount_Channel Margin_Sheet" = #"Imported Excel Workbook"{[Item="Trade Discount_Channel Margin",Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(#"Trade Discount_Channel Margin_Sheet", [PromoteAllScalars=true]),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Head", type text}, {"Percentage", type number}, {"Column3", type any}, {"Column4", type any}}),
+		    #"Removed Other Columns" = Table.SelectColumns(#"Changed Type",{"Head", "Percentage"}),
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Removed Other Columns",{{"Percentage", Percentage.Type}})
+		in
+		    #"Changed Type1"
+	lineageTag: fa75e557-ff1d-4d17-b7d0-1a90159087fb
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression FIN_Wages_Overall = ```
+		let
+		    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present_FINANCE", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+		    #"Wages and Salaries xlsx" = Source{[Name="Wages and Salaries.xlsx"]}[Content],
+		    #"Imported Excel Workbook" = Excel.Workbook(#"Wages and Salaries xlsx"),
+		    #"Wages-Dashboard_Sheet" = #"Imported Excel Workbook"{[Item="Wages-Dashboard",Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(#"Wages-Dashboard_Sheet", [PromoteAllScalars=true]),
+		    #"Removed Other Columns" = Table.SelectColumns(#"Promoted Headers",{"Category", "Channels", "Month", "Total Wages (Rs.)"}),
+		    #"Filtered Rows" = Table.SelectRows(#"Removed Other Columns", each [Month] <> null and [Month] <> ""),
+		    #"Renamed Columns" = Table.RenameColumns(#"Filtered Rows",{{"Month", "Date"}}),
+		    #"Added Custom2" = Table.AddColumn(#"Renamed Columns", "Category_Grouped", each if [Category] = "Ecom" or [Category] = "Qcom" then "Online" 
+		  else if [Category] = "Retail" then "Retail" 
+		  else [Channels]),
+		    #"Added Custom1" = Table.AddColumn(#"Added Custom2", "Month-Year", each Date.ToText([Date], "MMM-yyyy")),
+		    #"Added Custom" = Table.AddColumn(#"Added Custom1", "Source", each "Wages"),
+		    #"Added Custom3" = Table.AddColumn(#"Added Custom", "Expense Head", each "N/A"),
+		    #"Added Custom4" = Table.AddColumn(#"Added Custom3", "Sub category", each "N/A"),
+		    #"Removed Columns1" = Table.RemoveColumns(#"Added Custom4",{"Date"}),
+		    #"Reordered Columns1" = Table.ReorderColumns(#"Removed Columns1",{"Month-Year", "Category_Grouped", "Category", "Channels", "Total Wages (Rs.)", "Source"}),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Reordered Columns1",{{"Month-Year", type text}, {"Category_Grouped", type text}, {"Total Wages (Rs.)", type number}, {"Source", type text}, {"Expense Head", type text}, {"Sub category", type text}}),
+		    #"Grouped Rows" = Table.Group(#"Changed Type", {"Month-Year", "Category_Grouped", "Category", "Channels", "Source", "Expense Head", "Sub category"}, {{"Monthly Amount", each List.Sum([#"Total Wages (Rs.)"]), type nullable number}})
+		in
+		    #"Grouped Rows"
+		```
+	lineageTag: b174cb09-f49d-4c58-afd1-a8e1266a053e
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression FIN_Wages_and_HR_Cost_Overall =
+		let
+		    Source = Table.Combine({FIN_Wages_Overall, FIN_HR_Cost_Overall_For_Overheads_Dashboard})
+		in
+		    Source
+	lineageTag: f219c1d8-48dd-4732-aeeb-2e1b01171fa8
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression FIN_OMF_MISC_Report = ```
+		let
+		    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present_FINANCE", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+		    #"Other Overhead, Misc, Freight xlsx" = Source{[Name="Other Overhead, Misc, Freight.xlsx"]}[Content],
+		    #"Imported Excel Workbook" = Excel.Workbook(#"Other Overhead, Misc, Freight xlsx"),
+		    #"Misc  Report_Sheet" = #"Imported Excel Workbook"{[Item="Misc. Report",Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(#"Misc  Report_Sheet", [PromoteAllScalars=true]),
+		    #"Filtered Rows" = Table.SelectRows(#"Promoted Headers", each [Months] <> null and [Months] <> ""),
+		    #"Added Custom" = Table.AddColumn(#"Filtered Rows", "Month-Year", each Date.ToText([Months], "MMM-yyyy")),
+		    #"Added Custom1" = Table.AddColumn(#"Added Custom", "Category_Group", each if [Category] = "Ecom" or [Category] = "Qcom" then "Online" 
+		  else if [Category] = "Retail" then "Retail" 
+		  else [Channels]),
+		    #"Removed Columns1" = Table.RemoveColumns(#"Added Custom1",{"Months"}),
+		    #"Reordered Columns" = Table.ReorderColumns(#"Removed Columns1",{"Month-Year", "Category_Group", "Expense Head", "Category", "Channels", "Amount"}),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Reordered Columns",{{"Month-Year", type text}, {"Category_Group", type text}, {"Amount", type number}}),
+		    #"Grouped Rows" = Table.Group(#"Changed Type", {"Month-Year", "Category_Group", "Expense Head", "Category", "Channels"}, {{"Monthly Amount", each List.Sum([Amount]), type nullable number}}),
+		    #"Added Custom2" = Table.AddColumn(#"Grouped Rows", "Connector", each [#"Month-Year"] & "-" & [Category_Group] & "-" & [Category] & "-" & [Channels]),
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Added Custom2",{{"Connector", type text}})
+		in
+		    #"Changed Type1"
+		```
+	lineageTag: 77bab6dc-f46e-4b6a-b512-48f4a9e067d6
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression FIN_COGS_Frieght_Inward =
+		let
+		    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present_FINANCE", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+		    #"Other Overhead, Misc, Freight xlsx" = Source{[Name="Other Overhead, Misc, Freight.xlsx"]}[Content],
+		    #"Imported Excel Workbook" = Excel.Workbook(#"Other Overhead, Misc, Freight xlsx"),
+		    #"Freight Inward_Sheet" = #"Imported Excel Workbook"{[Item="Freight Inward",Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(#"Freight Inward_Sheet", [PromoteAllScalars=true]),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Entry Date", type date}, {"Zone", type text}, {"Voucher Series", type text}, {"Trip Date", type date}, {"Expense Type", type text}, {"Transporter Name", type text}, {"Source", type text}, {"Destination", type text}, {"Total Freight Charges", Int64.Type}, {"Vehicle Type", type text}, {"Invoice/ Voucher No.", type any}, {"Invoice Date", type date}, {"Invoice QTY", type any}, {"Total Invoice Amount", type number}, {"Ratio % of Invoice Amount", type number}, {"Column16", type any}}),
+		    #"Removed Other Columns" = Table.SelectColumns(#"Changed Type",{"Total Freight Charges", "Entry Date"}),
+		    #"Filtered Rows1" = Table.SelectRows(#"Removed Other Columns", each [Entry Date] <> null and [Entry Date] <> ""),
+		    #"Reordered Columns1" = Table.ReorderColumns(#"Filtered Rows1",{"Entry Date", "Total Freight Charges"}),
+		    #"Added Custom1" = Table.AddColumn(#"Reordered Columns1", "Month-Year", each Date.ToText([Entry Date], "MMM-yyyy")),
+		    #"Reordered Columns3" = Table.ReorderColumns(#"Added Custom1",{"Month-Year", "Entry Date", "Total Freight Charges"}),
+		    #"Removed Columns1" = Table.RemoveColumns(#"Reordered Columns3",{"Entry Date"}),
+		    #"Grouped Rows" = Table.Group(#"Removed Columns1", {"Month-Year"}, {{"Monthly Inward Freight Charges", each List.Sum([Total Freight Charges]), type nullable number}}),
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Grouped Rows",{{"Month-Year", type text}})
+		in
+		    #"Changed Type1"
+	lineageTag: f65a7830-fd51-4fa9-9994-b80d2bc92226
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression FIN_OMF_Frieght_Outward = ```
+		let
+		    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present_FINANCE", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+		    #"Other Overhead, Misc, Freight xlsx" = Source{[Name="Other Overhead, Misc, Freight.xlsx"]}[Content],
+		    #"Imported Excel Workbook" = Excel.Workbook(#"Other Overhead, Misc, Freight xlsx"),
+		    #"Freight Outward_Sheet" = #"Imported Excel Workbook"{[Item="Freight Outward",Kind="Sheet"]}[Data],
+		    #"Removed Top Rows" = Table.Skip(#"Freight Outward_Sheet",1),
+		    #"Promoted Headers" = Table.PromoteHeaders(#"Removed Top Rows", [PromoteAllScalars=true]),
+		    #"Removed Other Columns" = Table.SelectColumns(#"Promoted Headers",{"Category", "Channels", "Total Charges", "Entry Date"}),
+		    #"Filtered Rows" = Table.SelectRows(#"Removed Other Columns", each [Entry Date] <> null and [Entry Date] <> ""),
+		    #"Added Custom" = Table.AddColumn(#"Filtered Rows", "Month-Year", each Date.ToText([Entry Date], "MMM-yyyy")),
+		    #"Added Custom1" = Table.AddColumn(#"Added Custom", "Category_Group", each if [Category] = "Ecom" or [Category] = "Qcom" then "Online" 
+		  else if [Category] = "Retail" then "Retail" 
+		  else [Channels]),
+		    #"Reordered Columns2" = Table.ReorderColumns(#"Added Custom1",{"Month-Year", "Category_Group", "Category", "Channels", "Total Charges", "Entry Date"}),
+		    #"Removed Columns1" = Table.RemoveColumns(#"Reordered Columns2",{"Entry Date"}),
+		    #"Changed Type2" = Table.TransformColumnTypes(#"Removed Columns1",{{"Month-Year", type text}, {"Category_Group", type text}, {"Total Charges", type number}}),
+		    #"Grouped Rows" = Table.Group(#"Changed Type2", {"Month-Year", "Category_Group", "Category", "Channels"}, {{"Monthly Freight Outward Charges", each List.Sum([Total Charges]), type nullable number}}),
+		    #"Added Custom2" = Table.AddColumn(#"Grouped Rows", "Connector", each [#"Month-Year"] & "-" & [Category_Group] & "-" & [Category] & "-" & [Channels]),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Added Custom2",{{"Connector", type text}})
+		in
+		    #"Changed Type"
+		```
+	lineageTag: 370d8f96-9463-4a07-909d-476d38d8ea81
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression FIN_Product_Cost_PnL =
+		let
+		    Source = Overall_SKU_Product_Cost_SalesValue,
+		    #"Merged Queries" = Table.NestedJoin(Source, {"Connector"}, FIN_AVG_SKU_Product_Cost, {"Connector"}, "FIN_Product_Cost_For_COGS", JoinKind.LeftOuter),
+		    #"Expanded FIN_Product_Cost_For_COGS" = Table.ExpandTableColumn(#"Merged Queries", "FIN_Product_Cost_For_COGS", {"Average COGS Rate"}, {"FIN_Product_Cost_For_COGS.Average COGS Rate"}),
+		    #"Renamed Columns" = Table.RenameColumns(#"Expanded FIN_Product_Cost_For_COGS",{{"FIN_Product_Cost_For_COGS.Average COGS Rate", "Average_COGS"}}),
+		    #"Added Custom" = Table.AddColumn(#"Renamed Columns", "Product_Cost", each [Average_COGS]*[Total Qty]),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Added Custom",{{"Product_Cost", type number}}),
+		    #"Removed Other Columns" = Table.SelectColumns(#"Changed Type",{"Month-Year", "Category_Group", "Category", "Channels", "Product_Cost"}),
+		    #"Grouped Rows" = Table.Group(#"Removed Other Columns", {"Month-Year", "Category_Group", "Category", "Channels"}, {{"Montly Product Cost", each List.Sum([Product_Cost]), type nullable number}}),
+		    #"Added Custom1" = Table.AddColumn(#"Grouped Rows", "Connector", each [#"Month-Year"] & "-" & [Category_Group] & "-" & [Category] & "-" & [Channels]),
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Added Custom1",{{"Connector", type text}}),
+		    #"Added Custom2" = Table.AddColumn(#"Changed Type1", "Product Cost %", each [Montly Product Cost] / List.Sum(#"Changed Type1"[Montly Product Cost])),
+		    #"Changed Type2" = Table.TransformColumnTypes(#"Added Custom2",{{"Product Cost %", type number}})
+		in
+		    #"Changed Type2"
+	lineageTag: 993e762b-82ab-4820-a49c-22842dff4794
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression FIN_Sales_B2B_Website_Others = ```
+		let
+		    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present_FINANCE", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+		    #"Product Cost Report xlsx" = Source{[Name="Product Cost Report.xlsx"]}[Content],
+		    #"Imported Excel Workbook" = Excel.Workbook(#"Product Cost Report xlsx"),
+		    #"Sales Register Combined_Sheet" = #"Imported Excel Workbook"{[Item="Sales Register Combined",Kind="Sheet"]}[Data],
+		    #"Removed Top Rows" = Table.Skip(#"Sales Register Combined_Sheet",1),
+		    #"Promoted Headers" = Table.PromoteHeaders(#"Removed Top Rows", [PromoteAllScalars=true]),
+		    #"Removed Other Columns1" = Table.SelectColumns(#"Promoted Headers",{"Category", "Channels", "Invoice Date", "Amount", "COGS Amount"}),
+		    #"Renamed Columns" = Table.RenameColumns(#"Removed Other Columns1",{{"Amount", "Sale Amount"}}),
+		    #"Added Custom1" = Table.AddColumn(#"Renamed Columns", "Category_Group", each if [Category] = "Ecom" or [Category] = "Qcom" then "Online" 
+		  else if [Category] = "Retail" then "Retail" 
+		  else [Channels]),
+		    #"Added Custom" = Table.AddColumn(#"Added Custom1", "Month-Year", each Date.ToText([Invoice Date], "MMM-yyyy")),
+		    #"Reordered Columns" = Table.ReorderColumns(#"Added Custom",{"Month-Year", "Category_Group", "Category", "Channels", "Invoice Date", "Sale Amount", "COGS Amount"}),
+		    #"Removed Columns" = Table.RemoveColumns(#"Reordered Columns",{"Invoice Date"}),
+		    #"Grouped Rows" = Table.Group(#"Removed Columns", {"Month-Year", "Category_Group", "Category", "Channels"}, {{"Total Sales Amount", each List.Sum([Sale Amount]), type number}, {"Total COGS Amount", each List.Sum([COGS Amount]), type number}}),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Grouped Rows",{{"Month-Year", type text}, {"Category_Group", type text}}),
+		    #"Filtered Rows" = Table.SelectRows(#"Changed Type", each ([Category_Group] = "B2B" or [Category_Group] = "Website/Others")),
+		    #"Removed Columns1" = Table.RemoveColumns(#"Filtered Rows",{"Total COGS Amount"}),
+		    #"Renamed Columns1" = Table.RenameColumns(#"Removed Columns1",{{"Total Sales Amount", "Total Sales"}}),
+		    #"Added Custom2" = Table.AddColumn(#"Renamed Columns1", "Connector", each [#"Month-Year"] & "-" & [Category_Group] & "-" & [Category] & "-" & [Channels]),
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Added Custom2",{{"Connector", type text}})
+		in
+		    #"Changed Type1"
+		```
+	lineageTag: 8c4ada21-8350-40c0-a6a7-406a94bf4250
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression FIN_OMF_MISC_Store_Discount = ```
+		let
+		    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present_FINANCE", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+		    #"Other Overhead, Misc, Freight xlsx" = Source{[Name="Other Overhead, Misc, Freight.xlsx"]}[Content],
+		    #"Imported Excel Workbook" = Excel.Workbook(#"Other Overhead, Misc, Freight xlsx"),
+		    #"Misc  Report_Sheet" = #"Imported Excel Workbook"{[Item="Misc. Report",Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(#"Misc  Report_Sheet", [PromoteAllScalars=true]),
+		    #"Filtered Rows" = Table.SelectRows(#"Promoted Headers", each [Months] <> null and [Months] <> ""),
+		    #"Added Custom" = Table.AddColumn(#"Filtered Rows", "Month-Year", each Date.ToText([Months], "MMM-yyyy")),
+		    #"Added Custom1" = Table.AddColumn(#"Added Custom", "Category_Group", each if [Category] = "Ecom" or [Category] = "Qcom" then "Online" 
+		  else if [Category] = "Retail" then "Retail" 
+		  else [Channels]),
+		    #"Removed Columns1" = Table.RemoveColumns(#"Added Custom1",{"Months"}),
+		    #"Reordered Columns" = Table.ReorderColumns(#"Removed Columns1",{"Month-Year", "Category_Group", "Expense Head", "Category", "Channels", "Amount"}),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Reordered Columns",{{"Month-Year", type text}, {"Category_Group", type text}, {"Amount", type number}}),
+		    #"Filtered Rows1" = Table.SelectRows(#"Changed Type", each [Expense Head] = "Store Discount"),
+		    #"Removed Columns" = Table.RemoveColumns(#"Filtered Rows1",{"Expense Head"}),
+		    #"Grouped Rows" = Table.Group(#"Removed Columns", {"Month-Year", "Category_Group", "Category", "Channels"}, {{"Monthly Amount", each List.Sum([Amount]), type nullable number}}),
+		    #"Added Custom2" = Table.AddColumn(#"Grouped Rows", "Connector", each [#"Month-Year"] & "-" & [Category_Group] & "-" & [Category] & "-" & [Channels]),
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Added Custom2",{{"Connector", type text}})
+		in
+		    #"Changed Type1"
+		```
+	lineageTag: 204981b5-2a8e-452a-b48e-af7e8e2dafd7
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression FIN_COGS_Wages = ```
+		let
+		    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present_FINANCE", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+		    #"Wages and Salaries xlsx" = Source{[Name="Wages and Salaries.xlsx"]}[Content],
+		    #"Imported Excel Workbook" = Excel.Workbook(#"Wages and Salaries xlsx"),
+		    #"Wages-Dashboard_Sheet" = #"Imported Excel Workbook"{[Item="Wages-Dashboard",Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(#"Wages-Dashboard_Sheet", [PromoteAllScalars=true]),
+		    #"Removed Other Columns" = Table.SelectColumns(#"Promoted Headers",{"Category", "Channels", "Month", "Total Wages (Rs.)"}),
+		    #"Filtered Rows" = Table.SelectRows(#"Removed Other Columns", each [Month] <> null and [Month] <> ""),
+		    #"Renamed Columns" = Table.RenameColumns(#"Filtered Rows",{{"Month", "Date"}}),
+		    #"Added Custom2" = Table.AddColumn(#"Renamed Columns", "Category_Grouped", each if [Category] = "Ecom" or [Category] = "Qcom" then "Online" 
+		  else if [Category] = "Retail" then "Retail" 
+		  else [Channels]),
+		    #"Added Custom1" = Table.AddColumn(#"Added Custom2", "Month-Year", each Date.ToText([Date], "MMM-yyyy")),
+		    #"Removed Columns1" = Table.RemoveColumns(#"Added Custom1",{"Date"}),
+		    #"Reordered Columns1" = Table.ReorderColumns(#"Removed Columns1",{"Month-Year", "Category_Grouped", "Category", "Channels", "Total Wages (Rs.)"}),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Reordered Columns1",{{"Month-Year", type text}, {"Category_Grouped", type text}, {"Total Wages (Rs.)", type number}}),
+		    #"Grouped Rows" = Table.Group(#"Changed Type", {"Month-Year", "Category_Grouped", "Category", "Channels"}, {{"Monthly Amount", each List.Sum([#"Total Wages (Rs.)"]), type nullable number}}),
+		    #"Added Custom" = Table.AddColumn(#"Grouped Rows", "Connector", each [#"Month-Year"] & "-" & [Category_Grouped] & "-" & [Category] & "-" & [Channels]),
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Added Custom",{{"Connector", type text}})
+		in
+		    #"Changed Type1"
+		```
+	lineageTag: 26c0ce56-8e46-412a-9fe4-a841cc67af1a
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression FIN_HR_Cost_Overheads_Specific = ```
+		let
+		    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present_FINANCE", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+		    #"Wages and Salaries xlsx" = Source{[Name="Wages and Salaries.xlsx"]}[Content],
+		    #"Imported Excel Workbook" = Excel.Workbook(#"Wages and Salaries xlsx"),
+		    #"Salaries-Dashboard_Sheet" = #"Imported Excel Workbook"{[Item="HR Cost",Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(#"Salaries-Dashboard_Sheet", [PromoteAllScalars=true]),
+		    #"Removed Other Columns" = Table.SelectColumns(#"Promoted Headers",{"Category", "Channels", "Sub category", "Month", "Total (Rs.)"}),
+		    #"Renamed Columns" = Table.RenameColumns(#"Removed Other Columns",{"Month", "Date"}),
+		    #"Filtered Rows" = Table.SelectRows(#"Renamed Columns", each [Date] <> null and [Date] <> ""),
+		    #"Added Custom2" = Table.AddColumn(#"Filtered Rows", "Category_Grouped", each if [Category] = "Ecom" or [Category] = "Qcom" then "Online" 
+		  else if [Category] = "Retail" then "Retail" 
+		  else [Channels]),
+		    #"Added Custom1" = Table.AddColumn(#"Added Custom2", "Month-Year", each Date.ToText([Date], "MMM-yyyy")),
+		    #"Filtered Rows1" = Table.SelectRows(#"Added Custom1", each ([Sub category] = "Specific")),
+		    #"Removed Columns" = Table.RemoveColumns(#"Filtered Rows1",{"Date","Sub category"}),
+		    #"Reordered Columns" = Table.ReorderColumns(#"Removed Columns",{"Month-Year", "Category_Grouped", "Category", "Channels","Total (Rs.)"}),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Reordered Columns",{{"Month-Year", type text}, {"Category_Grouped", type text},  {"Total (Rs.)", type number}}),
+		    #"Grouped Rows" = Table.Group(#"Changed Type", {"Month-Year", "Category_Grouped", "Category", "Channels"}, {{"Monthly Amount", each List.Sum([#"Total (Rs.)"]), type nullable number}}),
+		    #"Added Custom" = Table.AddColumn(#"Grouped Rows", "Connector", each [#"Month-Year"] & "-" & [Category_Grouped] & "-" & [Category] & "-" & [Channels]),
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Added Custom",{{"Connector", type text}})
+		in
+		    #"Changed Type1"
+		```
+	lineageTag: b427ff8e-555f-4c82-88a8-892ae65c4e9c
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression FIN_HR_Cost_Overheads_Allocated = ```
+		let
+		    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present_FINANCE", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+		    #"Wages and Salaries xlsx" = Source{[Name="Wages and Salaries.xlsx"]}[Content],
+		    #"Imported Excel Workbook" = Excel.Workbook(#"Wages and Salaries xlsx"),
+		    #"Salaries-Dashboard_Sheet" = #"Imported Excel Workbook"{[Item="HR Cost",Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(#"Salaries-Dashboard_Sheet", [PromoteAllScalars=true]),
+		    #"Removed Other Columns" = Table.SelectColumns(#"Promoted Headers",{"Category", "Channels", "Sub category", "Month", "Total (Rs.)"}),
+		    #"Renamed Columns" = Table.RenameColumns(#"Removed Other Columns",{"Month", "Date"}),
+		    #"Filtered Rows" = Table.SelectRows(#"Renamed Columns", each [Date] <> null and [Date] <> ""),
+		    #"Added Custom2" = Table.AddColumn(#"Filtered Rows", "Category_Grouped", each if [Category] = "Ecom" or [Category] = "Qcom" then "Online" 
+		  else if [Category] = "Retail" then "Retail" 
+		  else [Channels]),
+		    #"Added Custom1" = Table.AddColumn(#"Added Custom2", "Month-Year", each Date.ToText([Date], "MMM-yyyy")),
+		    #"Filtered Rows1" = Table.SelectRows(#"Added Custom1", each [Sub category] = "Allocated ( On the basis of sales)"),
+		    #"Removed Columns" = Table.RemoveColumns(#"Filtered Rows1",{"Date","Sub category"}),
+		    #"Reordered Columns" = Table.ReorderColumns(#"Removed Columns",{"Month-Year", "Category_Grouped", "Category", "Channels","Total (Rs.)"}),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Reordered Columns",{{"Month-Year", type text}, {"Category_Grouped", type text},  {"Total (Rs.)", type number}}),
+		    #"Grouped Rows" = Table.Group(#"Changed Type", {"Month-Year", "Category_Grouped", "Category", "Channels"}, {{"Monthly Amount", each List.Sum([#"Total (Rs.)"]), type nullable number}}),
+		    #"Added Custom" = Table.AddColumn(#"Grouped Rows", "Connector", each [#"Month-Year"] & "-" & [Category_Grouped] & "-" & [Category] & "-" & [Channels]),
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Added Custom",{{"Connector", type text}})
+		in
+		    #"Changed Type1"
+		```
+	lineageTag: c3c6c8ae-d18d-45f5-940b-121931d21552
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression FIN_AVG_SKU_Product_Cost = ```
+		let
+		    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present_FINANCE", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+		    #"Product Cost Report xlsx" = Source{[Name="Product Cost Report.xlsx"]}[Content],
+		    #"Imported Excel Workbook" = Excel.Workbook(#"Product Cost Report xlsx"),
+		    #"Sales Register Combined_Sheet" = #"Imported Excel Workbook"{[Item="Sales Register Combined",Kind="Sheet"]}[Data],
+		    #"Removed Top Rows" = Table.Skip(#"Sales Register Combined_Sheet",1),
+		    #"Promoted Headers" = Table.PromoteHeaders(#"Removed Top Rows", [PromoteAllScalars=true]),
+		    #"Removed Other Columns1" = Table.SelectColumns(#"Promoted Headers",{"Category", "Channels", "Invoice Date", "Item Name", "COGS Rate", "SKU_ID"}),
+		    #"Added Custom1" = Table.AddColumn(#"Removed Other Columns1", "Category_Group", each if [Category] = "Ecom" or [Category] = "Qcom" then "Online" 
+		  else if [Category] = "Retail" then "Retail" 
+		  else [Channels]),
+		    #"Added Custom" = Table.AddColumn(#"Added Custom1", "Month-Year", each Date.ToText([Invoice Date], "MMM-yyyy")),
+		    #"Reordered Columns" = Table.ReorderColumns(#"Added Custom",{"Month-Year", "Category_Group", "Category", "Channels", "Invoice Date", "SKU_ID", "COGS Rate"}),
+		    #"Removed Columns" = Table.RemoveColumns(#"Reordered Columns",{"Invoice Date", "Item Name"}),
+		    #"Grouped Rows" = Table.Group(#"Removed Columns", {"Month-Year", "Category_Group", "Category", "Channels", "SKU_ID"}, {{"Average COGS Rate", each List.Average([COGS Rate]), type number}}),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Grouped Rows",{{"Month-Year", type text}, {"Category_Group", type text}, {"SKU_ID", type text}}),
+		    #"Uppercased Text" = Table.TransformColumns(#"Changed Type",{{"SKU_ID", Text.Upper, type text}}),
+		    #"Added Custom2" = Table.AddColumn(#"Uppercased Text", "Connector", each [#"Month-Year"] & "-" & [Category_Group] & "-" & [Category] & "-" & [Channels] & "-" & [SKU_ID]),
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Added Custom2",{{"Connector", type text}})
+		in
+		    #"Changed Type1"
+		```
+	lineageTag: 7162377c-6db0-474b-bfb8-a7d5a9904782
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression FIN_Gross_Primary_Sales = ```
+		let
+		    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present_FINANCE", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+		    #"Product Cost Report xlsx" = Source{[Name="Product Cost Report.xlsx"]}[Content],
+		    #"Imported Excel Workbook" = Excel.Workbook(#"Product Cost Report xlsx"),
+		    #"Sales Register Combined_Sheet" = #"Imported Excel Workbook"{[Item="Sales Register Combined",Kind="Sheet"]}[Data],
+		    #"Removed Top Rows" = Table.Skip(#"Sales Register Combined_Sheet",1),
+		    #"Promoted Headers" = Table.PromoteHeaders(#"Removed Top Rows", [PromoteAllScalars=true]),
+		    #"Removed Other Columns1" = Table.SelectColumns(#"Promoted Headers",{"Category", "Channels", "Invoice Date", "Amount", "COGS Amount"}),
+		    #"Renamed Columns" = Table.RenameColumns(#"Removed Other Columns1",{{"Amount", "Sale Amount"}}),
+		    #"Added Custom1" = Table.AddColumn(#"Renamed Columns", "Category_Group", each if [Category] = "Ecom" or [Category] = "Qcom" then "Online" 
+		  else if [Category] = "Retail" then "Retail" 
+		  else [Channels]),
+		    #"Added Custom" = Table.AddColumn(#"Added Custom1", "Month-Year", each Date.ToText([Invoice Date], "MMM-yyyy")),
+		    #"Reordered Columns" = Table.ReorderColumns(#"Added Custom",{"Month-Year", "Category_Group", "Category", "Channels", "Invoice Date", "Sale Amount", "COGS Amount"}),
+		    #"Removed Columns" = Table.RemoveColumns(#"Reordered Columns",{"Invoice Date", "COGS Amount"}),
+		    #"Grouped Rows" = Table.Group(#"Removed Columns", {"Month-Year", "Category_Group", "Category", "Channels"}, {{"Gross primary Sales", each List.Sum([Sale Amount]), type number}}),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Grouped Rows",{{"Month-Year", type text}, {"Category_Group", type text}}),
+		    #"Added Custom2" = Table.AddColumn(#"Changed Type", "Connector", each [#"Month-Year"] & "-" & [Category_Group] & "-" & [Category] & "-" & [Channels]),
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Added Custom2",{{"Connector", type text}})
+		in
+		    #"Changed Type1"
+		```
+	lineageTag: 236d7d23-16f3-4951-9e2b-ff166533d90e
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression FIN_OMF_Other_Overheads = ```
+		let
+		    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present_FINANCE", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+		    #"Other Overhead, Misc, Freight xlsx" = Source{[Name="Other Overhead, Misc, Freight.xlsx"]}[Content],
+		    #"Imported Excel Workbook" = Excel.Workbook(#"Other Overhead, Misc, Freight xlsx"),
+		    #"Other Overhead-Dashboard_Sheet" = #"Imported Excel Workbook"{[Item="Other Overhead-Dashboard",Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(#"Other Overhead-Dashboard_Sheet", [PromoteAllScalars=true]),
+		    #"Removed Other Columns" = Table.SelectColumns(#"Promoted Headers",{"Category", "Channels", "Month", "Amount"}),
+		    #"Filtered Rows" = Table.SelectRows(#"Removed Other Columns", each [Month] <> null and [Month] <> ""),
+		    #"Added Custom" = Table.AddColumn(#"Filtered Rows", "Month-Year", each Date.ToText([Month], "MMM-yyyy")),
+		    #"Added Custom1" = Table.AddColumn(#"Added Custom", "Category_Group", each if [Category] = "Ecom" or [Category] = "Qcom" then "Online" 
+		  else if [Category] = "Retail" then "Retail" 
+		  else [Channels]),
+		    #"Removed Columns" = Table.RemoveColumns(#"Added Custom1",{"Month"}),
+		    #"Reordered Columns" = Table.ReorderColumns(#"Removed Columns",{"Month-Year", "Category_Group", "Category", "Channels", "Amount"}),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Reordered Columns",{{"Month-Year", type text}, {"Category_Group", type text}, {"Amount", type number}}),
+		    #"Grouped Rows" = Table.Group(#"Changed Type", {"Month-Year", "Category_Group", "Category", "Channels"}, {{"Monthly Overheads", each List.Sum([Amount]), type nullable number}}),
+		    #"Added Custom2" = Table.AddColumn(#"Grouped Rows", "Connector", each [#"Month-Year"] & "-" & [Category_Group] & "-" & [Category] & "-" & [Channels]),
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Added Custom2",{{"Connector", type text}})
+		in
+		    #"Changed Type1"
+		```
+	lineageTag: 428fe9a8-88c0-4e56-af48-4f3cc81cee3d
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression All_City_Region =
+		let
+		   Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+		    #"Retail Data Structure xlsx" = Source{[Name="Retail Data Structure.xlsx"]}[Content],
+		    #"Imported Excel Workbook" = Excel.Workbook(#"Retail Data Structure xlsx"),
+		    #"Retailallcityregion" = #"Imported Excel Workbook"{[Item="All_City_Region",Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(#"Retailallcityregion", [PromoteAllScalars=true]),
+		    #"Filtered Rows" = Table.SelectRows(#"Promoted Headers", each ([Cities] <> null)),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Filtered Rows",{{"Country", type text}, {"Cities", type text}, {"Regions", type text}}),
+		    #"Uppercased Text" = Table.TransformColumns(#"Changed Type",{{"Cities", Text.Upper, type text}}),
+		    #"Trimmed Text" = Table.TransformColumns(#"Uppercased Text",{{"Cities", Text.Trim, type text}})
+		in
+		    #"Trimmed Text"
+	lineageTag: e04a67eb-0332-459c-b59f-b18985079c02
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression Dim_AllProduct_Table =
+		let
+		    Source = Table.Combine({Product_Ecom, Product_Retail, Product_Qcom}),
+		    #"Filtered Rows" = Table.SelectRows(Source, each [Product_ID] <> null and [Product_ID] <> ""),
+		    #"Uppercased Text" = Table.TransformColumns(#"Filtered Rows",{{"Product_ID", Text.Upper, type text}})
+		in
+		    #"Uppercased Text"
+	lineageTag: 9b606435-8b62-4ecb-848a-9d94d4f4bdd4
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression Secondary_Sales_All =
+		let
+		    Source = Table.Combine({QCOM_Sales, ECOM_Sales, RETAIL_Sales, FIN_Sales_B2B_Website_Others})
+		in
+		    Source
+	lineageTag: 6dbe98e5-b76a-474e-b5e2-4f20cb10bbff
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Exception
+
+expression FIN_OMF_Other_Overheads_Finance_Cost = ```
+		let
+		    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present_FINANCE", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+		    #"Other Overhead, Misc, Freight xlsx" = Source{[Name="Other Overhead, Misc, Freight.xlsx"]}[Content],
+		    #"Imported Excel Workbook" = Excel.Workbook(#"Other Overhead, Misc, Freight xlsx"),
+		    #"Other Overhead-Dashboard_Sheet" = #"Imported Excel Workbook"{[Item="Other Overhead-Dashboard",Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(#"Other Overhead-Dashboard_Sheet", [PromoteAllScalars=true]),
+		    #"Removed Other Columns" = Table.SelectColumns(#"Promoted Headers",{"Expense Head", "Category", "Channels", "Month", "Amount"}),
+		    #"Filtered Rows" = Table.SelectRows(#"Removed Other Columns", each ([Month] <> null and [Month] <> "") and ([Expense Head] = "Finance Cost")),
+		    #"Removed Columns1" = Table.RemoveColumns(#"Filtered Rows",{"Expense Head"}),
+		    #"Added Custom" = Table.AddColumn(#"Removed Columns1", "Month-Year", each Date.ToText([Month], "MMM-yyyy")),
+		    #"Added Custom1" = Table.AddColumn(#"Added Custom", "Category_Group", each if [Category] = "Ecom" or [Category] = "Qcom" then "Online" 
+		  else if [Category] = "Retail" then "Retail" 
+		  else [Channels]),
+		    #"Removed Columns" = Table.RemoveColumns(#"Added Custom1",{"Month"}),
+		    #"Reordered Columns" = Table.ReorderColumns(#"Removed Columns",{"Month-Year", "Category_Group", "Category", "Channels", "Amount"}),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Reordered Columns",{{"Month-Year", type text}, {"Category_Group", type text}, {"Amount", type number}}),
+		    #"Grouped Rows" = Table.Group(#"Changed Type", {"Month-Year", "Category_Group", "Category", "Channels"}, {{"Monthly Overheads", each List.Sum([Amount]), type nullable number}}),
+		    #"Added Custom2" = Table.AddColumn(#"Grouped Rows", "Connector", each [#"Month-Year"] & "-" & [Category_Group] & "-" & [Category] & "-" & [Channels]),
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Added Custom2",{{"Connector", type text}})
+		in
+		    #"Changed Type1"
+		```
+	lineageTag: fad098fc-ab18-4dbe-870b-ea1beb9b4179
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression FIN_OMF_Other_Overheads_Marketing_Expenses = ```
+		let
+		    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present_FINANCE", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+		    #"Other Overhead, Misc, Freight xlsx" = Source{[Name="Other Overhead, Misc, Freight.xlsx"]}[Content],
+		    #"Imported Excel Workbook" = Excel.Workbook(#"Other Overhead, Misc, Freight xlsx"),
+		    #"Other Overhead-Dashboard_Sheet" = #"Imported Excel Workbook"{[Item="Other Overhead-Dashboard",Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(#"Other Overhead-Dashboard_Sheet", [PromoteAllScalars=true]),
+		    #"Removed Other Columns" = Table.SelectColumns(#"Promoted Headers",{"Expense Head", "Category", "Channels", "Month", "Amount"}),
+		    #"Filtered Rows" = Table.SelectRows(#"Removed Other Columns", each ([Month] <> null and [Month] <> "") and ([Expense Head] = "Marketing Expenses")),
+		    #"Removed Columns1" = Table.RemoveColumns(#"Filtered Rows",{"Expense Head"}),
+		    #"Added Custom" = Table.AddColumn(#"Removed Columns1", "Month-Year", each Date.ToText([Month], "MMM-yyyy")),
+		    #"Added Custom1" = Table.AddColumn(#"Added Custom", "Category_Group", each if [Category] = "Ecom" or [Category] = "Qcom" then "Online" 
+		  else if [Category] = "Retail" then "Retail" 
+		  else [Channels]),
+		    #"Removed Columns" = Table.RemoveColumns(#"Added Custom1",{"Month"}),
+		    #"Reordered Columns" = Table.ReorderColumns(#"Removed Columns",{"Month-Year", "Category_Group", "Category", "Channels", "Amount"}),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Reordered Columns",{{"Month-Year", type text}, {"Category_Group", type text}, {"Amount", type number}}),
+		    #"Grouped Rows" = Table.Group(#"Changed Type", {"Month-Year", "Category_Group", "Category", "Channels"}, {{"Monthly Overheads", each List.Sum([Amount]), type nullable number}}),
+		    #"Added Custom2" = Table.AddColumn(#"Grouped Rows", "Connector", each [#"Month-Year"] & "-" & [Category_Group] & "-" & [Category] & "-" & [Channels]),
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Added Custom2",{{"Connector", type text}})
+		in
+		    #"Changed Type1"
+		```
+	lineageTag: cdcca0c2-f1ee-466c-bc8e-03250e6a8ca4
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression FIN_OMF_Other_Overheads_Other_Expenses = ```
+		let
+		    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present_FINANCE", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+		    #"Other Overhead, Misc, Freight xlsx" = Source{[Name="Other Overhead, Misc, Freight.xlsx"]}[Content],
+		    #"Imported Excel Workbook" = Excel.Workbook(#"Other Overhead, Misc, Freight xlsx"),
+		    #"Other Overhead-Dashboard_Sheet" = #"Imported Excel Workbook"{[Item="Other Overhead-Dashboard",Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(#"Other Overhead-Dashboard_Sheet", [PromoteAllScalars=true]),
+		    #"Removed Other Columns" = Table.SelectColumns(#"Promoted Headers",{"Expense Head", "Category", "Channels", "Month", "Amount"}),
+		    #"Filtered Rows" = Table.SelectRows(#"Removed Other Columns", each ([Month] <> null and [Month] <> "") and ([Expense Head] = "Other Expenses")),
+		    #"Removed Columns1" = Table.RemoveColumns(#"Filtered Rows",{"Expense Head"}),
+		    #"Added Custom" = Table.AddColumn(#"Removed Columns1", "Month-Year", each Date.ToText([Month], "MMM-yyyy")),
+		    #"Added Custom1" = Table.AddColumn(#"Added Custom", "Category_Group", each if [Category] = "Ecom" or [Category] = "Qcom" then "Online" 
+		  else if [Category] = "Retail" then "Retail" 
+		  else [Channels]),
+		    #"Removed Columns" = Table.RemoveColumns(#"Added Custom1",{"Month"}),
+		    #"Reordered Columns" = Table.ReorderColumns(#"Removed Columns",{"Month-Year", "Category_Group", "Category", "Channels", "Amount"}),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Reordered Columns",{{"Month-Year", type text}, {"Category_Group", type text}, {"Amount", type number}}),
+		    #"Grouped Rows" = Table.Group(#"Changed Type", {"Month-Year", "Category_Group", "Category", "Channels"}, {{"Monthly Overheads", each List.Sum([Amount]), type nullable number}}),
+		    #"Added Custom2" = Table.AddColumn(#"Grouped Rows", "Connector", each [#"Month-Year"] & "-" & [Category_Group] & "-" & [Category] & "-" & [Channels]),
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Added Custom2",{{"Connector", type text}})
+		in
+		    #"Changed Type1"
+		```
+	lineageTag: afb0ea1d-07ed-4a9f-a38d-a9de71bedc72
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression FIN_OMF_Other_Overheads_Professional_Consultancy_Expenses = ```
+		let
+		    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present_FINANCE", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+		    #"Other Overhead, Misc, Freight xlsx" = Source{[Name="Other Overhead, Misc, Freight.xlsx"]}[Content],
+		    #"Imported Excel Workbook" = Excel.Workbook(#"Other Overhead, Misc, Freight xlsx"),
+		    #"Other Overhead-Dashboard_Sheet" = #"Imported Excel Workbook"{[Item="Other Overhead-Dashboard",Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(#"Other Overhead-Dashboard_Sheet", [PromoteAllScalars=true]),
+		    #"Removed Other Columns" = Table.SelectColumns(#"Promoted Headers",{"Expense Head", "Category", "Channels", "Month", "Amount"}),
+		    #"Filtered Rows" = Table.SelectRows(#"Removed Other Columns", each ([Month] <> null and [Month] <> "") and ([Expense Head] = "Professional Consultancy Expenses")),
+		    #"Removed Columns1" = Table.RemoveColumns(#"Filtered Rows",{"Expense Head"}),
+		    #"Added Custom" = Table.AddColumn(#"Removed Columns1", "Month-Year", each Date.ToText([Month], "MMM-yyyy")),
+		    #"Added Custom1" = Table.AddColumn(#"Added Custom", "Category_Group", each if [Category] = "Ecom" or [Category] = "Qcom" then "Online" 
+		  else if [Category] = "Retail" then "Retail" 
+		  else [Channels]),
+		    #"Removed Columns" = Table.RemoveColumns(#"Added Custom1",{"Month"}),
+		    #"Reordered Columns" = Table.ReorderColumns(#"Removed Columns",{"Month-Year", "Category_Group", "Category", "Channels", "Amount"}),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Reordered Columns",{{"Month-Year", type text}, {"Category_Group", type text}, {"Amount", type number}}),
+		    #"Grouped Rows" = Table.Group(#"Changed Type", {"Month-Year", "Category_Group", "Category", "Channels"}, {{"Monthly Overheads", each List.Sum([Amount]), type nullable number}}),
+		    #"Added Custom2" = Table.AddColumn(#"Grouped Rows", "Connector", each [#"Month-Year"] & "-" & [Category_Group] & "-" & [Category] & "-" & [Channels]),
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Added Custom2",{{"Connector", type text}})
+		in
+		    #"Changed Type1"
+		```
+	lineageTag: f786ff14-b9b9-484c-9d5e-30b62ce955fa
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression FIN_OMF_Other_Overheads_Rent = ```
+		let
+		    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present_FINANCE", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+		    #"Other Overhead, Misc, Freight xlsx" = Source{[Name="Other Overhead, Misc, Freight.xlsx"]}[Content],
+		    #"Imported Excel Workbook" = Excel.Workbook(#"Other Overhead, Misc, Freight xlsx"),
+		    #"Other Overhead-Dashboard_Sheet" = #"Imported Excel Workbook"{[Item="Other Overhead-Dashboard",Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(#"Other Overhead-Dashboard_Sheet", [PromoteAllScalars=true]),
+		    #"Removed Other Columns" = Table.SelectColumns(#"Promoted Headers",{"Expense Head", "Category", "Channels", "Month", "Amount"}),
+		    #"Filtered Rows" = Table.SelectRows(#"Removed Other Columns", each ([Month] <> null and [Month] <> "") and ([Expense Head] = "Rent")),
+		    #"Removed Columns1" = Table.RemoveColumns(#"Filtered Rows",{"Expense Head"}),
+		    #"Added Custom" = Table.AddColumn(#"Removed Columns1", "Month-Year", each Date.ToText([Month], "MMM-yyyy")),
+		    #"Added Custom1" = Table.AddColumn(#"Added Custom", "Category_Group", each if [Category] = "Ecom" or [Category] = "Qcom" then "Online" 
+		  else if [Category] = "Retail" then "Retail" 
+		  else [Channels]),
+		    #"Removed Columns" = Table.RemoveColumns(#"Added Custom1",{"Month"}),
+		    #"Reordered Columns" = Table.ReorderColumns(#"Removed Columns",{"Month-Year", "Category_Group", "Category", "Channels", "Amount"}),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Reordered Columns",{{"Month-Year", type text}, {"Category_Group", type text}, {"Amount", type number}}),
+		    #"Grouped Rows" = Table.Group(#"Changed Type", {"Month-Year", "Category_Group", "Category", "Channels"}, {{"Monthly Overheads", each List.Sum([Amount]), type nullable number}}),
+		    #"Added Custom2" = Table.AddColumn(#"Grouped Rows", "Connector", each [#"Month-Year"] & "-" & [Category_Group] & "-" & [Category] & "-" & [Channels]),
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Added Custom2",{{"Connector", type text}})
+		in
+		    #"Changed Type1"
+		```
+	lineageTag: 463ed27e-9138-4068-8603-ebb292bd78f6
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression FIN_OMF_Other_Overheads_Technology_Expenses = ```
+		let
+		    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present_FINANCE", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+		    #"Other Overhead, Misc, Freight xlsx" = Source{[Name="Other Overhead, Misc, Freight.xlsx"]}[Content],
+		    #"Imported Excel Workbook" = Excel.Workbook(#"Other Overhead, Misc, Freight xlsx"),
+		    #"Other Overhead-Dashboard_Sheet" = #"Imported Excel Workbook"{[Item="Other Overhead-Dashboard",Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(#"Other Overhead-Dashboard_Sheet", [PromoteAllScalars=true]),
+		    #"Removed Other Columns" = Table.SelectColumns(#"Promoted Headers",{"Expense Head", "Category", "Channels", "Month", "Amount"}),
+		    #"Filtered Rows" = Table.SelectRows(#"Removed Other Columns", each ([Month] <> null and [Month] <> "") and ([Expense Head] = "Technology Expenses")),
+		    #"Removed Columns1" = Table.RemoveColumns(#"Filtered Rows",{"Expense Head"}),
+		    #"Added Custom" = Table.AddColumn(#"Removed Columns1", "Month-Year", each Date.ToText([Month], "MMM-yyyy")),
+		    #"Added Custom1" = Table.AddColumn(#"Added Custom", "Category_Group", each if [Category] = "Ecom" or [Category] = "Qcom" then "Online" 
+		  else if [Category] = "Retail" then "Retail" 
+		  else [Channels]),
+		    #"Removed Columns" = Table.RemoveColumns(#"Added Custom1",{"Month"}),
+		    #"Reordered Columns" = Table.ReorderColumns(#"Removed Columns",{"Month-Year", "Category_Group", "Category", "Channels", "Amount"}),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Reordered Columns",{{"Month-Year", type text}, {"Category_Group", type text}, {"Amount", type number}}),
+		    #"Grouped Rows" = Table.Group(#"Changed Type", {"Month-Year", "Category_Group", "Category", "Channels"}, {{"Monthly Overheads", each List.Sum([Amount]), type nullable number}}),
+		    #"Added Custom2" = Table.AddColumn(#"Grouped Rows", "Connector", each [#"Month-Year"] & "-" & [Category_Group] & "-" & [Category] & "-" & [Channels]),
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Added Custom2",{{"Connector", type text}})
+		in
+		    #"Changed Type1"
+		```
+	lineageTag: 50845141-a087-4f59-9d0f-8b81f9e66605
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression FIN_OMF_Other_Overheads_Tour_and_Travel = ```
+		let
+		    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present_FINANCE", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+		    #"Other Overhead, Misc, Freight xlsx" = Source{[Name="Other Overhead, Misc, Freight.xlsx"]}[Content],
+		    #"Imported Excel Workbook" = Excel.Workbook(#"Other Overhead, Misc, Freight xlsx"),
+		    #"Other Overhead-Dashboard_Sheet" = #"Imported Excel Workbook"{[Item="Other Overhead-Dashboard",Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(#"Other Overhead-Dashboard_Sheet", [PromoteAllScalars=true]),
+		    #"Removed Other Columns" = Table.SelectColumns(#"Promoted Headers",{"Expense Head", "Category", "Channels", "Month", "Amount"}),
+		    #"Filtered Rows" = Table.SelectRows(#"Removed Other Columns", each ([Month] <> null and [Month] <> "") and ([Expense Head] = "Tour and Travel")),
+		    #"Removed Columns1" = Table.RemoveColumns(#"Filtered Rows",{"Expense Head"}),
+		    #"Added Custom" = Table.AddColumn(#"Removed Columns1", "Month-Year", each Date.ToText([Month], "MMM-yyyy")),
+		    #"Added Custom1" = Table.AddColumn(#"Added Custom", "Category_Group", each if [Category] = "Ecom" or [Category] = "Qcom" then "Online" 
+		  else if [Category] = "Retail" then "Retail" 
+		  else [Channels]),
+		    #"Removed Columns" = Table.RemoveColumns(#"Added Custom1",{"Month"}),
+		    #"Reordered Columns" = Table.ReorderColumns(#"Removed Columns",{"Month-Year", "Category_Group", "Category", "Channels", "Amount"}),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Reordered Columns",{{"Month-Year", type text}, {"Category_Group", type text}, {"Amount", type number}}),
+		    #"Grouped Rows" = Table.Group(#"Changed Type", {"Month-Year", "Category_Group", "Category", "Channels"}, {{"Monthly Overheads", each List.Sum([Amount]), type nullable number}}),
+		    #"Added Custom2" = Table.AddColumn(#"Grouped Rows", "Connector", each [#"Month-Year"] & "-" & [Category_Group] & "-" & [Category] & "-" & [Channels]),
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Added Custom2",{{"Connector", type text}})
+		in
+		    #"Changed Type1"
+		```
+	lineageTag: a5c563b0-1e26-4737-9d19-f2c3de1acb4c
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression RETAIL_SKU_Product_Cost_SalesValue =
+		let
+		   Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+		    #"Retail Data Structure xlsx" = Source{[Name="Retail Data Structure.xlsx"]}[Content],
+		    #"Imported Excel Workbook" = Excel.Workbook(#"Retail Data Structure xlsx"),
+		    #"Retailitemwise sales" = #"Imported Excel Workbook"{[Item="Itemwise_Sales_Data",Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(#"Retailitemwise sales", [PromoteAllScalars=true]),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"SALEDATE", type date}, {"LOC_NUM", Int64.Type}, {"LOCATION_NAME", type text}, {"ITEM", type text}, {"EAN_CODE", type text}, {"ITEM_DESC_SECONDARY", type text}, {"SHORT_DESC", type text}, {"DIV_NAME", type text}, {"DEPT_NAME", type text}, {"CLASS_NAME", type text}, {"SUB_NAME", type text}, {"BRAND_DESC", type text}, {"SUP_NAME", type text}, {"COLOR_DESC", type text}, {"SIZE_DESC", type text}, {"QTY", Int64.Type}, {"SALRRP", type number}, {"TAX", type number}, {"SALNOT", type number}, {"SALMRP", Int64.Type}}),
+		    #"Filtered Rows2" = Table.SelectRows(#"Changed Type", each [SALEDATE] > #date(2024, 12, 31)),
+		    #"Filtered Rows" = Table.SelectRows(#"Filtered Rows2", each [LOCATION_NAME] <> null and [LOCATION_NAME] <> ""),
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Filtered Rows",{{"SALEDATE", type date}, {"LOC_NUM", type text}}),
+		    #"Removed Other Columns" = Table.SelectColumns(#"Changed Type1",{"SALEDATE", "LOC_NUM", "LOCATION_NAME", "ITEM", "EAN_CODE", "ITEM_DESC_SECONDARY", "SHORT_DESC", "DIV_NAME", "DEPT_NAME", "CLASS_NAME", "SUB_NAME", "BRAND_DESC", "SUP_NAME", "COLOR_DESC", "SIZE_DESC", "QTY", "SALRRP", "TAX", "SALNOT", "SALMRP"}),
+		    #"Added Custom" = Table.AddColumn(#"Removed Other Columns", "New_EAN", each Text.Remove([EAN_CODE],"#")),
+		    #"Changed Type2" = Table.TransformColumnTypes(#"Added Custom",{{"New_EAN", type text}}),
+		    #"Removed Columns" = Table.RemoveColumns(#"Changed Type2",{"EAN_CODE"}),
+		    #"Renamed Columns" = Table.RenameColumns(#"Removed Columns",{{"New_EAN", "EAN_CODE"}}),
+		    #"Reordered Columns" = Table.ReorderColumns(#"Renamed Columns",{"SALEDATE", "LOC_NUM", "LOCATION_NAME", "ITEM", "EAN_CODE", "ITEM_DESC_SECONDARY", "SHORT_DESC", "DIV_NAME", "DEPT_NAME", "CLASS_NAME", "SUB_NAME", "BRAND_DESC", "SUP_NAME", "COLOR_DESC", "SIZE_DESC", "QTY", "SALRRP", "TAX", "SALNOT", "SALMRP"}),
+		    #"Appended Query" = Table.Combine({#"Reordered Columns", RETAIL_Itemwise_Sales_Reliance}),
+		    #"Trimmed Text" = Table.TransformColumns(#"Appended Query",{{"LOC_NUM", Text.Trim, type text}}),
+		    #"Removed Other Columns1" = Table.SelectColumns(#"Trimmed Text",{"SALEDATE", "LOC_NUM", "EAN_CODE", "QTY", "SALNOT"}),
+		    #"Merged Queries" = Table.NestedJoin(#"Removed Other Columns1", {"LOC_NUM"}, #"RETAIL_Store_Dim_Region and Location", {"LOC_NUM"}, "RETAIL_Store_Dim_Region and Location", JoinKind.LeftOuter),
+		    #"Expanded RETAIL_Store_Dim_Region and Location" = Table.ExpandTableColumn(#"Merged Queries", "RETAIL_Store_Dim_Region and Location", {"City"}, {"RETAIL_Store_Dim_Region and Location.City"}),
+		    #"Merged Queries1" = Table.NestedJoin(#"Expanded RETAIL_Store_Dim_Region and Location", {"RETAIL_Store_Dim_Region and Location.City"}, All_City_Region, {"Cities"}, "All_City_Region", JoinKind.LeftOuter),
+		    #"Expanded All_City_Region" = Table.ExpandTableColumn(#"Merged Queries1", "All_City_Region", {"Regions"}, {"All_City_Region.Regions"}),
+		    #"Removed Other Columns2" = Table.SelectColumns(#"Expanded All_City_Region",{"SALEDATE", "EAN_CODE", "QTY", "SALNOT", "All_City_Region.Regions"}),
+		    #"Renamed Columns1" = Table.RenameColumns(#"Removed Other Columns2",{{"All_City_Region.Regions", "Regions"}, {"SALNOT", "Sales"}}),
+		    #"Added Custom1" = Table.AddColumn(#"Renamed Columns1", "Category_Group", each "Retail"),
+		    #"Added Custom2" = Table.AddColumn(#"Added Custom1", "Category", each "Retail"),
+		    #"Added Custom3" = Table.AddColumn(#"Added Custom2", "Channels", each [Category] & " " & [Regions]),
+		    #"Added Custom4" = Table.AddColumn(#"Added Custom3", "Month-Year", each Date.ToText([SALEDATE], "MMM-yyyy")),
+		    #"Removed Columns2" = Table.RemoveColumns(#"Added Custom4",{"SALEDATE", "Regions"}),
+		    #"Renamed Columns3" = Table.RenameColumns(#"Removed Columns2",{{"EAN_CODE", "SKU_ID"}}),
+		    #"Reordered Columns1" = Table.ReorderColumns(#"Renamed Columns3",{"Month-Year", "Category_Group", "Category", "Channels", "SKU_ID", "QTY", "Sales"}),
+		    #"Changed Type3" = Table.TransformColumnTypes(#"Reordered Columns1",{{"Month-Year", type text}, {"Category_Group", type text}, {"Category", type text}, {"Channels", type text}}),
+		    #"Replaced Errors" = Table.ReplaceErrorValues(#"Changed Type3", {{"Sales", 0}}),
+		    #"Grouped Rows" = Table.Group(#"Replaced Errors", {"Month-Year", "Category_Group", "Category", "Channels", "SKU_ID"}, {{"Total Sales", each List.Sum([Sales]), type nullable number}, {"Total Qty", each List.Sum([QTY]), type nullable number}}),
+		    #"Uppercased Text" = Table.TransformColumns(#"Grouped Rows",{{"SKU_ID", Text.Upper, type text}}),
+		    #"Added Custom5" = Table.AddColumn(#"Uppercased Text", "Connector", each [#"Month-Year"] & "-" & [Category_Group] & "-" & [Category] & "-" & [Channels] & "-" & [SKU_ID]),
+		    #"Changed Type4" = Table.TransformColumnTypes(#"Added Custom5",{{"Connector", type text}, {"Total Qty", Int64.Type}})
+		in
+		    #"Changed Type4"
+	lineageTag: a9f5dd5a-837e-4b20-9d53-d723047a2306
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression ECOM_SKU_Product_Cost_SalesValue =
+		let
+		
+		   Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+		
+		    #"ECom data Structure xlsx" = Source{[Name="ECom data Structure.xlsx"]}[Content],
+		
+		    #"Imported Excel Workbook" = Excel.Workbook(#"ECom data Structure xlsx"),
+		
+		    #"ECom itemwise sales" = #"Imported Excel Workbook"{[Item="Itemwise_sales_data",Kind="Sheet"]}[Data],
+		
+		    #"Promoted Headers" = Table.PromoteHeaders(#"ECom itemwise sales", [PromoteAllScalars=true]),
+		
+		    #"Removed Other Columns" = Table.SelectColumns(#"Promoted Headers",{"Date", "ASIN", "Ordered Revenue", "Ordered Units"}),
+		
+		    #"Changed Type3" = Table.TransformColumnTypes(#"Removed Other Columns",{{"Date", type date}, {"Ordered Revenue", type number}, {"Ordered Units", Int64.Type}}),
+		    #"Filtered Rows1" = Table.SelectRows(#"Changed Type3", each [Date] > #date(2024, 12, 31)),
+		
+		    #"Renamed Columns1" = Table.RenameColumns(#"Filtered Rows1",{{"Ordered Revenue", "Sales"}, {"ASIN", "SKU_ID"}}),
+		
+		    #"Added Custom" = Table.AddColumn(#"Renamed Columns1", "Category", each "Ecom"),
+		
+		    #"Added Custom1" = Table.AddColumn(#"Added Custom", "Category_Group", each "Online"),
+		
+		    #"Added Custom2" = Table.AddColumn(#"Added Custom1", "Month-Year", each Date.ToText([Date], "MMM-yyyy")),
+		
+		    #"Added Custom3" = Table.AddColumn(#"Added Custom2", "Channels", each "Amazon"),
+		
+		    #"Removed Other Columns1" = Table.SelectColumns(#"Added Custom3",{"SKU_ID", "Sales", "Ordered Units", "Category", "Category_Group", "Month-Year", "Channels"}),
+		
+		    #"Reordered Columns" = Table.ReorderColumns(#"Removed Other Columns1",{"Month-Year", "Category_Group", "Category", "Channels", "SKU_ID", "Ordered Units", "Sales"}),
+		
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Reordered Columns",{{"Month-Year", type text}, {"Category_Group", type text}, {"Category", type text}, {"Channels", type text}}),
+		
+		    #"Grouped Rows" = Table.Group(#"Changed Type1", {"Month-Year", "Category_Group", "Category", "Channels", "SKU_ID"}, {{"Total Sales", each List.Sum([Sales]), type nullable number}, {"Total Qty", each List.Sum([Ordered Units]), type nullable number}}),
+		    #"Uppercased Text" = Table.TransformColumns(#"Grouped Rows",{{"SKU_ID", Text.Upper, type text}}),
+		
+		    #"Added Custom4" = Table.AddColumn(#"Uppercased Text", "Connector", each [#"Month-Year"] & "-" & [Category_Group] & "-" & [Category] & "-" & [Channels] & "-" & [SKU_ID]),
+		
+		    #"Changed Type2" = Table.TransformColumnTypes(#"Added Custom4",{{"Connector", type text}, {"Total Qty", Int64.Type}})
+		
+		in
+		
+		    #"Changed Type2"
+	lineageTag: c1c7cc6b-77f4-45ca-ba37-3e544d890f5c
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression QCOM_SKU_Product_Cost_SalesValue =
+		let
+		
+		    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+		
+		    #"Qcom Data Structure xlsx" = Source{[Name="Qcom Data Structure.xlsx"]}[Content],
+		
+		    #"Imported Excel Workbook" = Excel.Workbook(#"Qcom Data Structure xlsx"),
+		
+		    #"Itemwise_sales_data_Sheet" = #"Imported Excel Workbook"{[Item="Itemwise_sales_data",Kind="Sheet"]}[Data],
+		
+		    #"Promoted Headers" = Table.PromoteHeaders(#"Itemwise_sales_data_Sheet", [PromoteAllScalars=true]),
+		
+		    #"Removed Other Columns" = Table.SelectColumns(#"Promoted Headers",{"Sales Date", "SKU Name", "SKU ID", "City", "Brand Name", "SKU Category", "Quantity", "Platform"}),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Removed Other Columns",{{"Sales Date", type date}, {"SKU Name", type text}, {"SKU ID", type text}, {"City", type text}, {"Brand Name", type text}, {"SKU Category", type text}, {"Quantity", Int64.Type},  {"Platform", type text}}),
+		    #"Filtered Rows1" = Table.SelectRows(#"Changed Type", each [Sales Date] > #date(2024, 12, 31)),
+		
+		    #"Uppercased Text" = Table.TransformColumns(#"Filtered Rows1",{{"SKU ID", Text.Upper, type text}}),
+		    #"Added Custom5" = Table.AddColumn(#"Uppercased Text", "Month-Year", each Date.ToText([Sales Date], "MMM-yyyy")),
+		    #"Changed Type5" = Table.TransformColumnTypes(#"Added Custom5",{{"Month-Year", type text}}),
+		    #"Added Custom6" = Table.AddColumn(#"Changed Type5", "Price_Connector", each [#"Month-Year"]&"-"&[SKU ID]),
+		    #"Changed Type6" = Table.TransformColumnTypes(#"Added Custom6",{{"Price_Connector", type text}}),
+		
+		    #"Merged Queries" = Table.NestedJoin(#"Changed Type6", {"Price_Connector"}, QCOM_Pricing_Sheet, {"Price_Connector"}, "QCOM_Pricing_Sheet", JoinKind.LeftOuter),
+		
+		    #"Expanded QCOM_Pricing_Sheet1" = Table.ExpandTableColumn(#"Merged Queries", "QCOM_Pricing_Sheet", {"Recommended Selling Price"}, {"QCOM_Pricing_Sheet.Recommended Selling Price"}),
+		
+		    #"Renamed Columns1" = Table.RenameColumns(#"Expanded QCOM_Pricing_Sheet1",{{"QCOM_Pricing_Sheet.Recommended Selling Price", "Selling Price"}}),
+		
+		    #"Uppercased Text1" = Table.TransformColumns(#"Renamed Columns1",{{"City", Text.Upper, type text}}),
+		
+		    #"Trimmed Text" = Table.TransformColumns(#"Uppercased Text1",{{"City", Text.Trim, type text}}),
+		
+		    #"Merged Queries1" = Table.NestedJoin(#"Trimmed Text", {"City"}, All_City_Region, {"Cities"}, "QCOM_City_Region", JoinKind.LeftOuter),
+		
+		    #"Expanded QCOM_City_Region" = Table.ExpandTableColumn(#"Merged Queries1", "QCOM_City_Region", {"Regions"}, {"Regions"}),
+		
+		    #"Added Custom" = Table.AddColumn(#"Expanded QCOM_City_Region", "Sales", each [Quantity]*[Selling Price]),
+		
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Added Custom",{{"Sales", type number}}),
+		
+		    #"Removed Other Columns1" = Table.SelectColumns(#"Changed Type1",{"Sales Date", "SKU ID", "Quantity", "Platform", "Sales","Month-Year"}),
+		
+		    #"Renamed Columns" = Table.RenameColumns(#"Removed Other Columns1",{{"Platform", "Channels"}, {"SKU ID", "SKU_ID"}}),
+		
+		    #"Added Custom1" = Table.AddColumn(#"Renamed Columns", "Category", each "Qcom"),
+		
+		    #"Added Custom2" = Table.AddColumn(#"Added Custom1", "Category_Group", each "Online"),
+		
+		    #"Reordered Columns" = Table.ReorderColumns(#"Added Custom2",{"Month-Year", "Category_Group", "Category", "Sales Date", "Channels", "SKU_ID", "Quantity", "Sales"}),
+		
+		    #"Removed Columns" = Table.RemoveColumns(#"Reordered Columns",{"Sales Date"}),
+		
+		    #"Changed Type2" = Table.TransformColumnTypes(#"Removed Columns",{{"Month-Year", type text}, {"Category_Group", type text}, {"Category", type text}, {"Sales", type number}}),
+		
+		    #"Capitalized Each Word" = Table.TransformColumns(#"Changed Type2",{{"Channels", Text.Proper, type text}}),
+		
+		    #"Grouped Rows" = Table.Group(#"Capitalized Each Word", {"Month-Year", "Category_Group", "Category", "Channels", "SKU_ID"}, {{"Total Sales", each List.Sum([Sales]), type nullable number}, {"Total Qty", each List.Sum([Quantity]), type nullable number}}),
+		    #"Changed Type4" = Table.TransformColumnTypes(#"Grouped Rows",{{"Total Qty", Int64.Type}}),
+		    #"Uppercased Text2" = Table.TransformColumns(#"Changed Type4",{{"SKU_ID", Text.Upper, type text}}),
+		
+		    #"Added Custom4" = Table.AddColumn(#"Uppercased Text2", "Connector", each [#"Month-Year"] & "-" & [Category_Group] & "-" & [Category] & "-" & [Channels] & "-" & [SKU_ID]),
+		
+		    #"Changed Type3" = Table.TransformColumnTypes(#"Added Custom4",{{"Connector", type text}})
+		
+		in
+		
+		    #"Changed Type3"
+	lineageTag: 6719d0e1-32e4-4ac1-9250-dfbfdf1cbf8b
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression B2B_Website_SKU_Product_Cost_SalesValue =
+		let
+		    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present_FINANCE", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+		    #"Product Cost Report xlsx" = Source{[Name="Product Cost Report.xlsx"]}[Content],
+		    #"Imported Excel Workbook" = Excel.Workbook(#"Product Cost Report xlsx"),
+		    #"Sales Register Combined_Sheet" = #"Imported Excel Workbook"{[Item="Sales Register Combined",Kind="Sheet"]}[Data],
+		    #"Removed Top Rows" = Table.Skip(#"Sales Register Combined_Sheet",1),
+		    #"Promoted Headers" = Table.PromoteHeaders(#"Removed Top Rows", [PromoteAllScalars=true]),
+		    #"Removed Other Columns1" = Table.SelectColumns(#"Promoted Headers",{"Category", "Channels", "Invoice Date", "Qty", "Amount", "SKU_ID"}),
+		    #"Filtered Rows1" = Table.SelectRows(#"Removed Other Columns1", each ([Channels] = "B2B" or [Channels] = "Website/Others")),
+		    #"Added Custom1" = Table.AddColumn(#"Filtered Rows1", "Category_Group", each [Channels]),
+		    #"Added Custom" = Table.AddColumn(#"Added Custom1", "Month-Year", each Date.ToText([Invoice Date], "MMM-yyyy")),
+		    #"Reordered Columns1" = Table.ReorderColumns(#"Added Custom",{"Month-Year","Category_Group","Category", "Channels", "SKU_ID",  "Amount","Qty" }),
+		    #"Removed Columns" = Table.RemoveColumns(#"Reordered Columns1",{"Invoice Date"}),
+		    #"Changed Type2" = Table.TransformColumnTypes(#"Removed Columns",{{"Amount", type number}, {"Qty", Int64.Type}, {"SKU_ID", type text}, {"Category_Group", type text}, {"Month-Year", type text}}),
+		    #"Grouped Rows" = Table.Group(#"Changed Type2", {"Month-Year", "Category_Group", "Category", "Channels", "SKU_ID"}, {{"Total Sales", each List.Sum([Amount]), type nullable number}, {"Total Qty", each List.Sum([Qty]), type nullable number}}),
+		    #"Added Custom2" = Table.AddColumn(#"Grouped Rows", "Connector", each [#"Month-Year"] & "-" & [Category_Group] & "-" & [Category] & "-" & [Channels] & "-" & [SKU_ID]),
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Added Custom2",{{"Connector", type text}, {"Total Qty", Int64.Type}})
+		in
+		    #"Changed Type1"
+	lineageTag: c26bd7e0-b0fd-4f46-a775-de5fe2e88b2d
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression 'Channel sort' =
+		let
+		    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present_FINANCE", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+		    #"Bridge_Table xlsx" = Source{[Name="Bridge_Table.xlsx"]}[Content],
+		    #"Imported Excel Workbook" = Excel.Workbook(#"Bridge_Table xlsx"),
+		    Data_Sheet = #"Imported Excel Workbook"{[Item="Data",Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(Data_Sheet, [PromoteAllScalars=true]),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Category_Group", type text}, {"Category", type text}, {"Channels", type text}}),
+		    #"Removed Columns" = Table.RemoveColumns(#"Changed Type",{"Category_Group", "Channels"}),
+		    #"Removed Duplicates" = Table.Distinct(#"Removed Columns"),
+		    Custom1 = Table.Combine({Table.FromRecords({[]}),#"Removed Duplicates"}),
+		    #"Replaced Value" = Table.ReplaceValue(Custom1,null,"Total",Replacer.ReplaceValue,{"Category"}),
+		    #"Added Conditional Column" = Table.AddColumn(#"Replaced Value", "Custom", each if [Category] = "Total" then 1 else if [Category] = "Qcom" then 2 else if [Category] = "Ecom" then 4 else if [Category] = "Retail" then 3 else if [Category] = "B2B" then 5 else if [Category] = "Website/Others" then 6 else null, type number),
+		    #"Renamed Columns" = Table.RenameColumns(#"Added Conditional Column",{{"Custom", "Order"}}),
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Renamed Columns",{{"Order", Int64.Type}}),
+		    #"Merged Queries" = Table.NestedJoin(#"Changed Type1", {"Category"}, #"Changed Type", {"Category"}, "Changed Type1", JoinKind.LeftOuter),
+		    #"Expanded Changed Type1" = Table.ExpandTableColumn(#"Merged Queries", "Changed Type1", {"Channels"}, {"Channels"}),
+		    #"Replaced Value1" = Table.ReplaceValue(#"Expanded Changed Type1",null,"Total",Replacer.ReplaceValue,{"Channels"})
+		in
+		    #"Replaced Value1"
+	lineageTag: 15c22432-f87c-4a9d-82bf-5b5568dbb1d7
+	queryGroup: 'Category Ordering'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression Category =
+		let
+		    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present_FINANCE", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+		    #"Bridge_Table xlsx" = Source{[Name="Bridge_Table.xlsx"]}[Content],
+		    #"Imported Excel Workbook" = Excel.Workbook(#"Bridge_Table xlsx"),
+		    Data_Sheet = #"Imported Excel Workbook"{[Item="Data",Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(Data_Sheet, [PromoteAllScalars=true]),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Category_Group", type text}, {"Category", type text}, {"Channels", type text}}),
+		    #"Removed Columns" = Table.RemoveColumns(#"Changed Type",{"Category_Group", "Channels"}),
+		    #"Added Custom" = Table.AddColumn(#"Removed Columns", "Custom", each null),
+		    #"Replaced Value" = Table.ReplaceValue(#"Added Custom",null,"Total",Replacer.ReplaceValue,{"Custom"}),
+		    #"Renamed Columns" = Table.RenameColumns(#"Replaced Value",{{"Custom", "Category in use"}}),
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Renamed Columns",{{"Category in use", type text}})
+		in
+		    #"Changed Type1"
+	lineageTag: 59bebd51-fb88-4cce-9f65-c857eaf95844
+	queryGroup: 'Category Ordering'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression Channels =
+		let
+		    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present_FINANCE", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+		    #"Bridge_Table xlsx" = Source{[Name="Bridge_Table.xlsx"]}[Content],
+		    #"Imported Excel Workbook" = Excel.Workbook(#"Bridge_Table xlsx"),
+		    Data_Sheet = #"Imported Excel Workbook"{[Item="Data",Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(Data_Sheet, [PromoteAllScalars=true]),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Category_Group", type text}, {"Category", type text}, {"Channels", type text}}),
+		    #"Removed Other Columns" = Table.SelectColumns(#"Changed Type",{"Channels"}),
+		    #"Added Custom" = Table.AddColumn(#"Removed Other Columns", "Channels in use", each null),
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Added Custom",{{"Channels in use", type text}}),
+		    #"Replaced Value" = Table.ReplaceValue(#"Changed Type1",null,"Total",Replacer.ReplaceValue,{"Channels in use"})
+		in
+		    #"Replaced Value"
+	lineageTag: 72cb72fe-7afc-410e-b4b1-49fd7bf2a09c
+	queryGroup: 'Category Ordering'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression 'Channel order1' =
+		let
+		    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present_FINANCE", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+		    #"Bridge_Table xlsx" = Source{[Name="Bridge_Table.xlsx"]}[Content],
+		    #"Imported Excel Workbook" = Excel.Workbook(#"Bridge_Table xlsx"),
+		    Data_Sheet = #"Imported Excel Workbook"{[Item="Data",Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(Data_Sheet, [PromoteAllScalars=true]),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Category_Group", type text}, {"Category", type text}, {"Channels", type text}}),
+		    #"Removed Other Columns" = Table.SelectColumns(#"Changed Type",{"Channels"}),
+		    #"Duplicated Column" = Table.DuplicateColumn(#"Removed Other Columns", "Channels", "Channels - Copy"),
+		    #"Renamed Columns" = Table.RenameColumns(#"Duplicated Column",{{"Channels", "Channels in use"}, {"Channels - Copy", "Channels"}}),
+		    #"Appended Query" = Table.Combine({#"Renamed Columns", Channels}),
+		    #"Merged Queries" = Table.NestedJoin(#"Appended Query", {"Channels in use"}, #"Channel sort", {"Channels"}, "Category/Channel Sort", JoinKind.LeftOuter),
+		    #"Expanded Category/Channel Sort" = Table.ExpandTableColumn(#"Merged Queries", "Category/Channel Sort", {"Order"}, {"Order"}),
+		    #"Added Index" = Table.AddIndexColumn(#"Expanded Category/Channel Sort", "Index", 1, 1, Int64.Type)
+		in
+		    #"Added Index"
+	lineageTag: a852b7f5-5df9-4e73-b32d-73fd698ec587
+	queryGroup: 'Category Ordering'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression 'Category sort' =
+		let
+		    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present_FINANCE", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+		    #"Bridge_Table xlsx" = Source{[Name="Bridge_Table.xlsx"]}[Content],
+		    #"Imported Excel Workbook" = Excel.Workbook(#"Bridge_Table xlsx"),
+		    Data_Sheet = #"Imported Excel Workbook"{[Item="Data",Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(Data_Sheet, [PromoteAllScalars=true]),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Category_Group", type text}, {"Category", type text}, {"Channels", type text}}),
+		    #"Removed Columns" = Table.RemoveColumns(#"Changed Type",{"Category_Group", "Channels"}),
+		    #"Removed Duplicates" = Table.Distinct(#"Removed Columns"),
+		    Custom1 = Table.Combine({Table.FromRecords({[]}),#"Removed Duplicates"}),
+		    #"Replaced Value" = Table.ReplaceValue(Custom1,null,"Total",Replacer.ReplaceValue,{"Category"}),
+		    #"Added Conditional Column" = Table.AddColumn(#"Replaced Value", "Custom", each if [Category] = "Total" then 1 else if [Category] = "Qcom" then 2 else if [Category] = "Ecom" then 4 else if [Category] = "Retail" then 3 else if [Category] = "B2B" then 5 else if [Category] = "Website/Others" then 6 else null, type number),
+		    #"Renamed Columns" = Table.RenameColumns(#"Added Conditional Column",{{"Custom", "Order"}})
+		in
+		    #"Renamed Columns"
+	lineageTag: eca5e35b-3e16-4fb9-ba1e-273aff9834bb
+	queryGroup: 'Category Ordering'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression Farm_Wastages =
+		let
+		    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present_FINANCE", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+		    #"Farm_Wastages_For_Finance xlsx" = Source{[Name="Farm_Wastages_For_Finance.xlsx"]}[Content],
+		    #"Imported Excel Workbook" = Excel.Workbook(#"Farm_Wastages_For_Finance xlsx"),
+		    Farm_Wastages_for_Finance_Sheet = #"Imported Excel Workbook"{[Item="Farm_Wastages_for_Finance",Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(Farm_Wastages_for_Finance_Sheet, [PromoteAllScalars=true]),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Month", type date}, {"Zone", type text}, {"Item Name", type text}, {"Item Code", Int64.Type}, {"Pot Category (Attr)", type text}, {"Utility (Attr)", type text}, {"Group Code (Attr)", type text}, {"Plant Category (Attr)", type text}, {"Colour (Attr)", type text}, {"Product Name (Attr)", type text}, {"Orderable Status (Attr)", type text}, {"Season (Attr)", type text}, {"Material (Attr)", type text}, {"Party Identification (Attr)", type text}, {"GST Calculation (Attr)", type text}, {"Collection Name (Attr)", type text}, {"Batch Enabled", type logical}, {"Item Category", type text}, {"Group Name", type text}, {"Class", type text}, {"UOM", type text}, {"Alt UOM", type text}, {"Store Name", type text}, {"Opening Qty", Int64.Type}, {"Opening Alt. Qty", type any}, {"Opening Value", type number}, {"Inward Qty", Int64.Type}, {"Inward Alt. Qty", type any}, {"Inward Rate", type number}, {"Inward #(cr)#(lf)#(cr)#(lf)Alt Rate", Int64.Type}, {"Inward Value", type number}, {"Outward Qty", Int64.Type}, {"Outward Alt. Qty", type any}, {"Outward Rate", type number}, {"Outward Alt Rate", Int64.Type}, {"Outward Value", type number}, {"Closing Qty", Int64.Type}, {"Closing Alt Qty", Int64.Type}, {"Closing Rate", type number}, {"Closing Alt Rate", Int64.Type}, {"Closing Value", type number}, {"Inventory Balance days 1", type number}, {"90 Days Average Consumption", type number}, {"Inventory Balance days 2", type number}, {"45 Days Average Consumption", type number}, {"Status", type text}}),
+		    #"Removed Other Columns" = Table.SelectColumns(#"Changed Type",{"Month", "Inward Value"}),
+		    #"Replaced Value" = Table.ReplaceValue(#"Removed Other Columns",null,0,Replacer.ReplaceValue,{"Inward Value"}),
+		    #"Added Custom1" = Table.AddColumn(#"Replaced Value", "Month - Year", each Date.ToText([Month], "MMM-yyyy")),
+		    #"Changed Type2" = Table.TransformColumnTypes(#"Added Custom1",{{"Month - Year", type text}}),
+		    #"Grouped Rows" = Table.Group(#"Changed Type2", {"Month - Year"}, {{"Farm Wastage", each List.Sum([Inward Value]), type nullable number}})
+		in
+		    #"Grouped Rows"
+	lineageTag: 91ff1b73-7fa6-447d-ab96-79e78818fea4
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,68 @@
+table 'Target Category Order'
+	lineageTag: 5ee4a9c7-b8b0-4b05-aef7-a4557d787d83
+
+	column Order
+		lineageTag: 2d1c2b89-033f-488e-85c8-424bf2045450
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: Category order[Order]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Channels in use'
+		lineageTag: 9605ba34-8c09-497c-ac61-eb3ff0e522a3
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: Category order[Channels in use]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Channels
+		lineageTag: 46005d71-c662-4906-8b51-bace9792fc56
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: Category order[Channels]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Category - Channels'
+		lineageTag: e0a0a029-4b54-4465-a9af-1ba42109f43e
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: Category order[Category - Channels]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Category in use'
+		lineageTag: 0eeeb36e-060f-4c7a-8cf6-43074924bd76
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: Category order[Category in use]
+		sortByColumn: 'Category Order'
+
+		annotation SummarizationSetBy = Automatic
+
+	column Category
+		lineageTag: 0e316ca8-4ef1-478d-8074-3a6815ac0b67
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: Category order[Category]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Category Order' = IF('Target Category Order'[Order]=1,MAX('Target Category Order'[Order])+1,'Target Category Order'[Order]-1)
+		lineageTag: aa9253e3-d05d-446c-8403-3006b0779436
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition 'Target Category Order' = calculated
+		mode: import
+		source = 'Category order'
+
+	annotation PBI_Id = 74d06fe91a6c4fc6bed947afb42b96ec
+

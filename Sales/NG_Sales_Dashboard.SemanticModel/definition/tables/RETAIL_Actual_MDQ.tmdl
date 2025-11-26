@@ -1,0 +1,159 @@
+table RETAIL_Actual_MDQ
+	lineageTag: e90bf8e9-ae86-4736-820b-6f1052abc4df
+
+	measure MDQ_measure = ```
+			
+			SUMX(
+			    RETAIL_Actual_MDQ,
+			    IF(
+			        ISBLANK(RETAIL_Actual_MDQ[QTY_Reference]) || RETAIL_Actual_MDQ[QTY_Reference] = 0,
+			        0,
+			        RETAIL_Actual_MDQ[QTY] / RETAIL_Actual_MDQ[QTY_Reference]
+			    )
+			)
+			
+			```
+		lineageTag: d23c2970-4534-4a4a-86ce-5e9167edff01
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure MDQ%_measure =
+			
+			// VAR totalQTY = SUM(RETAIL_Actual_MDQ[QTY])
+			// VAR totalQTYRef = SUM(RETAIL_Actual_MDQ[QTY_Reference])
+			
+			// RETURN
+			// IF(
+			//     ISBLANK(totalQTYRef) || totalQTYRef = 0,
+			//     0,
+			//     DIVIDE(totalQTY, totalQTYRef)
+			// )
+			COALESCE(AVERAGE(RETAIL_Actual_MDQ[MDQ%]),0)
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 7e702805-f2cf-46b8-ab1f-53cc1895da82
+
+	column Date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 9e1dcc9a-79d7-4526-a87d-16342c87373c
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Store_Code
+		dataType: string
+		lineageTag: 3e0b7d57-a16f-493f-9a8b-44d77e06fea2
+		summarizeBy: none
+		sourceColumn: Store_Code
+
+		annotation SummarizationSetBy = Automatic
+
+	column Group_Code
+		dataType: string
+		lineageTag: 8522ff51-b013-4e0e-acf1-8516dd7c3082
+		summarizeBy: none
+		sourceColumn: Group_Code
+
+		annotation SummarizationSetBy = Automatic
+
+	column Source
+		dataType: string
+		lineageTag: 38e4948e-456f-4948-af71-59646fb60c6d
+		summarizeBy: none
+		sourceColumn: Source
+
+		annotation SummarizationSetBy = Automatic
+
+	column QTY_Reference
+		dataType: int64
+		lineageTag: 9f443997-127a-432c-a812-32f8589e6804
+		summarizeBy: sum
+		sourceColumn: QTY_Reference
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column MDQ%
+		dataType: double
+		lineageTag: c2e4f0cd-c216-41af-98c4-fb79394d1ecb
+		summarizeBy: sum
+		sourceColumn: MDQ%
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Store Name'
+		dataType: string
+		lineageTag: cf83ab26-d365-4598-bb8c-93af4fb17d4e
+		summarizeBy: none
+		sourceColumn: Store Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Store Group'
+		dataType: string
+		lineageTag: 74725e83-2370-4181-9d94-b3170e2b6a42
+		summarizeBy: none
+		sourceColumn: Store Group
+
+		annotation SummarizationSetBy = Automatic
+
+	column City
+		dataType: string
+		lineageTag: f43af709-9a0a-48a6-a1ab-520af8c817e7
+		summarizeBy: none
+		sourceColumn: City
+
+		annotation SummarizationSetBy = Automatic
+
+	column QTY
+		dataType: int64
+		formatString: 0
+		lineageTag: 2a23d731-2aee-41e2-88d2-e90146f91134
+		summarizeBy: sum
+		sourceColumn: QTY
+
+		annotation SummarizationSetBy = Automatic
+
+	column Active_Flag
+		dataType: string
+		lineageTag: 7868eb42-10ac-45e5-a9d2-e7e44171b0aa
+		summarizeBy: none
+		sourceColumn: Active_Flag
+
+		annotation SummarizationSetBy = Automatic
+
+	partition RETAIL_Actual_MDQ = m
+		mode: import
+		source =
+				let
+				    Source = Table.Combine({RETAIL_HomeCenter_Actual_MDQ, RETAIL_ShoppersStop_Actual_MDQ}),
+				    #"Merged Queries" = Table.NestedJoin(Source, {"Store_Code", "Group_Code"}, RETAIL_reference_MDQ, {"Store_Code", "Group_Code"}, "RETAIL_reference_MDQ", JoinKind.LeftOuter),
+				    #"Expanded RETAIL_reference_MDQ2" = Table.ExpandTableColumn(#"Merged Queries", "RETAIL_reference_MDQ", {"Reference MDQ"}, {"RETAIL_reference_MDQ.Reference MDQ"}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Expanded RETAIL_reference_MDQ2",{{"RETAIL_reference_MDQ.Reference MDQ", "QTY_Reference"}}),
+				    #"Filtered Rows1" = Table.SelectRows(#"Renamed Columns", each [QTY_Reference] <> null and [QTY_Reference] <> ""),
+				    #"Filtered Rows" = Table.SelectRows(#"Filtered Rows1", each [Date] <> null and [Date] <> ""),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Filtered Rows",{{"QTY_Reference", Int64.Type}}),
+				    #"Added Custom1" = Table.AddColumn(#"Changed Type1", "QTY_changed", each if [QTY] < 0 then 0 else [QTY]),
+				    #"Changed Type4" = Table.TransformColumnTypes(#"Added Custom1",{{"QTY_changed", Int64.Type}}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Changed Type4",{"QTY"}),
+				    #"Renamed Columns2" = Table.RenameColumns(#"Removed Columns",{{"QTY_changed", "QTY"}}),
+				    #"Reordered Columns" = Table.ReorderColumns(#"Renamed Columns2",{"Date", "Store_Code", "Group_Code", "Source", "QTY", "QTY_Reference"}),
+				    #"Added Custom" = Table.AddColumn(#"Reordered Columns", "MDQ%", each if [QTY_Reference] = null or [QTY_Reference] = 0 then 0 else [QTY] / [QTY_Reference]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Added Custom",{{"MDQ%", Percentage.Type}}),
+				    #"Merged Queries1" = Table.NestedJoin(#"Changed Type", {"Store_Code"}, #"RETAIL_Store_Dim_Region and Location", {"LOC_NUM"}, "RETAIL_Store_Dim_Region and Location", JoinKind.LeftOuter),
+				    #"Expanded RETAIL_Store_Dim_Region and Location" = Table.ExpandTableColumn(#"Merged Queries1", "RETAIL_Store_Dim_Region and Location", {"Location", "STORE", "City", "Active_Flag"}, {"RETAIL_Store_Dim_Region and Location.Location", "RETAIL_Store_Dim_Region and Location.STORE", "RETAIL_Store_Dim_Region and Location.City", "RETAIL_Store_Dim_Region and Location.Active_Flag"}),
+				    #"Renamed Columns1" = Table.RenameColumns(#"Expanded RETAIL_Store_Dim_Region and Location",{{"RETAIL_Store_Dim_Region and Location.Location", "Store Name"}, {"RETAIL_Store_Dim_Region and Location.STORE", "Store Group"}, {"RETAIL_Store_Dim_Region and Location.City", "City"}, {"RETAIL_Store_Dim_Region and Location.Active_Flag", "Active_Flag"}}),
+				    #"Changed Type3" = Table.TransformColumnTypes(#"Renamed Columns1",{{"Store_Code", type text}})
+				in
+				    #"Changed Type3"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

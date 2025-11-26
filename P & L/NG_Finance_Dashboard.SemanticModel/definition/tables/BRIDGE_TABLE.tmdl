@@ -1,0 +1,54 @@
+table BRIDGE_TABLE
+	lineageTag: ba0db023-adb1-4fde-8242-b9136206f58d
+
+	column Category_Group
+		dataType: string
+		lineageTag: 28676e2b-d2d2-41f9-988e-388893a7ef26
+		summarizeBy: none
+		sourceColumn: Category_Group
+
+		annotation SummarizationSetBy = Automatic
+
+	column Category
+		dataType: string
+		lineageTag: a1ccd121-f310-4a0b-8e5a-f2f254c73590
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = Automatic
+
+	column Channels
+		dataType: string
+		lineageTag: f8a269e9-39b4-4819-baad-b5437569ca0a
+		summarizeBy: none
+		sourceColumn: Channels
+
+		annotation SummarizationSetBy = Automatic
+
+	column Connector
+		dataType: string
+		lineageTag: ec82aaf7-81b4-4daa-b456-c5cb6eb5ae69
+		summarizeBy: none
+		sourceColumn: Connector
+
+		annotation SummarizationSetBy = Automatic
+
+	partition BRIDGE_TABLE = m
+		mode: import
+		source =
+				let
+				    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present_FINANCE", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+				    #"Bridge_Table xlsx" = Source{[Name="Bridge_Table.xlsx"]}[Content],
+				    #"Imported Excel Workbook" = Excel.Workbook(#"Bridge_Table xlsx"),
+				    Data_Sheet = #"Imported Excel Workbook"{[Item="Data",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Data_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Category_Group", type text}, {"Category", type text}, {"Channels", type text}}),
+				    #"Added Custom" = Table.AddColumn(#"Changed Type", "Connector", each [Category_Group] & "-" & [Category] & "-" & [Channels]),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Added Custom",{{"Connector", type text}})
+				in
+				    #"Changed Type1"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,85 @@
+table 'Category order'
+	lineageTag: a7f8d4c2-5598-4b42-af28-e302583a3fb5
+
+	column Order
+		dataType: double
+		formatString: 0
+		lineageTag: 009e0d84-dc52-4f05-b7d4-d6fd0898f024
+		summarizeBy: sum
+		sourceColumn: Order
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Channels in use'
+		dataType: string
+		lineageTag: f0b72a56-bd6f-4ceb-ad67-d70e50cd3fbc
+		summarizeBy: none
+		sourceColumn: Channels in use
+
+		annotation SummarizationSetBy = Automatic
+
+	column Channels
+		dataType: string
+		lineageTag: 2ef2ba18-e93b-46a2-9c55-f1ebddfd4bca
+		summarizeBy: none
+		sourceColumn: Channels
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Category - Channels'
+		dataType: string
+		lineageTag: 82ecfc16-5577-42ba-b04c-42f0ef1a9c57
+		summarizeBy: none
+		sourceColumn: Category - Channels
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Category in use'
+		dataType: string
+		lineageTag: 216fce03-b7a7-4ad3-b8a2-2472007aac14
+		summarizeBy: none
+		sourceColumn: Category in use
+		sortByColumn: Order
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column Category
+		dataType: string
+		lineageTag: 7b4695a4-0ad5-43fe-a5a7-c1fe314ed766
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Category order' = m
+		mode: import
+		queryGroup: 'Category Ordering'
+		source =
+				let
+				    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present_FINANCE", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+				    #"Bridge_Table xlsx" = Source{[Name="Bridge_Table.xlsx"]}[Content],
+				    #"Imported Excel Workbook" = Excel.Workbook(#"Bridge_Table xlsx"),
+				    Data_Sheet = #"Imported Excel Workbook"{[Item="Data",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Data_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Category_Group", type text}, {"Category", type text}, {"Channels", type text}}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Changed Type",{"Category_Group", "Channels"}),
+				    #"Duplicated Column" = Table.DuplicateColumn(#"Removed Columns", "Category", "Category - Copy"),
+				    #"Renamed Columns" = Table.RenameColumns(#"Duplicated Column",{{"Category", "Category in use"}, {"Category - Copy", "Category"}}),
+				    #"Appended Query" = Table.Combine({#"Renamed Columns", Category}),
+				    #"Merged Queries" = Table.NestedJoin(#"Appended Query", {"Category in use"}, #"Category sort", {"Category"}, "Category Sort", JoinKind.Inner),
+				    #"Expanded Category Sort" = Table.ExpandTableColumn(#"Merged Queries", "Category Sort", {"Order"}, {"Order"}),
+				    #"Added Index" = Table.AddIndexColumn(#"Expanded Category Sort", "Index", 1, 1, Int64.Type),
+				    #"Merged Queries1" = Table.NestedJoin(#"Added Index", {"Index"}, #"Channel order1", {"Index"}, "Channel order1", JoinKind.LeftOuter),
+				    #"Expanded Channel order1" = Table.ExpandTableColumn(#"Merged Queries1", "Channel order1", {"Channels in use", "Channels"}, {"Channels in use", "Channels"}),
+				    #"Reordered Columns" = Table.ReorderColumns(#"Expanded Channel order1",{"Category in use", "Category", "Channels in use", "Channels", "Order", "Index"}),
+				    #"Removed Columns1" = Table.RemoveColumns(#"Reordered Columns",{"Index"}),
+				    #"Added Custom" = Table.AddColumn(#"Removed Columns1", "Category - Channels", each [Category]&"- "&[Channels])
+				in
+				    #"Added Custom"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,68 @@
+table RETAIL_reference_MDQ
+	lineageTag: 9d8465d1-dc5f-4099-bbef-c0d04f4c2b70
+
+	column 'Store short name'
+		dataType: string
+		lineageTag: fc18ba12-e1c6-4356-9336-f44fc903f5fe
+		summarizeBy: none
+		sourceColumn: Store short name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Group_Code
+		dataType: string
+		lineageTag: 0d7b62ce-493e-4ab6-b6b4-e4b6e5fe0ba7
+		summarizeBy: none
+		sourceColumn: Group_Code
+
+		annotation SummarizationSetBy = Automatic
+
+	column Store_Code
+		dataType: string
+		lineageTag: 720320af-ccbe-4411-851c-1d2ecc07cad7
+		summarizeBy: none
+		sourceColumn: Store_Code
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Reference MDQ'
+		dataType: int64
+		formatString: 0
+		lineageTag: da850122-1580-458a-a8fd-5405e194d268
+		summarizeBy: sum
+		sourceColumn: Reference MDQ
+
+		annotation SummarizationSetBy = Automatic
+
+	partition RETAIL_reference_MDQ = m
+		mode: import
+		source =
+				let
+				    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+				    #"Retail_Staff Rating & MDQ Sheet xlsx" = Source{[Name="Retail_Staff Rating & MDQ Sheet.xlsx"]}[Content],
+				    #"Imported Excel Workbook" = Excel.Workbook(#"Retail_Staff Rating & MDQ Sheet xlsx"),
+				    MDQ_Sheet = #"Imported Excel Workbook"{[Item="MDQ",Kind="Sheet"]}[Data],
+				    #"Promoted Headers1" = Table.PromoteHeaders(MDQ_Sheet, [PromoteAllScalars=true]),
+				    #"Renamed Columns1" = Table.RenameColumns(#"Promoted Headers1",{{"Store Name", "Group_Code"}}),
+				    #"Removed Top Rows1" = Table.Skip(#"Renamed Columns1",1),
+				    #"Unpivoted Other Columns2" = Table.UnpivotOtherColumns(#"Removed Top Rows1", {"Group_Code"}, "Attribute", "Value"),
+				    #"Changed Type2" = Table.TransformColumnTypes(#"Unpivoted Other Columns2",{{"Value", type text}}),
+				    #"Replaced Value" = Table.ReplaceValue(#"Changed Type2","-","0",Replacer.ReplaceText,{"Value"}),
+				    #"Changed Type3" = Table.TransformColumnTypes(#"Replaced Value",{{"Value", type number}}),
+				    #"Renamed Columns2" = Table.RenameColumns(#"Changed Type3",{{"Attribute", "Store short name"}}),
+				    #"Added Custom" = Table.AddColumn(#"Renamed Columns2", "Reference MDQ", each Number.Round([Value], 0)),
+				    #"Removed Columns" = Table.RemoveColumns(#"Added Custom",{"Value"}),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Removed Columns",{{"Reference MDQ", Int64.Type}}),
+				    #"Reordered Columns" = Table.ReorderColumns(#"Changed Type1",{"Store short name", "Group_Code", "Reference MDQ"}),
+				    #"Merged Queries" = Table.NestedJoin(#"Reordered Columns", {"Store short name"}, #"RETAIL_Store_Dim_Region and Location", {"Location_Short"}, "RETAIL_Store_Dim_Region and Location", JoinKind.LeftOuter),
+				    #"Expanded RETAIL_Store_Dim_Region and Location" = Table.ExpandTableColumn(#"Merged Queries", "RETAIL_Store_Dim_Region and Location", {"LOC_NUM"}, {"RETAIL_Store_Dim_Region and Location.LOC_NUM"}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Expanded RETAIL_Store_Dim_Region and Location",{{"RETAIL_Store_Dim_Region and Location.LOC_NUM", "Store_Code"}}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Renamed Columns",{{"Store_Code", type text}}),
+				    #"Reordered Columns1" = Table.ReorderColumns(#"Changed Type",{"Store short name", "Store_Code", "Group_Code", "Reference MDQ"})
+				in
+				    #"Reordered Columns1"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

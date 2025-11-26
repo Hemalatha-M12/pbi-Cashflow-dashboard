@@ -1,0 +1,41 @@
+table StatusFilterTable
+	lineageTag: 52cd00fc-7230-4c5b-8333-7178462a293d
+
+	measure StatusMatchForChart =
+			
+			VAR SelectedStatus = SELECTEDVALUE(StatusFilterTable[Status])
+			RETURN
+			    IF(
+			        SELECTEDVALUE(RETAIL_Staff_Rating_Detailed[ChangeStatusPerEmployee]) = SelectedStatus,
+			        1,
+			        0
+			    )
+		lineageTag: b726efa1-d2ec-4fcb-b777-fccbed369d85
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Status
+		lineageTag: 5a441adc-cb9a-4a26-8a31-934d77f4258c
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Status]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition StatusFilterTable = calculated
+		mode: import
+		source = ```
+				
+				DATATABLE(
+				    "Status", STRING,
+				    {
+				        {"Increased"},
+				        {"Decreased"},
+				        {"Remain Constant"}
+				    }
+				)
+				
+				```
+
+	annotation PBI_Id = f9a03ba8533c4deb80c37cb720de69d4
+

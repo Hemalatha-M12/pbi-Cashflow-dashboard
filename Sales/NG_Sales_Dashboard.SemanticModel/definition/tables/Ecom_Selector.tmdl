@@ -1,0 +1,50 @@
+table Ecom_Selector
+	lineageTag: 85f1cf9e-02b5-4357-8acc-98753e49d932
+
+	column Ecom_Selector
+		lineageTag: 9dc7f6a0-18a3-4a56-9b21-b615f7e9af56
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'Ecom_Selector Order'
+
+		relatedColumnDetails
+			groupByColumn: 'Ecom_Selector Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Ecom_Selector Fields'
+		isHidden
+		lineageTag: 24f08a9e-5aba-4f32-a0fe-ee7146558e9d
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'Ecom_Selector Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Ecom_Selector Order'
+		isHidden
+		formatString: 0
+		lineageTag: ca7c8597-8723-4f08-80cb-35b88bfac48b
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Ecom_Selector = calculated
+		mode: import
+		source =
+				{
+				    ("Total Sales", NAMEOF('_Measures'[Ecom_Total Sale]), 0),
+				    ("QuantitySold", NAMEOF('_Measures'[Ecom_Quantity_Sold]), 2),
+				    ("ACoS", NAMEOF('_Measures'[Ecom_ACoS]), 3),
+				    ("TACoS", NAMEOF('_Measures'[Ecom_TACoS]), 4)
+				}
+
+	annotation PBI_Id = 75ab762e045b43a1baf53b8876da0468
+

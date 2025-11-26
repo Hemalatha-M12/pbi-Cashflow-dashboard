@@ -1,0 +1,405 @@
+table QCOM_Availability_Replication_SellersApp
+	lineageTag: c300c94a-1933-4af3-aa5a-757eaca1fc32
+
+	measure Product_Id_count = DISTINCTCOUNT(QCOM_Availability_Replication_SellersApp[product_id])
+		lineageTag: af237be9-2466-4fc9-83ad-71f7960c957f
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Dark_Store_Id_count = DISTINCTCOUNT(QCOM_Availability_Replication_SellersApp[dark_store_id])
+		lineageTag: 7e3a6d50-6b41-4ac7-a8a7-5437be204761
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure City_count = DISTINCTCOUNT(QCOM_Availability_Replication_SellersApp[Group City])
+		lineageTag: 5f434fa2-1404-46f3-84d5-ddf7daf5ead5
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Replication %' = AVERAGE(QCOM_Availability_Replication_SellersApp[availability flag])
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: f87cb8d9-2512-4daa-8cbc-7f68ee678f88
+
+	measure Difference_on_price_max = MAX(QCOM_Availability_Replication_SellersApp[Difference on Price])
+		lineageTag: 2b071955-5eb5-4015-84ff-bf1e3540fadb
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Total_PinCodes = ```
+			
+			CALCULATE(
+			    DISTINCTCOUNT(QCOM_Availability_Replication_SellersApp[pincode]), 
+			    ALLEXCEPT(QCOM_Availability_Replication_SellersApp, QCOM_Availability_Replication_SellersApp[product_name_variation])
+			)
+			
+			```
+		formatString: 0
+		lineageTag: 2e9da9bb-0311-4731-97bd-3394df38bccf
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column InStock_PinCodes = ```
+			
+			CALCULATE(
+			    DISTINCTCOUNT(QCOM_Availability_Replication_SellersApp[Pincode]), 
+			    ALLEXCEPT(QCOM_Availability_Replication_SellersApp, QCOM_Availability_Replication_SellersApp[product_name_variation]),
+			    QCOM_Availability_Replication_SellersApp[stock_status] = "in_stock"
+			)
+			
+			```
+		formatString: 0
+		lineageTag: e8df4089-e138-4bfa-9e86-9f8618f51f99
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column Total_Listings =
+			
+			CALCULATE(
+			    COUNT('QCOM_Availability_Replication_SellersApp'[product_name_variation]),
+			    ALLEXCEPT('QCOM_Availability_Replication_SellersApp',QCOM_Availability_Replication_SellersApp[product_name_variation],QCOM_Availability_Replication_SellersApp[dark_store_id],QCOM_Availability_Replication_SellersApp[city],QCOM_Availability_Replication_SellersApp[Date],QCOM_Availability_Replication_SellersApp[platform])
+			)
+		formatString: 0
+		lineageTag: 95bd3ecf-b908-4d8a-aadd-cc2a0d1591e6
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column Available_Listings =
+			
+			CALCULATE(
+			    COUNT('QCOM_Availability_Replication_SellersApp'[product_name_variation]),
+			    ALLEXCEPT('QCOM_Availability_Replication_SellersApp',QCOM_Availability_Replication_SellersApp[product_name_variation],
+			    QCOM_Availability_Replication_SellersApp[dark_store_id],QCOM_Availability_Replication_SellersApp[City],QCOM_Availability_Replication_SellersApp[Date],QCOM_Availability_Replication_SellersApp[Platform]),
+			    'QCOM_Availability_Replication_SellersApp'[stock_status] = "in_stock"
+			)
+		formatString: 0
+		lineageTag: 7be0fce5-635a-4904-9487-9d6d6c95263c
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Product Name' = ```
+			SUBSTITUTE(SUBSTITUTE(QCOM_Availability_Replication_SellersApp[product_name_variation], "Nurturing Green - ", ""), "Nurturing Green " , "")
+			
+			```
+		lineageTag: 1753a2d7-4cb8-4b47-9625-484fa6da3538
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column NewDateColumn = ```
+			
+			IF(
+			    ISBLANK([Date]),
+			    BLANK(),
+			    VAR DayPart = LEFT([Date], 2)  -- Extract first 2 characters (Day)
+			    VAR MonthPart = MID([Date], 4, 2)  -- Extract middle 2 characters (Month)
+			    VAR YearPart = RIGHT([Date], 4)  -- Extract last 4 characters (Year)
+			 
+			    RETURN MonthPart & "/" & DayPart & "/" & YearPart
+			)
+			```
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: fa517b00-d42c-405b-b61e-ff652f29227c
+		summarizeBy: none
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Group City' = ```
+			
+			IF(QCOM_Availability_Replication_SellersApp[city] IN {"Faridabad", "Ghaziabad","GAZIYABAD", "Noida", "Gurgaon", "Delhi"}, "NCR", QCOM_Availability_Replication_SellersApp[city])
+			
+			```
+		lineageTag: 5d9dea2f-9d7a-4d5f-8fcc-9142d0b39185
+		summarizeBy: none
+		sortByColumn: 'Related city group rank'
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_id
+		dataType: string
+		lineageTag: df088bc0-7aed-495a-98c2-ca5f92119cac
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 2512f047-1aae-4b33-9b9f-97e87ad5723e
+		summarizeBy: none
+		sourceColumn: date
+
+		variation Variation
+			isDefault
+			relationship: 6a1b1c6b-8a60-48b4-a094-7a2f6c8ce69a
+			defaultHierarchy: LocalDateTable_b7341ae7-c54d-498f-b935-cf9bf718e74a.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column platform
+		dataType: string
+		lineageTag: c423cffa-1e20-4318-bb54-15a4a9ec9bdf
+		summarizeBy: none
+		sourceColumn: platform
+
+		annotation SummarizationSetBy = Automatic
+
+	column city
+		dataType: string
+		lineageTag: 9b89933a-0828-4bb0-bb4e-2c43f1e924d7
+		summarizeBy: none
+		sourceColumn: city
+
+		annotation SummarizationSetBy = Automatic
+
+	column pincode
+		dataType: string
+		lineageTag: 170af273-423e-42db-9e6a-82fd8807058f
+		summarizeBy: none
+		sourceColumn: pincode
+
+		annotation SummarizationSetBy = Automatic
+
+	column category
+		dataType: string
+		lineageTag: 43b94701-a331-4f89-8106-c73e6dc1bd4a
+		summarizeBy: none
+		sourceColumn: category
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_name_variation
+		dataType: string
+		lineageTag: aa88ab65-eabd-47f8-a2e3-575a636bc93b
+		summarizeBy: none
+		sourceColumn: product_name_variation
+
+		annotation SummarizationSetBy = Automatic
+
+	column max_order_quantity
+		dataType: int64
+		formatString: 0
+		lineageTag: 6591134f-f172-42da-990d-a0e312c932a3
+		summarizeBy: sum
+		sourceColumn: max_order_quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column available_quantity
+		dataType: int64
+		formatString: 0
+		lineageTag: aacb4a68-182c-4712-bf9f-155735d403c6
+		summarizeBy: sum
+		sourceColumn: available_quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column mrp
+		dataType: int64
+		formatString: 0
+		lineageTag: 57055734-f631-42a6-8cd5-272ee403aa51
+		summarizeBy: sum
+		sourceColumn: mrp
+
+		annotation SummarizationSetBy = Automatic
+
+	column price
+		dataType: int64
+		formatString: 0
+		lineageTag: 6a3960b4-0f0a-4162-aa81-4733fb8babc2
+		summarizeBy: sum
+		sourceColumn: price
+
+		annotation SummarizationSetBy = Automatic
+
+	column discount_amount
+		dataType: int64
+		formatString: 0
+		lineageTag: 3de5ed7a-0ecd-457f-9f0f-efadb93e384d
+		summarizeBy: sum
+		sourceColumn: discount_amount
+
+		annotation SummarizationSetBy = Automatic
+
+	column stock_status
+		dataType: string
+		lineageTag: 7182318f-d51a-4bb9-b211-2b2a839392ea
+		summarizeBy: none
+		sourceColumn: stock_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column main_image
+		dataType: string
+		lineageTag: 4a12801c-9438-4c12-810c-e20de88e6845
+		summarizeBy: none
+		sourceColumn: main_image
+
+		annotation SummarizationSetBy = Automatic
+
+	column url
+		dataType: string
+		lineageTag: 8b22f05c-cfc3-4d43-bc74-433bd35a5d24
+		summarizeBy: none
+		sourceColumn: url
+
+		annotation SummarizationSetBy = Automatic
+
+	column dark_store_id
+		dataType: string
+		lineageTag: 3859b1aa-c7e1-4c93-8073-8449b45f0fae
+		summarizeBy: none
+		sourceColumn: dark_store_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column dark_store_name
+		dataType: string
+		lineageTag: e92ff771-1a5c-43c0-b941-d39da1347428
+		summarizeBy: none
+		sourceColumn: dark_store_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column area
+		dataType: string
+		lineageTag: 254c3730-0086-4492-ae0d-cfd7939e8db4
+		summarizeBy: none
+		sourceColumn: area
+
+		annotation SummarizationSetBy = Automatic
+
+	column Replication_Percentage_group =
+			
+			VAR ReplicationValue = [Replication %]*100
+			VAR BinRange =
+			    SWITCH(
+			        TRUE(),
+			        ReplicationValue <= 10, "0% - 10%",
+			        ReplicationValue <= 20, "10% - 20%",
+			        ReplicationValue <= 30, "20% - 30%",
+			        ReplicationValue <= 40, "30% - 40%",
+			        ReplicationValue <= 50, "40% - 50%",
+			        ReplicationValue <= 60, "50% - 60%",
+			        ReplicationValue <= 70, "60% - 70%",
+			        ReplicationValue <= 80, "70% - 80%",
+			        ReplicationValue <= 90, "80% - 90%",
+			        ReplicationValue <= 100, "90% - 100%",
+			        "100%+"
+			    )
+			RETURN BinRange
+		lineageTag: 5b014697-e6a5-46a6-b8a4-5c6174aa1dfc
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Related city group rank' = RELATED(City_Group_Ranking[Ranking])
+		formatString: 0
+		lineageTag: aa506db9-f579-4757-ba69-5a458738883f
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'availability flag' = IF(QCOM_Availability_Replication_SellersApp[stock_status] = "in_stock",1,0)
+		formatString: 0
+		lineageTag: f00c8b3d-2027-4df0-984c-af093df2c380
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column URL_Extracted_product_id = ```
+			
+			VAR URL1 = QCOM_Availability_Replication_SellersApp[url]
+			VAR LastSlashPosition = SEARCH("#", SUBSTITUTE(URL1, "/", "#", LEN(URL1) - LEN(SUBSTITUTE(URL1, "/", ""))),, -1)
+			RETURN UPPER(RIGHT(URL1, LEN(URL1) - LastSlashPosition))
+			
+			```
+		lineageTag: 5aeed5ce-68c8-4f8b-a3ec-2630fa12f894
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Selling_Price_From_Itemwise = ```
+			
+			VAR ProductID = RELATED(Dim_AllProduct_Table[Product_ID])
+			RETURN 
+			CALCULATE(
+			    MAX(QCOM_Itemwise_Sales[Selling Price]),
+			    FILTER(
+			        QCOM_Itemwise_Sales,
+			        QCOM_Itemwise_Sales[SKU ID] = ProductID
+			    )
+			)
+			
+			
+			```
+		formatString: 0
+		lineageTag: 199127ce-f2d5-4537-b305-34328238da13
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Difference on Price' = ```
+			
+			//  QCOM_Availability_Replication_SellersApp[price] - QCOM_Availability_Replication_SellersApp[Selling_Price_From_Itemwise]
+			
+			
+			IF(
+			    QCOM_Availability_Replication_SellersApp[stock_status] = "in_stock",
+			    QCOM_Availability_Replication_SellersApp[price] - QCOM_Availability_Replication_SellersApp[Selling_Price_From_Itemwise],
+			    0
+			)
+			
+			```
+		formatString: 0
+		lineageTag: c31eab3a-55fb-4f85-a354-da2e27491431
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column PVID
+		dataType: string
+		lineageTag: b9504fb6-3dfd-4ae1-92f5-d61c623439ec
+		summarizeBy: none
+		sourceColumn: PVID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Extracted_ProductID
+		dataType: string
+		lineageTag: ea9a25ce-87b9-4a6e-bae5-fa22a156e4f7
+		summarizeBy: none
+		sourceColumn: Extracted_ProductID
+
+		annotation SummarizationSetBy = Automatic
+
+	partition QCOM_Availability_Replication_SellersApp = m
+		mode: import
+		source =
+				let
+				  Source = SharePoint_Data_Extract_Availability,
+				    #"Filtered Rows" = Table.SelectRows(Source, each [date] <> null and [date] <> ""),
+				    #"Uppercased Text" = Table.TransformColumns(#"Filtered Rows",{{"product_id", Text.Upper, type text}, {"city", Text.Upper, type text}}),
+				    #"Merged Queries" = Table.NestedJoin(#"Uppercased Text", {"product_id"}, QCOM_Sales_to_Sellers_AppID_Mapping, {"Sellers App Product ID"}, "QCOM_Sales_to_Sellers_AppID_Mapping", JoinKind.LeftOuter),
+				    #"Expanded QCOM_Sales_to_Sellers_AppID_Mapping" = Table.ExpandTableColumn(#"Merged Queries", "QCOM_Sales_to_Sellers_AppID_Mapping", {"Sales Data Product ID"}, {"QCOM_Sales_to_Sellers_AppID_Mapping.Sales Data Product ID"}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Expanded QCOM_Sales_to_Sellers_AppID_Mapping",{{"QCOM_Sales_to_Sellers_AppID_Mapping.Sales Data Product ID", "Extracted_ProductID"}})
+				in
+				    #"Renamed Columns"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

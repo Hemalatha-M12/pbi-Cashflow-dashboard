@@ -1,0 +1,126 @@
+table 'Axis Selector'
+	lineageTag: 6a97c0d8-f5a3-44d1-a173-86467c3b6732
+
+	measure Summary_TotalSales_MTD = ```
+			
+			CALCULATE(
+			    [Summary_TotalSales], 
+			    DATESMTD(Date_Table[Date])
+			)
+			
+			```
+		lineageTag: ec6756e8-b4a0-4245-9e21-514471af31ca
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Summary_PriorMonthSales = ```
+			
+			CALCULATE(
+			    [Summary_TotalSales], 
+			    DATEADD(Date_Table[Date], -1, MONTH)
+			)
+			
+			```
+		lineageTag: 62040b76-9c04-4e3e-9126-4517374a5302
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'MTD Excluding Today Dates' = ```
+			
+			VAR TodayDate = TODAY()
+			VAR Yesterday = TodayDate - 1
+			VAR StartOfMonth1 = DATE(YEAR(Yesterday), MONTH(Yesterday), 1)
+			RETURN
+			    DATESBETWEEN('Date_Table'[Date], StartOfMonth1, Yesterday)
+			
+			```
+		lineageTag: 62ceeb6d-78a3-4760-8078-32a49738edd8
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Summary_TotalSales_MTD_Excl_Today = ```
+			
+			VAR TodayDate = TODAY()
+			VAR Yesterday = TodayDate - 1
+			VAR StartOfMonth1 = DATE(YEAR(Yesterday), MONTH(Yesterday), 1)
+			RETURN
+			    CALCULATE(
+			        SUM(SummaryTable_frontend[Sales]),
+			        FILTER(
+			            'Date_Table',
+			            'Date_Table'[Date] >= StartOfMonth1 &&
+			            'Date_Table'[Date] <= Yesterday
+			        )
+			    )
+			
+			```
+		lineageTag: 72181e18-c6f2-45e5-ab9d-a7f4e186227b
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Summary_PriorMonthSales1 = ```
+			
+			VAR PriorMonthDate = TODAY() - 1
+			VAR PriorMonthEnd = EOMONTH(PriorMonthDate, -1)
+			VAR PriorMonthStart = DATE(YEAR(PriorMonthEnd), MONTH(PriorMonthEnd), 1)
+			
+			RETURN
+			    CALCULATE(
+			        SUM(SummaryTable_frontend[Sales]),
+			        FILTER(
+			            'Date_Table',
+			            'Date_Table'[Date] >= PriorMonthStart &&
+			            'Date_Table'[Date] <= PriorMonthEnd
+			        )
+			    )
+			
+			```
+		lineageTag: b875294e-4770-4b3a-8a9e-4b8d3814389c
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Axis Selector'
+		lineageTag: e94ef66c-4ed6-465b-8794-5887c718f414
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'Axis Selector Order'
+
+		relatedColumnDetails
+			groupByColumn: 'Axis Selector Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Axis Selector Fields'
+		isHidden
+		lineageTag: 1995b6e5-6fd5-450a-ad2b-7c905ef65f27
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'Axis Selector Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Axis Selector Order'
+		isHidden
+		formatString: 0
+		lineageTag: a0d80ab6-679e-4b58-be4a-0ea360b90736
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Axis Selector' = calculated
+		mode: import
+		source =
+				{
+				    ("Daily", NAMEOF('Date_Table'[Day_Number]), 0),
+				    ("Weekly", NAMEOF('Date_Table'[Week_Label]), 1)
+				}
+
+	annotation PBI_Id = 7cf4770a665d4ba4bf783a6f6cb2dd2e
+

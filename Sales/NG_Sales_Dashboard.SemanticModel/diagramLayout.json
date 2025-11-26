@@ -1,0 +1,1459 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 5695.9119314280861,
+        "y": 1243.5682349397314
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 6588.6096801064368,
+            "y": 1698.2636971298048
+          },
+          "nodeIndex": "QCOM_Itemwise_Sales",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1517.5145055894864,
+            "y": 2241.2636971298048
+          },
+          "nodeIndex": "Date_Table",
+          "nodeLineageTag": "fe2667f7-d08c-4f74-9f4b-4f2cbd544234",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 6276.7363122813949,
+            "y": 1261.8487421710834
+          },
+          "nodeIndex": "QCOM_Pricing_Sheet",
+          "nodeLineageTag": "6c618483-1e48-4f13-a534-4bcd317915f5",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 7378.6097411415931,
+            "y": 2142.2636971298048
+          },
+          "nodeIndex": "QCOM_Monthly_Target",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1723.6573627323439,
+            "y": 2073.7636971298048
+          },
+          "nodeIndex": "Calculation group",
+          "nodeLineageTag": "2540c707-9da5-4266-a2dd-e4d671feb198",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 827.2743127176501,
+            "y": 1842.3339035396818
+          },
+          "nodeIndex": "ECOM_Monthly Target",
+          "nodeLineageTag": "cea483ab-f093-4c5e-9bc2-c05378eaa1ad",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3427.6573627323442,
+            "y": 2085.7636971298048
+          },
+          "nodeIndex": "Dynamic_selections",
+          "nodeLineageTag": "2ab22abe-7b42-415e-9c91-32a4e349ce6e",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 4279.6573627323442,
+            "y": 2037.7636971298048
+          },
+          "nodeIndex": "TopBottom",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 4563.6573627323442,
+            "y": 2025.7636971298048
+          },
+          "nodeIndex": "Ranking Option",
+          "nodeLineageTag": "87b4ecfb-a58d-4f1f-a90a-3758a55fe705",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 4847.6573627323442,
+            "y": 2037.7636971298048
+          },
+          "nodeIndex": "Metric",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 5131.6573627323442,
+            "y": 1987.7636971298048
+          },
+          "nodeIndex": "All_Online_Spends_Sales",
+          "nodeLineageTag": "3170f82d-b0dc-4685-9bca-55df142b18b1",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 5415.6573627323442,
+            "y": 2085.7636971298048
+          },
+          "nodeIndex": "_Measures",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2575.6573627323442,
+            "y": 2061.7636971298048
+          },
+          "nodeIndex": "Dynamic Dates",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 2097.6582265802649
+          },
+          "nodeIndex": "RETAIL_Store_Dim_Region and Location",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 588.42658509629462,
+            "y": 1577.2352348247405
+          },
+          "nodeIndex": "RETAIL_MG Calculations",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 9032.609741141594,
+            "y": 1965.7779282823369
+          },
+          "nodeIndex": "SummaryTable_frontend",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 6980.6097411415931,
+            "y": 1884.2636971298048
+          },
+          "nodeIndex": "All_City_Region",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 9266.609741141594,
+            "y": 1900.5421594348691
+          },
+          "nodeIndex": "ViewByTable",
+          "nodeLineageTag": "387d67ab-d62b-465c-912d-6de269ab0c30",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 339.2603117950606,
+            "y": 1934.4615945593905
+          },
+          "nodeIndex": "RETAIL_Itemwise_Sales",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1219.4758739108354,
+            "y": 1955.1934907199277
+          },
+          "nodeIndex": "ECOM_Itemwise_Sales",
+          "nodeLineageTag": "9f60a622-a510-4273-b5b8-4b80b9932804",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 9550.609741141594,
+            "y": 1802.5421594348691
+          },
+          "nodeIndex": "QCOM_Availability_Replication_SellersApp",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1044.609741141594,
+            "y": 1463.2088311877988
+          },
+          "nodeIndex": "QCOM_Visibility_SellersApp",
+          "nodeLineageTag": "68be71b1-d140-4d36-a507-fb8de0220ab1",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 10402.609741141594,
+            "y": 1876.5421594348691
+          },
+          "nodeIndex": "View By",
+          "nodeLineageTag": "ca595d95-8204-4bf5-a8bd-0e87fb84ea89",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 10686.609741141594,
+            "y": 1840.5421594348691
+          },
+          "nodeIndex": "Top N Selection",
+          "nodeLineageTag": "9b826c2d-e376-48d7-947a-4ebdad27dcb7",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 283.31104279081484,
+            "y": 2302.2921594348691
+          },
+          "nodeIndex": "RETAIL_Monthly_Target",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 10920.609741141594,
+            "y": 1706.6885061636674
+          },
+          "nodeIndex": "Axis Selector",
+          "nodeLineageTag": "6a97c0d8-f5a3-44d1-a173-86467c3b6732",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 11204.609741141594,
+            "y": 1706.6885061636674
+          },
+          "nodeIndex": "Qcom_Param_measure",
+          "nodeLineageTag": "c61e75d6-01c9-4569-9667-416171f2ce64",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 11488.609741141594,
+            "y": 1706.6885061636674
+          },
+          "nodeIndex": "Summary_Param_measure",
+          "nodeLineageTag": "52799094-3b1a-4a42-99db-4630acb9c921",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 11772.609741141594,
+            "y": 1706.6885061636674
+          },
+          "nodeIndex": "Retail_Param_measure",
+          "nodeLineageTag": "3337013b-9b6c-4fe2-9a89-cc60fd2b77da",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 12056.609741141594,
+            "y": 1706.6885061636674
+          },
+          "nodeIndex": "Ecom_Param_measure",
+          "nodeLineageTag": "75e6489d-8c49-478f-9a45-bda130ba6260",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1846.6666641235352,
+            "y": 2589.4029030391621
+          },
+          "nodeIndex": "Overall_RTV",
+          "nodeLineageTag": "7c81010b-1ce1-43f7-b56d-307086e7db6c",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 12574.609741141594,
+            "y": 1026.8333129882813
+          },
+          "nodeIndex": "Replication_Percentage_Range",
+          "nodeLineageTag": "abcbeeae-1490-4613-9f77-c5af7bbececf",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 12858.609741141594,
+            "y": 1038.8333129882813
+          },
+          "nodeIndex": "City_Group_Ranking",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 14815.701752708375,
+            "y": 285.13027526426617
+          },
+          "nodeIndex": "SharePoint_Data_Extract",
+          "nodeLineageTag": "41a555a8-f26b-45f2-981d-10d5f97e91a5",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 13654.512922513433,
+            "y": 205.88027526426617
+          },
+          "nodeIndex": "Temp",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 18334.623582352528,
+            "y": 333.13027526426617
+          },
+          "nodeIndex": "RETAIL_reference_MDQ",
+          "nodeLineageTag": "9d8465d1-dc5f-4099-bbef-c0d04f4c2b70",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 13092.609741141594,
+            "y": 267.88027526426617
+          },
+          "nodeIndex": "RETAIL_Staff_Rating_Detailed",
+          "nodeLineageTag": "e9197e61-d44e-45d1-8e56-64de28841087",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 19882.875355945784,
+            "y": 345.13027526426617
+          },
+          "nodeIndex": "RETAIL_HS_to_HC_GroupCode_Mapping",
+          "nodeLineageTag": "19013933-b384-43e6-b464-f0c5813a6a88",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 15589.827639505005,
+            "y": 309.13027526426617
+          },
+          "nodeIndex": "RETAIL_HomeCenter_Actual_MDQ",
+          "nodeLineageTag": "36150fce-94e5-45ce-a56f-f56916344b77",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 15976.890582903317,
+            "y": 309.13027526426617
+          },
+          "nodeIndex": "RETAIL_ShoppersStop_Actual_MDQ",
+          "nodeLineageTag": "eee38eeb-a8fe-4968-935f-b4e2b6752a00",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 15202.764696106689,
+            "y": 285.13027526426617
+          },
+          "nodeIndex": "RETAIL_Actual_MDQ",
+          "nodeLineageTag": "e90bf8e9-ae86-4736-820b-6f1052abc4df",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 14428.638809310061,
+            "y": 254.38027526426617
+          },
+          "nodeIndex": "QCOM_PO_SellersApp",
+          "nodeLineageTag": "620df9aa-ac3e-4609-9309-736a34bad13f",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 16412.854784708445,
+            "y": 295.96570144714411
+          },
+          "nodeIndex": "Dim_AllProduct_Table",
+          "nodeLineageTag": "12f120b3-42df-4004-80cd-67774d987c28",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 18721.686525750843,
+            "y": 333.13027526426617
+          },
+          "nodeIndex": "Product_Ecom",
+          "nodeLineageTag": "30ca4aae-f5cd-4f7c-b8cf-5bc48b2b9a72",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 16786.371808759275,
+            "y": 333.13027526426617
+          },
+          "nodeIndex": "Product_Qcom",
+          "nodeLineageTag": "4f9c1dcd-2e5f-4aa1-b355-46e5219df49d",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 19108.749469149159,
+            "y": 333.13027526426617
+          },
+          "nodeIndex": "Product_Retail",
+          "nodeLineageTag": "84b95194-9098-4549-b754-36091bf9f07e",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 13267.449979115119,
+            "y": 0
+          },
+          "nodeIndex": "RETAIL_Staff_Average",
+          "nodeLineageTag": "5e5e1c41-0a02-4bfb-9676-f2ad440d2138",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 16363.953526301633,
+            "y": 309.13027526426617
+          },
+          "nodeIndex": "Max_Date_Summary_Table",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 17173.434752157587,
+            "y": 321.13027526426617
+          },
+          "nodeIndex": "RETAIL_RTV_HomeCentre",
+          "nodeLineageTag": "776aa0eb-ec84-4d96-8143-d31217a09843",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 17560.497695555903,
+            "y": 321.13027526426617
+          },
+          "nodeIndex": "RETAIL_RTV_ShoppersStop",
+          "nodeLineageTag": "c75d1c34-cb9b-4ab7-acb9-b0057c4af8ab",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 19495.812412547471,
+            "y": 333.13027526426617
+          },
+          "nodeIndex": "Qcom_NPD_Listings",
+          "nodeLineageTag": "e5da98a2-90fe-4dd2-8e09-406b5e3ea2f7",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 17947.560638954215,
+            "y": 321.13027526426617
+          },
+          "nodeIndex": "RETAIL_Checklist_Analysis",
+          "nodeLineageTag": "f478cc29-9958-40dc-a2ab-b4fbbda8bab7",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 14041.575865911747,
+            "y": 236.88027526426617
+          },
+          "nodeIndex": "RETAIL_Itemwise_Sales_Reliance",
+          "nodeLineageTag": "baeac359-5a24-4ea1-9b0e-61e001c1cb13",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {},
+          "nodeIndex": "QCOM_Sales_to_Sellers_AppID_Mapping",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {},
+          "nodeIndex": "Selector",
+          "nodeLineageTag": "ab5e1e06-6e39-4d80-9c6c-38130b20a70f",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {},
+          "nodeIndex": "MonthNum",
+          "nodeLineageTag": "4b6ba365-d121-44db-9117-5e8b35d68a19",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {},
+          "nodeIndex": "Retail_Selector",
+          "nodeLineageTag": "d8a3a3ee-e78a-43e4-937e-530d05f977b1",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {},
+          "nodeIndex": "Ecom_Selector",
+          "nodeLineageTag": "85f1cf9e-02b5-4357-8acc-98753e49d932",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {},
+          "nodeIndex": "RETAIL_PO",
+          "nodeLineageTag": "43d2aaae-11e7-4e2a-8ec0-fb430647dad8",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {},
+          "nodeIndex": "TopBottomSwitch",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {},
+          "nodeIndex": "Checklist_Selector",
+          "nodeLineageTag": "ee99c57b-1f60-4dbe-9b91-487b0bc6fd64",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {},
+          "nodeIndex": "StatusFilterTable",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 39.724398398125807,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    },
+    {
+      "ordinal": 1,
+      "scrollPosition": {
+        "x": 243.66863635233497,
+        "y": 48.991578908832004
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 390.77119947437541,
+            "y": 392.57724745653962
+          },
+          "nodeIndex": "QCOM_Itemwise_Sales",
+          "nodeLineageTag": "e5421160-fc8a-4094-ac8c-f10a5af96637",
+          "size": {
+            "height": 404.57142857142856,
+            "width": 234
+          },
+          "zIndex": 7
+        },
+        {
+          "location": {
+            "x": 489.24814574619529,
+            "y": 0
+          },
+          "nodeIndex": "Date_Table",
+          "nodeLineageTag": "fe2667f7-d08c-4f74-9f4b-4f2cbd544234",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 6
+        },
+        {
+          "location": {
+            "x": 1186.5883315108908,
+            "y": 7.7355122651535062
+          },
+          "nodeIndex": "QCOM_Pricing_Sheet",
+          "nodeLineageTag": "6c618483-1e48-4f13-a534-4bcd317915f5",
+          "size": {
+            "height": 240,
+            "width": 234
+          },
+          "zIndex": 5
+        },
+        {
+          "location": {
+            "x": 738.228232453248,
+            "y": 600.17047287016
+          },
+          "nodeIndex": "QCOM_Monthly_Target",
+          "nodeLineageTag": "1fc8f6bb-4dea-4bd5-9552-ccb2de3a1e08",
+          "size": {
+            "height": 394.28571428571433,
+            "width": 234
+          },
+          "zIndex": 8
+        },
+        {
+          "location": {
+            "x": 387.56551951442407,
+            "y": 868.64909810346865
+          },
+          "nodeIndex": "All_City_Region",
+          "nodeLineageTag": "00a75c0e-4511-4fb4-b9ec-d0d97952594e",
+          "size": {
+            "height": 290,
+            "width": 234
+          },
+          "zIndex": 2
+        },
+        {
+          "location": {
+            "x": 0,
+            "y": 0
+          },
+          "nodeIndex": "QCOM_Availability_Replication_SellersApp",
+          "nodeLineageTag": "c300c94a-1933-4af3-aa5a-757eaca1fc32",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 3
+        },
+        {
+          "location": {
+            "x": 0,
+            "y": 663.7248181709258
+          },
+          "nodeIndex": "QCOM_Visibility_SellersApp",
+          "nodeLineageTag": "68be71b1-d140-4d36-a507-fb8de0220ab1",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 4
+        },
+        {
+          "location": {
+            "x": 1235.5887900095086,
+            "y": 444.551980494456
+          },
+          "nodeIndex": "QCOM_PO_SellersApp",
+          "nodeLineageTag": "620df9aa-ac3e-4609-9309-736a34bad13f",
+          "size": {
+            "height": 528.197611822028,
+            "width": 336.49553751328381
+          },
+          "zIndex": 9
+        },
+        {
+          "location": {
+            "x": 129.41053609255945,
+            "y": 421.34544369899555
+          },
+          "nodeIndex": "Dim_AllProduct_Table",
+          "nodeLineageTag": "12f120b3-42df-4004-80cd-67774d987c28",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 10
+        },
+        {
+          "location": {
+            "x": 754.31099797805734,
+            "y": 167.36279160788587
+          },
+          "nodeIndex": "Qcom_NPD_Listings",
+          "nodeLineageTag": "e5da98a2-90fe-4dd2-8e09-406b5e3ea2f7",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 1
+        }
+      ],
+      "name": "QCom",
+      "zoomValue": 51.709568324504886,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    },
+    {
+      "ordinal": 2,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 323.11309945614522,
+            "y": 57.751346576913988
+          },
+          "nodeIndex": "Date_Table",
+          "nodeLineageTag": "fe2667f7-d08c-4f74-9f4b-4f2cbd544234",
+          "size": {
+            "height": 335.62607861936715,
+            "width": 275.42857142857144
+          },
+          "zIndex": 10
+        },
+        {
+          "location": {
+            "x": 1134.295599705034,
+            "y": 1024.7484410507795
+          },
+          "nodeIndex": "RETAIL_Store_Dim_Region and Location",
+          "nodeLineageTag": "6522f21a-2656-44ae-9618-d6c4ca7ac289",
+          "size": {
+            "height": 276.564074399564,
+            "width": 361.8387663790345
+          },
+          "zIndex": 12
+        },
+        {
+          "location": {
+            "x": 1333.5656250141449,
+            "y": 0
+          },
+          "nodeIndex": "RETAIL_MG Calculations",
+          "nodeLineageTag": "d00a9dcf-c7df-4729-b420-eab77cb1ace7",
+          "size": {
+            "height": 420.95238095238085,
+            "width": 286.85714285714289
+          },
+          "zIndex": 8
+        },
+        {
+          "location": {
+            "x": 755.57836380175991,
+            "y": 20
+          },
+          "nodeIndex": "RETAIL_Itemwise_Sales",
+          "nodeLineageTag": "bc58e6c5-93e0-48bc-b13b-8cf7115849cc",
+          "size": {
+            "height": 761.817992592052,
+            "width": 329.71428571428578
+          },
+          "zIndex": 9
+        },
+        {
+          "location": {
+            "x": 1587.5000012715661,
+            "y": 813.33333333333337
+          },
+          "nodeIndex": "All_City_Region",
+          "nodeLineageTag": "00a75c0e-4511-4fb4-b9ec-d0d97952594e",
+          "size": {
+            "height": 170.33333333333303,
+            "width": 242.33333333333326
+          },
+          "zIndex": 11
+        },
+        {
+          "location": {
+            "x": 96,
+            "y": 1122.8311208845562
+          },
+          "nodeIndex": "RETAIL_Monthly_Target",
+          "nodeLineageTag": "e9b1bd51-9fb7-4133-9131-259e590fbad7",
+          "size": {
+            "height": 250.2841163310959,
+            "width": 302.94934483860663
+          },
+          "zIndex": 3
+        },
+        {
+          "location": {
+            "x": 34,
+            "y": 359
+          },
+          "nodeIndex": "RETAIL_Actual_MDQ",
+          "nodeLineageTag": "e90bf8e9-ae86-4736-820b-6f1052abc4df",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 4
+        },
+        {
+          "location": {
+            "x": 1432.6666641235352,
+            "y": 617
+          },
+          "nodeIndex": "RETAIL_Staff_Average",
+          "nodeLineageTag": "5e5e1c41-0a02-4bfb-9676-f2ad440d2138",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 5
+        },
+        {
+          "location": {
+            "x": 451.16666412353516,
+            "y": 593.5
+          },
+          "nodeIndex": "RETAIL_Staff_Rating_Detailed",
+          "nodeLineageTag": "e9197e61-d44e-45d1-8e56-64de28841087",
+          "size": {
+            "height": 290,
+            "width": 234
+          },
+          "zIndex": 6
+        },
+        {
+          "location": {
+            "x": 1913.8333301544189,
+            "y": 995
+          },
+          "nodeIndex": "RETAIL_Checklist_Analysis",
+          "nodeLineageTag": "f478cc29-9958-40dc-a2ab-b4fbbda8bab7",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 7
+        },
+        {
+          "location": {
+            "x": 70,
+            "y": 782.33334350585938
+          },
+          "nodeIndex": "RETAIL_PO",
+          "nodeLineageTag": "43d2aaae-11e7-4e2a-8ec0-fb430647dad8",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 1
+        },
+        {
+          "location": {
+            "x": 1866.3333301544189,
+            "y": 290
+          },
+          "nodeIndex": "Dim_AllProduct_Table",
+          "nodeLineageTag": "12f120b3-42df-4004-80cd-67774d987c28",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 2
+        }
+      ],
+      "name": "Retail Sales",
+      "zoomValue": 40,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    },
+    {
+      "ordinal": 3,
+      "scrollPosition": {
+        "x": 0,
+        "y": 1.1111111442248027
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 0,
+            "y": 0
+          },
+          "nodeIndex": "Date_Table",
+          "nodeLineageTag": "fe2667f7-d08c-4f74-9f4b-4f2cbd544234",
+          "size": {
+            "height": 333,
+            "width": 190.40109793970015
+          },
+          "zIndex": 4
+        },
+        {
+          "location": {
+            "x": 1013.3672752828867,
+            "y": 0
+          },
+          "nodeIndex": "ECOM_Monthly Target",
+          "nodeLineageTag": "cea483ab-f093-4c5e-9bc2-c05378eaa1ad",
+          "size": {
+            "height": 498.42551857718604,
+            "width": 259.74297925691258
+          },
+          "zIndex": 3
+        },
+        {
+          "location": {
+            "x": 366.66666793823242,
+            "y": 513.33333333333337
+          },
+          "nodeIndex": "All_Online_Spends_Sales",
+          "nodeLineageTag": "3170f82d-b0dc-4685-9bca-55df142b18b1",
+          "size": {
+            "height": 300,
+            "width": 262.33333333333337
+          },
+          "zIndex": 1
+        },
+        {
+          "location": {
+            "x": 405.12673885048179,
+            "y": 1.2570207430874412
+          },
+          "nodeIndex": "ECOM_Itemwise_Sales",
+          "nodeLineageTag": "9f60a622-a510-4273-b5b8-4b80b9932804",
+          "size": {
+            "height": 356.750915583716,
+            "width": 269.16849783409862
+          },
+          "zIndex": 2
+        },
+        {
+          "location": {
+            "x": 738.5555534362793,
+            "y": 419.44444447755814
+          },
+          "nodeIndex": "Dim_AllProduct_Table",
+          "nodeLineageTag": "12f120b3-42df-4004-80cd-67774d987c28",
+          "size": {
+            "height": 200.33333333333326,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "Ecom",
+      "zoomValue": 60,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    },
+    {
+      "ordinal": 4,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 0,
+            "y": 0
+          },
+          "nodeIndex": "Date_Table",
+          "nodeLineageTag": "fe2667f7-d08c-4f74-9f4b-4f2cbd544234",
+          "size": {
+            "height": 439,
+            "width": 188
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 265.20000076293945,
+            "y": 0
+          },
+          "nodeIndex": "SummaryTable_frontend",
+          "nodeLineageTag": "ed2aee37-1646-4c9c-8f1e-3f172e22c3f2",
+          "size": {
+            "height": 255,
+            "width": 258
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 594.20000076293945,
+            "y": 175
+          },
+          "nodeIndex": "Dim_AllProduct_Table",
+          "nodeLineageTag": "12f120b3-42df-4004-80cd-67774d987c28",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "Summary",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    },
+    {
+      "ordinal": 5,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 345.77777650621204,
+            "y": 36.444444444444443
+          },
+          "nodeIndex": "Date_Table",
+          "nodeLineageTag": "fe2667f7-d08c-4f74-9f4b-4f2cbd544234",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 1
+        },
+        {
+          "location": {
+            "x": 926.44444317287866,
+            "y": 66.111111111111114
+          },
+          "nodeIndex": "QCOM_Availability_Replication_SellersApp",
+          "nodeLineageTag": "c300c94a-1933-4af3-aa5a-757eaca1fc32",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 3
+        },
+        {
+          "location": {
+            "x": 0,
+            "y": 0
+          },
+          "nodeIndex": "QCOM_Itemwise_Sales",
+          "nodeLineageTag": "e5421160-fc8a-4094-ac8c-f10a5af96637",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 2
+        },
+        {
+          "location": {
+            "x": 26.148146735297303,
+            "y": 351.66666666666663
+          },
+          "nodeIndex": "QCOM_Visibility_SellersApp",
+          "nodeLineageTag": "68be71b1-d140-4d36-a507-fb8de0220ab1",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 882.6666675143772,
+            "y": 463.44444274902344
+          },
+          "nodeIndex": "Dim_AllProduct_Table",
+          "nodeLineageTag": "12f120b3-42df-4004-80cd-67774d987c28",
+          "size": {
+            "height": 194.22222222222217,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "Layout 1",
+      "zoomValue": 70,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    },
+    {
+      "ordinal": 6,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 0,
+            "y": 0
+          },
+          "nodeIndex": "Date_Table",
+          "nodeLineageTag": "fe2667f7-d08c-4f74-9f4b-4f2cbd544234",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 397.16666507720953,
+            "y": 0
+          },
+          "nodeIndex": "QCOM_Itemwise_Sales",
+          "nodeLineageTag": "e5421160-fc8a-4094-ac8c-f10a5af96637",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 726.63095079149525,
+            "y": 0
+          },
+          "nodeIndex": "QCOM_Pricing_Sheet",
+          "nodeLineageTag": "6c618483-1e48-4f13-a534-4bcd317915f5",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 146.27380793435231,
+            "y": 361.25
+          },
+          "nodeIndex": "QCOM_Availability_Replication_SellersApp",
+          "nodeLineageTag": "c300c94a-1933-4af3-aa5a-757eaca1fc32",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "Layout 2",
+      "zoomValue": 70,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    },
+    {
+      "ordinal": 7,
+      "scrollPosition": {
+        "x": 0,
+        "y": 49.523811340332031
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 54.333332061767578,
+            "y": 92.571428571428569
+          },
+          "nodeIndex": "RETAIL_Actual_MDQ",
+          "nodeLineageTag": "e90bf8e9-ae86-4736-820b-6f1052abc4df",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 1
+        },
+        {
+          "location": {
+            "x": 451.04761777605336,
+            "y": 435.57142857142861
+          },
+          "nodeIndex": "RETAIL_Staff_Rating_Detailed",
+          "nodeLineageTag": "e9197e61-d44e-45d1-8e56-64de28841087",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 4
+        },
+        {
+          "location": {
+            "x": 888.47618865966808,
+            "y": 333.57142857142861
+          },
+          "nodeIndex": "RETAIL_Checklist_Analysis",
+          "nodeLineageTag": "f478cc29-9958-40dc-a2ab-b4fbbda8bab7",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 2
+        },
+        {
+          "location": {
+            "x": 482.7619029453823,
+            "y": 110.71428571428567
+          },
+          "nodeIndex": "RETAIL_Store_Dim_Region and Location",
+          "nodeLineageTag": "6522f21a-2656-44ae-9618-d6c4ca7ac289",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 5
+        },
+        {
+          "location": {
+            "x": 791.333331516811,
+            "y": 0
+          },
+          "nodeIndex": "All_City_Region",
+          "nodeLineageTag": "00a75c0e-4511-4fb4-b9ec-d0d97952594e",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 3
+        }
+      ],
+      "name": "Layout 3",
+      "zoomValue": 70,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "QCom",
+  "defaultDiagram": "All tables"
+}

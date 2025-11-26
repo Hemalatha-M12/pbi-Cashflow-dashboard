@@ -1,0 +1,85 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json",
+  "name": "68739550491378a70329",
+  "displayName": "Cashflow Dashboard",
+  "displayOption": "FitToWidth",
+  "height": 2800,
+  "width": 2500,
+  "visualInteractions": [
+    {
+      "source": "0464cae4b7930c1c6c00",
+      "target": "d07d010022d28dde3b1b",
+      "type": "NoFilter"
+    },
+    {
+      "source": "0464cae4b7930c1c6c00",
+      "target": "17140229dd74b1a07dde",
+      "type": "NoFilter"
+    },
+    {
+      "source": "0464cae4b7930c1c6c00",
+      "target": "665f013fc4a0ad6b0c26",
+      "type": "NoFilter"
+    },
+    {
+      "source": "0464cae4b7930c1c6c00",
+      "target": "311a86a9a6e745182374",
+      "type": "NoFilter"
+    },
+    {
+      "source": "0464cae4b7930c1c6c00",
+      "target": "45f1e1ee099912410ba8",
+      "type": "NoFilter"
+    },
+    {
+      "source": "0464cae4b7930c1c6c00",
+      "target": "214b672cca00c2c1d36b",
+      "type": "NoFilter"
+    },
+    {
+      "source": "0464cae4b7930c1c6c00",
+      "target": "abf1799f92221ad9810e",
+      "type": "NoFilter"
+    },
+    {
+      "source": "0464cae4b7930c1c6c00",
+      "target": "c588b141167c8e40a3e7",
+      "type": "NoFilter"
+    },
+    {
+      "source": "0464cae4b7930c1c6c00",
+      "target": "c735742b0570edbe0092",
+      "type": "NoFilter"
+    },
+    {
+      "source": "0464cae4b7930c1c6c00",
+      "target": "5186a66ed105719d7d27",
+      "type": "NoFilter"
+    },
+    {
+      "source": "0464cae4b7930c1c6c00",
+      "target": "c081045e5447c542ed07",
+      "type": "NoFilter"
+    },
+    {
+      "source": "0464cae4b7930c1c6c00",
+      "target": "8ef55940b2983e606b3e",
+      "type": "NoFilter"
+    },
+    {
+      "source": "0464cae4b7930c1c6c00",
+      "target": "08f0f0ac0abcb85a4b2e",
+      "type": "NoFilter"
+    },
+    {
+      "source": "0464cae4b7930c1c6c00",
+      "target": "6c0c460fe18c176e0082",
+      "type": "NoFilter"
+    },
+    {
+      "source": "0464cae4b7930c1c6c00",
+      "target": "d8ce6c79706263c2808b",
+      "type": "NoFilter"
+    }
+  ]
+}

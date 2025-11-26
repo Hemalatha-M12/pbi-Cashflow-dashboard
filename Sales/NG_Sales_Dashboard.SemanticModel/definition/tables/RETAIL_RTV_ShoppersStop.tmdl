@@ -1,0 +1,64 @@
+table RETAIL_RTV_ShoppersStop
+	lineageTag: c75d1c34-cb9b-4ab7-acb9-b0057c4af8ab
+
+	column Date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: b1908478-e153-4554-8bef-b8b96d739be0
+		summarizeBy: none
+		sourceColumn: Date
+
+		variation Variation
+			isDefault
+			relationship: 13d95cea-c30e-40ab-84d5-cc4e8bfc9659
+			defaultHierarchy: LocalDateTable_cc73c4fc-fc07-4ad8-a710-1593c6c4801b.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column RTV_QTY
+		dataType: string
+		lineageTag: 42318431-295e-4f36-8920-17458039e7ba
+		summarizeBy: none
+		sourceColumn: RTV_QTY
+
+		annotation SummarizationSetBy = Automatic
+
+	column RTV_VALUE
+		dataType: string
+		lineageTag: 0ca19339-e8ea-4843-8a61-c3083c4f52e5
+		summarizeBy: none
+		sourceColumn: RTV_VALUE
+
+		annotation SummarizationSetBy = Automatic
+
+	column Source
+		dataType: string
+		lineageTag: 38aa1887-0ba4-4c00-b8ae-74d6203a4eed
+		summarizeBy: none
+		sourceColumn: Source
+
+		annotation SummarizationSetBy = Automatic
+
+	partition RETAIL_RTV_ShoppersStop = m
+		mode: import
+		source =
+				let
+				  Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+				    #"Retail Data Structure xlsx" = Source{[Name="Retail Data Structure.xlsx"]}[Content],
+				    #"Imported Excel Workbook" = Excel.Workbook(#"Retail Data Structure xlsx"),
+				    #"RetailRTVShopperStop" = #"Imported Excel Workbook"{[Item="RTV_ShoppersStop",Kind="Sheet"]}[Data],
+				    #"Promoted Headers1" = Table.PromoteHeaders(RetailRTVShopperStop, [PromoteAllScalars=true]),
+				    #"Removed Other Columns1" = Table.SelectColumns(#"Promoted Headers1",{"RTV Date", "RTV Qty.", "RTV Cost"}),
+				    #"Renamed Columns1" = Table.RenameColumns(#"Removed Other Columns1",{{"RTV Qty.", "RTV_QTY"}, {"RTV Cost", "RTV_VALUE"}, {"RTV Date", "Date"}}),
+				    #"Added Custom" = Table.AddColumn(#"Renamed Columns1", "Source", each "ShoppersStop"),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Added Custom",{{"Source", type text}, {"Date", type date}}),
+				    #"Filtered Rows" = Table.SelectRows(#"Changed Type1", each [Date] <> null and [Date] <> "")
+				in
+				    #"Filtered Rows"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

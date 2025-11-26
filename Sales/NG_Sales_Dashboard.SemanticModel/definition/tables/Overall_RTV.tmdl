@@ -1,0 +1,65 @@
+table Overall_RTV
+	lineageTag: 7c81010b-1ce1-43f7-b56d-307086e7db6c
+
+	measure Overall_RTV_QTY = COALESCE(sum('Overall_RTV'[QTY]),0)
+		lineageTag: 76bf8a7f-2d42-4b59-9c05-2693724d16d1
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Overall_RTV_Value = COALESCE(sum('Overall_RTV'[Value]),0)
+		lineageTag: b94c3653-1ecb-4e2a-a8ea-1b709340eef7
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: f43eb835-0968-4856-bc48-53d43c7360d3
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Source
+		dataType: string
+		lineageTag: b8947a3b-cfcf-4515-85dc-a8f085c8ef39
+		summarizeBy: none
+		sourceColumn: Source
+
+		annotation SummarizationSetBy = Automatic
+
+	column QTY
+		dataType: double
+		lineageTag: cdd6e167-ffcf-414d-8383-c9d6c2a2d731
+		summarizeBy: sum
+		sourceColumn: QTY
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Value
+		dataType: double
+		lineageTag: ea235069-d553-4f3a-a43a-a3c5860b4eea
+		summarizeBy: sum
+		sourceColumn: Value
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition Overall_RTV = m
+		mode: import
+		source =
+				let
+				    Source = Table.Combine({RETAIL_RTV_HomeCentre, RETAIL_RTV_ShoppersStop}),
+				    #"Grouped Rows" = Table.Group(Source, {"Date", "Source"}, {{"QTY", each List.Sum([RTV_QTY]), type nullable number}, {"Value", each List.Sum([RTV_VALUE]), type nullable number}})
+				in
+				    #"Grouped Rows"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

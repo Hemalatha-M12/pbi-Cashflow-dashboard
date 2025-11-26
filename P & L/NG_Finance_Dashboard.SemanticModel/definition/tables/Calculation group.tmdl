@@ -1,0 +1,170 @@
+table 'Calculation group'
+	lineageTag: 2540c707-9da5-4266-a2dd-e4d671feb198
+
+	calculationGroup
+
+		calculationItem MTD = ```
+				
+				VAR CurrentDate = TODAY() - 1
+				VAR CurrentMonthStart = DATE(YEAR(CurrentDate), MONTH(CurrentDate), 1)
+				 
+				RETURN
+				    CALCULATE(
+				        SELECTEDMEASURE(),
+				        FILTER(
+				            ALL('Date_Table'),
+				            'Date_Table'[Month-Year] >= CurrentMonthStart &&
+				            'Date_Table'[Month-Year] <= CurrentDate
+				        )
+				    )
+				 
+				```
+
+		calculationItem PY(MTD) = ```
+				
+				VAR CurrentDate = TODAY() - 1
+				VAR CurrentMonthStart = DATE(YEAR(CurrentDate), MONTH(CurrentDate), 1)
+				 
+				VAR PriorYearStart = DATE(YEAR(CurrentDate) - 1, MONTH(CurrentDate), 1)
+				VAR PriorYearEnd = DATE(YEAR(CurrentDate) - 1, MONTH(CurrentDate), DAY(CurrentDate))
+				 
+				RETURN
+				    CALCULATE(
+				        SELECTEDMEASURE(),
+				        FILTER(
+				            ALL('Date_Table'),
+				            'Date_Table'[Month-Year] >= PriorYearStart &&
+				            'Date_Table'[Month-Year] <= PriorYearEnd
+				        )
+				    )
+				 
+				
+				
+				
+				```
+
+		calculationItem PM = ```
+				
+				VAR CurrentDate = TODAY() - 1
+				VAR CurrentMonthStart = DATE(YEAR(CurrentDate), MONTH(CurrentDate), 1)
+				VAR DayNumber = DAY(CurrentDate)
+				 
+				VAR PriorMonthStart = EDATE(CurrentMonthStart, -1)
+				VAR PriorMonthEnd = DATE(YEAR(PriorMonthStart), MONTH(PriorMonthStart), DayNumber)
+				 
+				RETURN
+				    CALCULATE(
+				        SELECTEDMEASURE(),
+				        FILTER(
+				            ALL('Date_Table'),
+				            'Date_Table'[Month-Year] >= PriorMonthStart &&
+				            'Date_Table'[Month-Year] <= PriorMonthEnd
+				        )
+				    )
+				 
+				```
+
+		calculationItem '% PM' = ```
+				
+				VAR CurrentDate = TODAY() - 1
+				VAR CurrentMonthStart = DATE(YEAR(CurrentDate), MONTH(CurrentDate), 1)
+				VAR DayNumber = DAY(CurrentDate)
+				 
+				VAR PriorMonthStart = EDATE(CurrentMonthStart, -1)
+				VAR PriorMonthEnd = DATE(YEAR(PriorMonthStart), MONTH(PriorMonthStart), DayNumber)
+				 
+				VAR MTD_Value =
+				    COALESCE(
+				        CALCULATE(
+				            SELECTEDMEASURE(),
+				            FILTER(
+				                ALL('Date_Table'),
+				                'Date_Table'[Month-Year] >= CurrentMonthStart &&
+				                'Date_Table'[Month-Year]<= CurrentDate
+				            )
+				        ),
+				        0
+				    )
+				 
+				VAR PM_Value =
+				    COALESCE(
+				        CALCULATE(
+				            SELECTEDMEASURE(),
+				            FILTER(
+				                ALL('Date_Table'),
+				                'Date_Table'[Month-Year] >= PriorMonthStart &&
+				                'Date_Table'[Month-Year] <= PriorMonthEnd
+				            )
+				        ),
+				        0
+				    )
+				 
+				RETURN
+				    IF(
+				        PM_Value <> 0,
+				        (MTD_Value - PM_Value) / PM_Value,
+				        0
+				    )
+				```
+
+		calculationItem '% PY(MTD)' = ```
+				
+				VAR CurrentDate = TODAY() - 1
+				VAR CurrentMonthStart = DATE(YEAR(CurrentDate), MONTH(CurrentDate), 1)
+				 
+				VAR PriorYearStart = DATE(YEAR(CurrentDate) - 1, MONTH(CurrentDate), 1)
+				VAR PriorYearEnd = DATE(YEAR(CurrentDate) - 1, MONTH(CurrentDate), DAY(CurrentDate))
+				 
+				VAR MTD_Value =
+				    COALESCE(
+				        CALCULATE(
+				            SELECTEDMEASURE(),
+				            FILTER(
+				                ALL('Date_Table'),
+				                'Date_Table'[Month-Year] >= CurrentMonthStart &&
+				                'Date_Table'[Month-Year] <= CurrentDate
+				            )
+				        ),
+				        0
+				    )
+				 
+				VAR PY_MTD_Value =
+				    COALESCE(
+				        CALCULATE(
+				            SELECTEDMEASURE(),
+				            FILTER(
+				                ALL('Date_Table'),
+				                'Date_Table'[Month-Year] >= PriorYearStart &&
+				                'Date_Table'[Month-Year] <= PriorYearEnd
+				            )
+				        ),
+				        0
+				    )
+				 
+				RETURN
+				    IF(
+				        PY_MTD_Value <> 0,
+				        (MTD_Value - PY_MTD_Value) / PY_MTD_Value,
+				        0
+				    )
+				
+				```
+
+	column 'MTD, PM, PY, CY'
+		dataType: string
+		lineageTag: 90ea8771-ac2e-41b1-ae5a-06e26fcb1b40
+		summarizeBy: none
+		sourceColumn: Name
+		sortByColumn: Ordinal
+
+		annotation SummarizationSetBy = Automatic
+
+	column Ordinal
+		dataType: int64
+		formatString: 0
+		lineageTag: 6c6c15f2-e363-4ba4-8f0b-de491b71fb54
+		summarizeBy: sum
+		sourceColumn: Ordinal
+
+		annotation SummarizationSetBy = Automatic
+

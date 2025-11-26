@@ -1,0 +1,47 @@
+table QCOM_Pricing_Sheet
+	lineageTag: 6c618483-1e48-4f13-a534-4bcd317915f5
+
+	column Price_Connector
+		dataType: string
+		lineageTag: dd5ff423-0878-4b7f-ba23-562f0837f61f
+		summarizeBy: none
+		sourceColumn: Price_Connector
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Recommended Selling Price'
+		dataType: int64
+		formatString: 0
+		lineageTag: 46ed18e2-83da-4b4e-bae2-0c7df805bf07
+		summarizeBy: none
+		sourceColumn: Recommended Selling Price
+
+		annotation SummarizationSetBy = Automatic
+
+	partition QCOM_Pricing_Sheet = m
+		mode: import
+		source =
+				let
+				    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+				    #"Qcom Data Structure xlsx" = Source{[Name="Qcom Data Structure.xlsx"]}[Content],
+				    #"Imported Excel Workbook" = Excel.Workbook(#"Qcom Data Structure xlsx"),
+				    #"Alternate Pricing Data (SP)_Sheet" = #"Imported Excel Workbook"{[Item="RSP_data_with_Tax",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(#"Alternate Pricing Data (SP)_Sheet", [PromoteAllScalars=true]),
+				    #"Unpivoted Other Columns" = Table.UnpivotOtherColumns(#"Promoted Headers", {"Category/Platform", "Platform ID (SKU ID)", "Ean Code", "ERP Code"}, "Attribute", "Value"),
+				    #"Renamed Columns" = Table.RenameColumns(#"Unpivoted Other Columns",{{"Attribute", "Date"}}),
+				    #"Changed Type2" = Table.TransformColumnTypes(#"Renamed Columns",{{"Date", type date}, {"Value", Int64.Type}}),
+				    #"Added Custom" = Table.AddColumn(#"Changed Type2", "Month-Year", each Date.ToText([Date], "MMM-yyyy")),
+				    #"Changed Type3" = Table.TransformColumnTypes(#"Added Custom",{{"Month-Year", type text}}),
+				    #"Uppercased Text" = Table.TransformColumns(#"Changed Type3",{{"Platform ID (SKU ID)", Text.Upper, type text}}),
+				    #"Added Custom1" = Table.AddColumn(#"Uppercased Text", "Price_Connector", each [#"Month-Year"]&"-"&[#"Platform ID (SKU ID)"]),
+				    #"Changed Type4" = Table.TransformColumnTypes(#"Added Custom1",{{"Price_Connector", type text}}),
+				    #"Reordered Columns" = Table.ReorderColumns(#"Changed Type4",{"Price_Connector", "Value", "Category/Platform", "Platform ID (SKU ID)", "Ean Code", "ERP Code", "Date", "Month-Year"}),
+				    #"Removed Other Columns1" = Table.SelectColumns(#"Reordered Columns",{"Price_Connector", "Value"}),
+				    #"Renamed Columns1" = Table.RenameColumns(#"Removed Other Columns1",{{"Value", "Recommended Selling Price"}})
+				in
+				    #"Renamed Columns1"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

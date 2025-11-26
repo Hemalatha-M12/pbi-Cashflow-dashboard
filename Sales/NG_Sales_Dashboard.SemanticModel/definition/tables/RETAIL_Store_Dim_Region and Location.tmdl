@@ -1,0 +1,71 @@
+table 'RETAIL_Store_Dim_Region and Location'
+	lineageTag: 6522f21a-2656-44ae-9618-d6c4ca7ac289
+
+	column Location
+		dataType: string
+		lineageTag: 16b58cce-13c4-4a85-b9fe-dc0ecdb33f83
+		summarizeBy: none
+		sourceColumn: Location
+
+		annotation SummarizationSetBy = Automatic
+
+	column City
+		dataType: string
+		lineageTag: fff784a0-5d0a-46db-a822-ad568d9af2b1
+		summarizeBy: none
+		sourceColumn: City
+
+		annotation SummarizationSetBy = Automatic
+
+	column LOC_NUM
+		dataType: string
+		lineageTag: 7a5f9223-86a2-4902-a0e9-ca97ec04f93c
+		summarizeBy: none
+		sourceColumn: LOC_NUM
+
+		annotation SummarizationSetBy = Automatic
+
+	column Location_Short
+		dataType: string
+		lineageTag: 24b34346-87bb-46c3-8f20-8793b5fe2f6a
+		summarizeBy: none
+		sourceColumn: Location_Short
+
+		annotation SummarizationSetBy = Automatic
+
+	column STORE
+		dataType: string
+		lineageTag: ba16da3d-c560-467c-8123-c759c1e54615
+		summarizeBy: none
+		sourceColumn: STORE
+
+		annotation SummarizationSetBy = Automatic
+
+	column Active_Flag
+		dataType: string
+		lineageTag: dd66c967-2c84-46e5-891f-7c956dabf1dc
+		summarizeBy: none
+		sourceColumn: Active_Flag
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'RETAIL_Store_Dim_Region and Location' = m
+		mode: import
+		source =
+				let
+				    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+				    #"Retail Data Structure xlsx" = Source{[Name="Retail Data Structure.xlsx"]}[Content],
+				    #"Imported Excel Workbook" = Excel.Workbook(#"Retail Data Structure xlsx"),
+				    #"Retailstoredimregion" = #"Imported Excel Workbook"{[Item="Mapping_Store_Dimensions",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(#"Retailstoredimregion", [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{  {"City", type text}}),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Changed Type",{{"LOC_NUM", type text}}),
+				    #"Uppercased Text" = Table.TransformColumns(#"Changed Type1",{{"City", Text.Upper, type text}}),
+				    #"Trimmed Text" = Table.TransformColumns(#"Uppercased Text",{{"City", Text.Trim, type text}, {"LOC_NUM", Text.Trim, type text}})
+				in
+				    #"Trimmed Text"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

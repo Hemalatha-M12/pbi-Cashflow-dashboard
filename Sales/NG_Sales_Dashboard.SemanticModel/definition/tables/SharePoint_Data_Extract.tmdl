@@ -1,0 +1,89 @@
+table SharePoint_Data_Extract
+	lineageTag: 41a555a8-f26b-45f2-981d-10d5f97e91a5
+
+	column Content
+		dataType: string
+		lineageTag: fc43c690-e5a9-432a-9848-38a575597c71
+		summarizeBy: none
+		sourceColumn: Content
+
+		annotation SummarizationSetBy = Automatic
+
+	column Name
+		dataType: string
+		lineageTag: f6256bcc-2436-4168-b0a2-b8039669e9f2
+		summarizeBy: none
+		sourceColumn: Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Extension
+		dataType: string
+		lineageTag: 2f9d0cd6-ddb3-45b1-8975-bce7134a203c
+		summarizeBy: none
+		sourceColumn: Extension
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Date accessed'
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 7b55e9ce-7170-4bc2-9fad-7eb9429b603b
+		summarizeBy: none
+		sourceColumn: Date accessed
+
+		variation Variation
+			isDefault
+			relationship: 85b276a3-72dc-4144-aa83-8e5eba13ae3a
+			defaultHierarchy: LocalDateTable_ca66420d-5129-45f4-94ef-41ee0ab66c1e.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Date modified'
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: ba9da782-58cd-46b7-8130-a2c9a63b5a77
+		summarizeBy: none
+		sourceColumn: Date modified
+
+		variation Variation
+			isDefault
+			relationship: 2297fe42-6d44-4171-9533-60569ad40388
+			defaultHierarchy: LocalDateTable_82744927-932d-441a-ac1e-e8c574712baa.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Date created'
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: c432aa58-ec26-46a1-8b98-74ed4a303e51
+		summarizeBy: none
+		sourceColumn: Date created
+
+		variation Variation
+			isDefault
+			relationship: 5be2f57c-2f63-418c-89fe-ba1a452fad4f
+			defaultHierarchy: LocalDateTable_a2c900e9-7f10-43b2-b632-cffb07f23e71.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Folder Path'
+		dataType: string
+		lineageTag: 004063a8-df38-4a56-ad3c-54141e4107a9
+		summarizeBy: none
+		sourceColumn: Folder Path
+
+		annotation SummarizationSetBy = Automatic
+
+	partition SharePoint_Data_Extract = m
+		mode: import
+		source =
+				let
+				    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content])
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

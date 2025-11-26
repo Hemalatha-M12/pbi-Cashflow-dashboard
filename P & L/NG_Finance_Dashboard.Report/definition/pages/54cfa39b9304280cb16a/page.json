@@ -1,0 +1,142 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json",
+  "name": "54cfa39b9304280cb16a",
+  "displayName": "Online Ops Qcom Availability",
+  "displayOption": "FitToWidth",
+  "height": 3900,
+  "width": 1800,
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#e6e6e6'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visibility": "HiddenInViewMode",
+  "visualInteractions": [
+    {
+      "source": "f7ff4ec907e3a106662b",
+      "target": "ca3db59140e3dd20d656",
+      "type": "NoFilter"
+    },
+    {
+      "source": "f7ff4ec907e3a106662b",
+      "target": "9ceecf1293aae1a87928",
+      "type": "NoFilter"
+    },
+    {
+      "source": "f7ff4ec907e3a106662b",
+      "target": "9961411f67ab1c9b295a",
+      "type": "NoFilter"
+    },
+    {
+      "source": "f7ff4ec907e3a106662b",
+      "target": "75c37237612bc0565253",
+      "type": "NoFilter"
+    },
+    {
+      "source": "f7ff4ec907e3a106662b",
+      "target": "3084f8d95c4301388c20",
+      "type": "NoFilter"
+    },
+    {
+      "source": "f7ff4ec907e3a106662b",
+      "target": "2038291fb96c6de97b43",
+      "type": "NoFilter"
+    },
+    {
+      "source": "f7ff4ec907e3a106662b",
+      "target": "23814a0a5e50020a59db",
+      "type": "NoFilter"
+    },
+    {
+      "source": "f7ff4ec907e3a106662b",
+      "target": "479b9b1b73c57e67530d",
+      "type": "NoFilter"
+    },
+    {
+      "source": "f7ff4ec907e3a106662b",
+      "target": "268f3cd6dc0a30d046b6",
+      "type": "NoFilter"
+    },
+    {
+      "source": "f7ff4ec907e3a106662b",
+      "target": "372e9a0a00a43880d809",
+      "type": "NoFilter"
+    },
+    {
+      "source": "f7ff4ec907e3a106662b",
+      "target": "c5bebdaba4e42809dec7",
+      "type": "NoFilter"
+    },
+    {
+      "source": "f7ff4ec907e3a106662b",
+      "target": "f09ce642bc5c480cc916",
+      "type": "NoFilter"
+    },
+    {
+      "source": "f7ff4ec907e3a106662b",
+      "target": "55f1e2d36e40be82d970",
+      "type": "NoFilter"
+    },
+    {
+      "source": "f7ff4ec907e3a106662b",
+      "target": "ddf4a77561030283a264",
+      "type": "NoFilter"
+    },
+    {
+      "source": "f7ff4ec907e3a106662b",
+      "target": "ff34d3d1207eed7c2315",
+      "type": "NoFilter"
+    },
+    {
+      "source": "f7ff4ec907e3a106662b",
+      "target": "dc605e31a63d09ab43c0",
+      "type": "NoFilter"
+    },
+    {
+      "source": "f7ff4ec907e3a106662b",
+      "target": "c267d180e1469a88bae8",
+      "type": "NoFilter"
+    },
+    {
+      "source": "f7ff4ec907e3a106662b",
+      "target": "7d810e1ad068180e8c5b",
+      "type": "NoFilter"
+    },
+    {
+      "source": "f7ff4ec907e3a106662b",
+      "target": "6f6388b0003d33aadab0",
+      "type": "NoFilter"
+    },
+    {
+      "source": "f7ff4ec907e3a106662b",
+      "target": "88c53257ba1198e88975",
+      "type": "NoFilter"
+    },
+    {
+      "source": "f7ff4ec907e3a106662b",
+      "target": "7616cb981e05588438ac",
+      "type": "NoFilter"
+    }
+  ]
+}

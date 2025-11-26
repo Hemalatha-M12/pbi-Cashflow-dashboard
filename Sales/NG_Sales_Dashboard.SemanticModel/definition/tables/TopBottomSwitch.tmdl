@@ -1,0 +1,109 @@
+table TopBottomSwitch
+	lineageTag: 28ca7db2-54bb-41fd-a65c-d443f8147f5b
+
+	measure Ranking = ```
+			
+			// var topvalue=RANKX(
+			//     ALL(RETAIL_Staff_Rating_Detailed[CCA Name]),
+			//     [Rating_value_measure],,DESC)
+			// var bottomvalue=RANKX(
+			//     ALL(RETAIL_Staff_Rating_Detailed[CCA Name]),
+			//     [Rating_value_measure],,ASC)
+			//     VAR ranking=IF(SELECTEDVALUE(TopBottomSwitch[Value])="Top"
+			//      ,topvalue
+			//      ,bottomvalue
+			//     )
+			//     RETURN
+			//     IF(ranking <='Top N Selection'[Top N Selection Value],[Rating_value_measure])
+			IF (
+			    [Rating_value_measure] > 0,
+			
+			    VAR TopValue =
+			        RANKX(
+			            FILTER(
+			                ALL(RETAIL_Staff_Rating_Detailed[CCA Name], RETAIL_Staff_Rating_Detailed[Store Name]),
+			                [Rating_value_measure] > 0
+			            ),
+			            [Rating_value_measure],
+			            ,
+			            DESC,
+			            DENSE
+			        )
+			
+			    VAR BottomValue =
+			        RANKX(
+			            FILTER(
+			                ALL(RETAIL_Staff_Rating_Detailed[CCA Name], RETAIL_Staff_Rating_Detailed[Store Name]),
+			                [Rating_value_measure] > 0
+			            ),
+			            [Rating_value_measure],
+			            ,
+			            ASC,
+			            DENSE
+			        )
+			
+			    VAR Ranking =
+			        IF (
+			            SELECTEDVALUE(TopBottomSwitch[Value]) = "Top",
+			            TopValue,
+			            BottomValue
+			        )
+			
+			    RETURN
+			        IF (
+			            Ranking <= SELECTEDVALUE('Top N Selection'[Top N Selection]),
+			            [Rating_value_measure]
+			        )
+			)
+			
+			
+			
+			
+			
+			// VAR topvalue = RANKX(
+			//     ALLEXCEPT(RETAIL_Staff_Rating_Detailed, RETAIL_Staff_Rating_Detailed[CCA Name], RETAIL_Staff_Rating_Detailed[Store Name]),
+			//     [Rating_value_measure],, DESC
+			// )
+			// VAR bottomvalue = RANKX(
+			//     ALLEXCEPT(RETAIL_Staff_Rating_Detailed, RETAIL_Staff_Rating_Detailed[CCA Name], RETAIL_Staff_Rating_Detailed[Store Name]),
+			//     [Rating_value_measure],, ASC
+			// )
+			// VAR ranking = IF(
+			//     SELECTEDVALUE(TopBottomSwitch[Value]) = "Top",
+			//     topvalue,
+			//     bottomvalue
+			// )
+			// RETURN
+			// IF(ranking <= 'Top N Selection'[Top N Selection Value], [Rating_value_measure])
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			```
+		lineageTag: c37b316b-0f8f-475e-8461-74406bbadded
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Value
+		lineageTag: 346ac2f4-e562-4981-8218-d5fa8cdecf44
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Value]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition TopBottomSwitch = calculated
+		mode: import
+		source = ```
+				{"Top","Bottom"}
+				
+				```
+
+	annotation PBI_Id = 74932aed875940dba031b637c441c2ad
+

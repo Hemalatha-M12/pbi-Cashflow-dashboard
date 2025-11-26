@@ -1,0 +1,123 @@
+table RETAIL_Monthly_Target
+	lineageTag: e9b1bd51-9fb7-4133-9131-259e590fbad7
+
+	column Location
+		dataType: string
+		lineageTag: 85aa6fc6-7129-4d72-bf74-e9e16315dded
+		summarizeBy: none
+		sourceColumn: Location
+
+		annotation SummarizationSetBy = Automatic
+
+	column Zone
+		dataType: string
+		lineageTag: e911080d-dff7-4490-9c75-c9a81382d6e3
+		summarizeBy: none
+		sourceColumn: Zone
+
+		annotation SummarizationSetBy = Automatic
+
+	column Date_Month_Year
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 3bbcc5b7-3aaa-45ae-9f12-5adb3854fcdb
+		summarizeBy: none
+		sourceColumn: Date_Month_Year
+
+		variation Variation
+			isDefault
+			relationship: 08c69c4f-5ad2-4170-b896-1fe6a98cb6c9
+			defaultHierarchy: LocalDateTable_6e0a3200-7037-4eef-aa24-ecdb7ca156c7.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Monthly Target'
+		dataType: int64
+		lineageTag: a56096b8-4a07-455b-b388-2a751ec79631
+		summarizeBy: sum
+		sourceColumn: Monthly Target
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Connector_Monthy_target
+		dataType: string
+		lineageTag: ce5d6cbe-c370-4168-852c-10c5fdeb6eac
+		summarizeBy: none
+		sourceColumn: Connector_Monthy_target
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Actual Contribution %'
+		dataType: double
+		lineageTag: 5a06f9ae-6758-4968-acf6-12d256e71572
+		summarizeBy: sum
+		sourceColumn: Actual Contribution %
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Month_Year
+		dataType: string
+		lineageTag: fe34bbc1-2c44-4178-92f7-4e1958ecd96f
+		summarizeBy: none
+		sourceColumn: Month_Year
+
+		annotation SummarizationSetBy = Automatic
+
+	partition RETAIL_Monthly_Target = m
+		mode: import
+		source = ```
+				let
+				       Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+				    #"Retail Data Structure xlsx" = Source{[Name="Retail Data Structure.xlsx"]}[Content],
+				    #"Imported Excel Workbook" = Excel.Workbook(#"Retail Data Structure xlsx"),
+				    #"Retailmonthlytarget" = #"Imported Excel Workbook"{[Item="Monthly Targets (Projections)",Kind="Sheet"]}[Data],
+				    #"Removed Top Rows" = Table.Skip(Retailmonthlytarget,1),
+				    #"Promoted Headers" = Table.PromoteHeaders(#"Removed Top Rows", [PromoteAllScalars=true]),
+				    #"Unpivoted Other Columns1" = Table.UnpivotOtherColumns(#"Promoted Headers", {"Location", "Zone"}, "Attribute", "Value"),
+				    #"Renamed Columns" = Table.RenameColumns(#"Unpivoted Other Columns1",{{"Attribute", "Date_Month_Year"}, {"Value", "Monthly Target"}}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Renamed Columns",{{"Location", type text}, {"Date_Month_Year", type date}, {"Monthly Target", Int64.Type}}),
+				    #"Added Custom3" = Table.AddColumn(#"Changed Type", "Month_Year", each Date.ToText([Date_Month_Year], "MMMM yyyy")),
+				    // Abbreviate the month to 3 letters
+				    #"Abbreviated Month_Year" = Table.TransformColumns(#"Added Custom3", 
+				        {{"Month_Year", each 
+				            let 
+				                parts = Text.Split(_, " ")
+				            in 
+				                if List.Count(parts) >= 2 then 
+				                    let 
+				                        abbr = 
+				                            if parts{0} = "January" then "Jan" else 
+				                            if parts{0} = "February" then "Feb" else 
+				                            if parts{0} = "March" then "Mar" else 
+				                            if parts{0} = "April" then "Apr" else 
+				                            if parts{0} = "May" then "May" else 
+				                            if parts{0} = "June" then "Jun" else 
+				                            if parts{0} = "July" then "Jul" else 
+				                            if parts{0} = "August" then "Aug" else 
+				                            if parts{0} = "September" then "Sep" else 
+				                            if parts{0} = "October" then "Oct" else 
+				                            if parts{0} = "November" then "Nov" else 
+				                            if parts{0} = "December" then "Dec" else parts{0}
+				                    in 
+				                        abbr & " " & parts{1}
+				                else 
+				                    _
+				         , type text}}),
+				    #"Added Custom" = Table.AddColumn(#"Abbreviated Month_Year", "Custom", each [Month_Year] & "-" & [Location]),
+				    #"Renamed Columns1" = Table.RenameColumns(#"Added Custom", {{"Custom", "Connector_Monthy_target"}}),
+				    #"Added Custom1" = Table.AddColumn(#"Renamed Columns1", "Actual Contribution %", each 0),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Added Custom1",{{"Connector_Monthy_target", type text}, {"Actual Contribution %", Percentage.Type}})
+				in
+				    #"Changed Type1"
+				```
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

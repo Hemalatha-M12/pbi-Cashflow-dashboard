@@ -1,0 +1,20 @@
+table TopBottomSwitch
+	lineageTag: 28ca7db2-54bb-41fd-a65c-d443f8147f5b
+
+	column Value
+		lineageTag: 346ac2f4-e562-4981-8218-d5fa8cdecf44
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Value]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition TopBottomSwitch = calculated
+		mode: import
+		source = ```
+				{"Top"}
+				
+				```
+
+	annotation PBI_Id = 74932aed875940dba031b637c441c2ad
+

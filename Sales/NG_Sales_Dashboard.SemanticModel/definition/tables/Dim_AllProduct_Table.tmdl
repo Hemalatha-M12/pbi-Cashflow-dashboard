@@ -1,0 +1,49 @@
+table Dim_AllProduct_Table
+	lineageTag: 12f120b3-42df-4004-80cd-67774d987c28
+
+	column Product_ID
+		dataType: string
+		lineageTag: a2cd21c7-7ec5-4d23-812e-ddfd45c3e9cd
+		summarizeBy: none
+		sourceColumn: Product_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Fixed_Product_Name
+		dataType: string
+		lineageTag: 25ef1083-f2aa-4c55-9840-aca84b1614ea
+		summarizeBy: none
+		sourceColumn: Fixed_Product_Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Source
+		dataType: string
+		lineageTag: 4b350ee2-64dd-4f22-8b3c-ae2c7145fabf
+		summarizeBy: none
+		sourceColumn: Source
+
+		annotation SummarizationSetBy = Automatic
+
+	column Category
+		dataType: string
+		lineageTag: cb9049bb-bdfc-421e-a7c7-dc647acc5c91
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_AllProduct_Table = m
+		mode: import
+		source =
+				let
+				    Source = Table.Combine({Product_Ecom, Product_Retail, Product_Qcom}),
+				    #"Filtered Rows" = Table.SelectRows(Source, each [Product_ID] <> null and [Product_ID] <> ""),
+				    #"Uppercased Text" = Table.TransformColumns(#"Filtered Rows",{{"Product_ID", Text.Upper, type text}})
+				in
+				    #"Uppercased Text"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

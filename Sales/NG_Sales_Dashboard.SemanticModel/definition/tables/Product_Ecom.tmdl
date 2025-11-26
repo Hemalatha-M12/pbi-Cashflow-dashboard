@@ -1,0 +1,55 @@
+table Product_Ecom
+	lineageTag: 30ca4aae-f5cd-4f7c-b8cf-5bc48b2b9a72
+
+	column Fixed_Product_Name
+		dataType: string
+		lineageTag: 2b29e73e-7413-41d3-832d-44a9450a21f8
+		summarizeBy: none
+		sourceColumn: Fixed_Product_Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Source
+		dataType: string
+		lineageTag: dd6c92c4-2a0d-4499-8805-25b47f43c36d
+		summarizeBy: none
+		sourceColumn: Source
+
+		annotation SummarizationSetBy = Automatic
+
+	column Product_ID
+		dataType: string
+		lineageTag: f27c35fb-e257-4d75-a22e-14692014e334
+		summarizeBy: none
+		sourceColumn: Product_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Category
+		dataType: string
+		lineageTag: 79b63b55-7324-4010-9381-bfcc1f3c13c0
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Product_Ecom = m
+		mode: import
+		source =
+				let
+				    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+				    #"Dim_Products_Table xlsx" = Source{[Name="Dim_Products_Table.xlsx"]}[Content],
+				    #"Imported Excel Workbook" = Excel.Workbook(#"Dim_Products_Table xlsx"),
+				    Ecom_Sheet = #"Imported Excel Workbook"{[Item="Ecom",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Ecom_Sheet, [PromoteAllScalars=true]),
+				    #"Removed Other Columns" = Table.SelectColumns(#"Promoted Headers",{"ASIN", "Fixed_Product_Name", "Category"}),
+				    #"Added Custom" = Table.AddColumn(#"Removed Other Columns", "Source", each "Ecom"),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Added Custom",{{"Source", type text}}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Changed Type",{{"ASIN", "Product_ID"}})
+				in
+				    #"Renamed Columns"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

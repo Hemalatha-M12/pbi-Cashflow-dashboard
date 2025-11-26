@@ -1,0 +1,10 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/semanticModel/localSettings/1.1.0/schema.json",
+  "userConsent": {},
+  "remoteArtifacts": [
+    {
+      "datasetId": "061df6a4-0016-4a68-bc52-cb0d14401b80"
+    }
+  ],
+  "securityBindingsSignature": "AQAAANCMnd8BFdERjHoAwE/Cl+sBAAAAAtQMwje6mkGWjkK3s8V5vQAAAAACAAAAAAAQZgAAAAEAACAAAAC5Q+Vn8+TDCozjCRsIC/wKUQs7BMCa4h/WWXiWa1WYmwAAAAAOgAAAAAIAACAAAACZBYDdHsp2PWbMVDjdPhsdL9ynk4PovRg2y5y0f8HRaFAAAACnbbT7+dR/uKesbokrfCsBInTyo1A7WhCszNLnhv/lKFt31dg6E5sydPmJZM/bHjRdSgwN2FOs8j99H1KQ8NBxF40Ykmicj2U08F6MR6MW1UAAAABd+w5DS2gMhQTYcN4vfszv+MyGpNNsCvHJRnWO4uYiomIiwsKMXjb+4dFw+vEY767YHc1fzzxJ326Fi78PJxbp"
+}

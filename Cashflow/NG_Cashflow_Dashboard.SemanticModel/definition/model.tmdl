@@ -1,0 +1,24 @@
+model Model
+	culture: en-IN
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: en-IN
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["Date_Table","MainPath","FINANCE_SharePoint_Data_Extract","Subfolder Path where files are present_FINANCE","Reference Data","Inflow and Outflow-Actuals","Budgets"]
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_ProTooling = ["CalcGroup","DevMode"]
+
+ref table DateTableTemplate_f5f75ae9-2360-4061-98da-140a86c71da6
+ref table Date_Table
+ref table 'Inflow and Outflow-Actuals'
+ref table LocalDateTable_0518d032-6c0f-4ec1-a59b-4932581cf04e
+ref table LocalDateTable_410a1e30-921a-45db-aefd-0c33a068d4bb
+ref table LocalDateTable_92ae22aa-23fb-4bf4-9a86-e0a8fb9823ca
+
+ref cultureInfo en-IN
+

@@ -1,0 +1,78 @@
+table RETAIL_ShoppersStop_Actual_MDQ
+	lineageTag: eee38eeb-a8fe-4968-935f-b4e2b6752a00
+
+	column Date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: a642ac64-e01b-4bd1-8c7b-0c2fd7f32aca
+		summarizeBy: none
+		sourceColumn: Date
+
+		variation Variation
+			isDefault
+			relationship: 4d16adf8-d4c2-4410-81b8-e78104999bd3
+			defaultHierarchy: LocalDateTable_a96f2558-4f24-4ad3-aade-2d553a3cc24c.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Store_Code
+		dataType: string
+		lineageTag: 9616de51-a16c-46fd-88ed-0e8048c03484
+		summarizeBy: none
+		sourceColumn: Store_Code
+
+		annotation SummarizationSetBy = Automatic
+
+	column Group_Code
+		dataType: string
+		lineageTag: 18939104-2338-4b8a-9b7c-f036f09fcdb4
+		summarizeBy: none
+		sourceColumn: Group_Code
+
+		annotation SummarizationSetBy = Automatic
+
+	column QTY
+		dataType: int64
+		formatString: 0
+		lineageTag: 1f2dd955-9646-45c8-b3b9-0fb43d50e904
+		summarizeBy: sum
+		sourceColumn: QTY
+
+		annotation SummarizationSetBy = Automatic
+
+	column Source
+		dataType: string
+		lineageTag: 20efa06e-682f-4671-8a35-3396943f1f39
+		summarizeBy: none
+		sourceColumn: Source
+
+		annotation SummarizationSetBy = Automatic
+
+	partition RETAIL_ShoppersStop_Actual_MDQ = m
+		mode: import
+		source =
+				let
+				    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+				    #"Retail_MDQ_Actuals xlsx" = Source{[Name="Retail_MDQ_Actuals.xlsx"]}[Content],
+				    #"Imported Excel Workbook" = Excel.Workbook(#"Retail_MDQ_Actuals xlsx"),
+				    ShoppersStop_Sheet = #"Imported Excel Workbook"{[Item="ShoppersStop",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(ShoppersStop_Sheet, [PromoteAllScalars=true]),
+				    #"Removed Other Columns" = Table.SelectColumns(#"Promoted Headers",{"Date", "Store No.", "Qty Available", "Style Desc"}),
+				    #"Added Custom" = Table.AddColumn(#"Removed Other Columns", "Source", each "HS"),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Added Custom",{{"Date", type date}, {"Qty Available", Int64.Type}, {"Source", type text}}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Changed Type",{{"Store No.", "Store_Code"}, {"Qty Available", "QTY"}}),
+				    #"Merged Queries" = Table.NestedJoin(#"Renamed Columns", {"Style Desc"}, RETAIL_HS_to_HC_GroupCode_Mapping, {"ShoppersStop Style Desc"}, "RETAIL_HS_to_HC_GroupCode_Mapping", JoinKind.LeftOuter),
+				    #"Expanded RETAIL_HS_to_HC_GroupCode_Mapping" = Table.ExpandTableColumn(#"Merged Queries", "RETAIL_HS_to_HC_GroupCode_Mapping", {"HC SHORT DESC"}, {"RETAIL_HS_to_HC_GroupCode_Mapping.HC SHORT DESC"}),
+				    #"Renamed Columns1" = Table.RenameColumns(#"Expanded RETAIL_HS_to_HC_GroupCode_Mapping",{{"RETAIL_HS_to_HC_GroupCode_Mapping.HC SHORT DESC", "Group_Code"}}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Renamed Columns1",{"Style Desc"}),
+				    #"Reordered Columns" = Table.ReorderColumns(#"Removed Columns",{"Date", "Store_Code", "Group_Code", "QTY", "Source"}),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Reordered Columns",{{"Store_Code", type text}, {"Group_Code", type text}, {"QTY", Int64.Type}})
+				in
+				    #"Changed Type1"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

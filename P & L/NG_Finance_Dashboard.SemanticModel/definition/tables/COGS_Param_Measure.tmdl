@@ -1,0 +1,66 @@
+table COGS_Param_Measure
+	lineageTag: 0216da6d-acc5-4e2c-bcba-d9a6232a1d13
+
+	measure 'COGS Title' =
+			
+			Var Param = SELECTEDVALUE(COGS_Param_Measure[COGS_Param_Measure Fields])
+			VAR StartPos = SEARCH("[", Param, 1) + 1
+			VAR EndPos = SEARCH("]", Param, StartPos)-2
+			VAR Length = EndPos - StartPos
+			VAR Mid1 =  MID(Param, StartPos, Length)
+			RETURN
+			" Dynamic Comparison Trends : "&Mid1&" Trend Over Time"
+		lineageTag: 4908d200-2dc2-4929-9b8d-2ec2e06fb964
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column COGS_Param_Measure
+		lineageTag: ec2567e1-3323-453b-b78b-358ac3ce3862
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'COGS_Param_Measure Order'
+
+		relatedColumnDetails
+			groupByColumn: 'COGS_Param_Measure Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'COGS_Param_Measure Fields'
+		isHidden
+		lineageTag: df294c07-93fd-4482-8099-2bdcbace34bf
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'COGS_Param_Measure Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'COGS_Param_Measure Order'
+		isHidden
+		formatString: 0
+		lineageTag: 2a97c90b-01b9-4471-8179-f1538315863f
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition COGS_Param_Measure = calculated
+		mode: import
+		source = ```
+				{
+				    ("Product Cost", NAMEOF('Consolidated_all_tables'[Product Cost %]), 0),
+				    ("Freight Inwards", NAMEOF('Consolidated_all_tables'[Freight Inward %]), 1),   
+				     ("GST Reversals", NAMEOF('Consolidated_all_tables'[GST Reversal %]), 2), 
+				    ("Wages", NAMEOF('Consolidated_all_tables'[Wages %]), 3),
+				    ("Farm Wastage", NAMEOF('Consolidated_all_tables'[Farm Wastage %]), 4)
+				       
+				}
+				```
+
+	annotation PBI_Id = f7d9ee0fbb7d41bda74068e5cf773dc4
+

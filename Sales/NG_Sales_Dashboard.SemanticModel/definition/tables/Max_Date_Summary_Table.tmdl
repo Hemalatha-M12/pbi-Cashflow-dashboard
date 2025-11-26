@@ -1,0 +1,67 @@
+table Max_Date_Summary_Table
+	lineageTag: a448c6bf-d207-4c28-90d4-a2c36f3f0087
+
+	measure Max_Available_Date = MAX(Max_Date_Summary_Table[Max Date])
+		lineageTag: b4e71445-5501-4d5b-978a-13bc3ffead8b
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Table Name'
+		lineageTag: 148786ed-c56e-4206-88d5-8e05e1740379
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Table Name]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Max Date'
+		formatString: Long Date
+		lineageTag: 0a4b197d-030f-4f22-84da-695a68c263a2
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Max Date]
+
+		variation Variation
+			isDefault
+			relationship: 5367af37-83de-4e96-b230-380056ddd1ca
+			defaultHierarchy: LocalDateTable_cf57d4e1-6679-4bef-a90e-9626399d13a4.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Responsible Person'
+		lineageTag: a1cd8947-5d66-4b7a-b625-36af68248883
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Responsible Person]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Max_Date_Summary_Table = calculated
+		mode: import
+		source = ```
+				
+				UNION(
+				    ROW("Table Name", "QCOM_Itemwise_Sales","Responsible Person","Yash", "Max Date", MAX(QCOM_Itemwise_Sales[Sales Date])),
+				    ROW("Table Name", "RETAIL_Monthly_Target","Responsible Person","Mithun", "Max Date", MAX(RETAIL_Monthly_Target[Date_Month_Year])),
+				    ROW("Table Name", "QCOM_Availability_Replication_SellersApp","Responsible Person","Yash", "Max Date", MAX(QCOM_Availability_Replication_SellersApp[date])),
+				    ROW("Table Name", "All_Online_Spend_Sales","Responsible Person","Yash", "Max Date", MAX(All_Online_Spends_Sales[Date/Month])),
+				    ROW("Table Name", "RETAIL_Itemwise_Sales_HC_HS","Responsible Person","Mithun", "Max Date", MAX(RETAIL_Itemwise_Sales[SALEDATE])),
+				    ROW("Table Name", "RETAIL_Itemwise_Sales_Reliance","Responsible Person","Mithun", "Max Date", MAX(RETAIL_Itemwise_Sales_Reliance[SALEDATE])),
+				    ROW("Table Name", "RETAIL_RTV_HomeCenter","Responsible Person","Mithun", "Max Date", MAX(RETAIL_RTV_HomeCentre[Date])),
+				    ROW("Table Name", "RETAIL_RTV_ShopperStop","Responsible Person","Mithun", "Max Date", MAX(RETAIL_RTV_ShoppersStop[Date])),
+				    ROW("Table Name", "QCOM_PO_SellersApp","Responsible Person","Yash", "Max Date", MAX(QCOM_PO_SellersApp[Initiation Date])),
+				    ROW("Table Name", "QCOM_Visibility_SellersApp","Responsible Person","Yash", "Max Date", MAX(QCOM_Visibility_SellersApp[Date])),
+				    ROW("Table Name", "RETAIL_HomeCenter_Actual_MDQ","Responsible Person","Mithun", "Max Date", MAX(RETAIL_HomeCenter_Actual_MDQ[Date])),
+				    ROW("Table Name", "RETAIL_ShoppersStop_Actual_MDQ","Responsible Person","Mithun", "Max Date", MAX(RETAIL_ShoppersStop_Actual_MDQ[Date])),
+				    ROW("Table Name", "ECOM_Itemwise_Sales","Responsible Person","Angad", "Max Date", MAX(ECOM_Itemwise_Sales[Date])),
+				     ROW("Table Name", "RETAIL_Checklist_Analysis","Responsible Person","Mithun", "Max Date", MAX(RETAIL_Checklist_Analysis[Date])),
+				     ROW("Table Name", "Retail_PO","Responsible Person","Mithun", "Max Date", MAX(RETAIL_PO[ORIG_APPROVAL_DATE])),
+				      ROW("Table Name", "Retail_Staff_Detailed","Responsible Person","Mithun", "Max Date", MAX(RETAIL_Staff_Rating_Detailed[Date])),
+				      ROW("Table Name", "Qcom_NPD","Responsible Person","Yash", "Max Date", MAX(Qcom_NPD_Listings[Date (Month Year (MM/DD/YYYY))]))    
+				    )
+				```
+
+	annotation PBI_Id = 7cb7dff1adc24428a3f9712a2043afab
+

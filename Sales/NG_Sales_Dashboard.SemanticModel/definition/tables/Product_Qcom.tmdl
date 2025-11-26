@@ -1,0 +1,54 @@
+table Product_Qcom
+	lineageTag: 4f9c1dcd-2e5f-4aa1-b355-46e5219df49d
+
+	column Product_ID
+		dataType: string
+		lineageTag: cd3fec6a-ccaa-4d99-8f7c-588d6c82c708
+		summarizeBy: none
+		sourceColumn: Product_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Fixed_Product_Name
+		dataType: string
+		lineageTag: bb4b8938-21b2-4fd0-8f83-902ef3a7befb
+		summarizeBy: none
+		sourceColumn: Fixed_Product_Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Source
+		dataType: string
+		lineageTag: a8e8fb09-ec6b-4bb3-9500-d5479e7a6848
+		summarizeBy: none
+		sourceColumn: Source
+
+		annotation SummarizationSetBy = Automatic
+
+	column Category
+		dataType: string
+		lineageTag: aeb3a998-d66d-411b-8819-9331f5564a15
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Product_Qcom = m
+		mode: import
+		source =
+				let
+				    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+				    #"Dim_Products_Table xlsx" = Source{[Name="Dim_Products_Table.xlsx"]}[Content],
+				    #"Imported Excel Workbook" = Excel.Workbook(#"Dim_Products_Table xlsx"),
+				    Qcom_Sheet = #"Imported Excel Workbook"{[Item="Qcom",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Qcom_Sheet, [PromoteAllScalars=true]),
+				    #"Removed Other Columns" = Table.SelectColumns(#"Promoted Headers",{"Product_ID", "Fixed_Product_Name", "Category"}),
+				    #"Added Custom" = Table.AddColumn(#"Removed Other Columns", "Source", each "Qcom"),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Added Custom",{{"Product_ID", type text}, {"Source", type text}})
+				in
+				    #"Changed Type1"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,19 @@
+relationship 99186bf8-555d-4939-bb84-d4ba838d48c6
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Date_Table.Date
+	toColumn: LocalDateTable_0518d032-6c0f-4ec1-a59b-4932581cf04e.Date
+
+relationship f74f17eb-97e2-267e-3e6e-18b1d83f0aaf
+	fromColumn: 'Inflow and Outflow-Actuals'.Date
+	toColumn: Date_Table.Date
+
+relationship c8a8f813-c1e9-45c3-bd2f-02f26a5fd5b6
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Date_Table.'End of Week'
+	toColumn: LocalDateTable_410a1e30-921a-45db-aefd-0c33a068d4bb.Date
+
+relationship 2fcd685e-359e-40b5-bd4a-1ee243090571
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'Inflow and Outflow-Actuals'.'Budget .Date'
+	toColumn: LocalDateTable_92ae22aa-23fb-4bf4-9a86-e0a8fb9823ca.Date
+

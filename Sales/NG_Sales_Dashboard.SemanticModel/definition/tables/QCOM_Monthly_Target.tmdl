@@ -1,0 +1,80 @@
+table QCOM_Monthly_Target
+	lineageTag: 1fc8f6bb-4dea-4bd5-9552-ccb2de3a1e08
+
+	column Connector_Item_Sales = QCOM_Monthly_Target[Month-Year]& "-" &QCOM_Monthly_Target[SKU Code]
+		lineageTag: 10dc37f9-a746-44fd-9b7b-13959ed563ce
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Platform
+		dataType: string
+		lineageTag: 3e642824-f585-4051-9106-d80b3cf1f6a9
+		summarizeBy: none
+		sourceColumn: Platform
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'SKU Code'
+		dataType: string
+		lineageTag: 9701bff5-758e-4823-a31a-fe44c399d079
+		summarizeBy: none
+		sourceColumn: SKU Code
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month-Year
+		dataType: string
+		lineageTag: a87c6d0d-2e8d-42bf-aa61-e21088eb5eef
+		summarizeBy: none
+		sourceColumn: Month-Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Monthly Target'
+		dataType: int64
+		formatString: 0
+		lineageTag: 8490a3a9-1df8-47a2-aadc-4b006398583d
+		summarizeBy: none
+		sourceColumn: Monthly Target
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Actual Contribution %'
+		dataType: double
+		lineageTag: 5f0fc106-151e-4a87-aa11-3d64fc6a3b78
+		summarizeBy: none
+		sourceColumn: Actual Contribution %
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition QCOM_Monthly_Target = m
+		mode: import
+		source =
+				let
+				    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+				    #"Qcom Data Structure xlsx" = Source{[Name="Qcom Data Structure.xlsx"]}[Content],
+				    #"Imported Excel Workbook" = Excel.Workbook(#"Qcom Data Structure xlsx"),
+				    #"Monthly Target data_Sheet" = #"Imported Excel Workbook"{[Item="Monthly Target data",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(#"Monthly Target data_Sheet", [PromoteAllScalars=true]),
+				    #"Unpivoted Other Columns" = Table.UnpivotOtherColumns(#"Promoted Headers", {"Platform", "SKU Code",  "Price per unit"}, "Attribute", "Value"),
+				    #"Added Custom" = Table.AddColumn(#"Unpivoted Other Columns", "Monthly Target", each [Price per unit]*[Value]),
+				    #"Removed Columns" = Table.RemoveColumns(#"Added Custom",{"Price per unit", "Value"}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Removed Columns",{{"Attribute", "Month_Year"}}),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Renamed Columns",{{"Monthly Target", Int64.Type}, {"Month_Year", type date}, {"SKU Code", type text}}),
+				    #"Added Custom1" = Table.AddColumn(#"Changed Type1", "Month-Year", each Date.ToText([Month_Year], "MMM yyyy")),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Added Custom1",{{"Month-Year", type text}}),
+				    #"Removed Columns1" = Table.RemoveColumns(#"Changed Type",{"Month_Year"}),
+				    #"Added Custom2" = Table.AddColumn(#"Removed Columns1", "Actual Contribution %", each 0),
+				    #"Changed Type2" = Table.TransformColumnTypes(#"Added Custom2",{{"Actual Contribution %", Percentage.Type}}),
+				    #"Reordered Columns" = Table.ReorderColumns(#"Changed Type2",{"Platform", "SKU Code", "Month-Year", "Monthly Target"}),
+				    #"Uppercased Text" = Table.TransformColumns(#"Reordered Columns",{{"SKU Code", Text.Upper, type text}})
+				in
+				    #"Uppercased Text"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

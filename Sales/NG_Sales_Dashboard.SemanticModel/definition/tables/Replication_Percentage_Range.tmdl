@@ -1,0 +1,54 @@
+table Replication_Percentage_Range
+	lineageTag: abcbeeae-1490-4613-9f77-c5af7bbececf
+
+	measure 'Replication_Percentage_Range Value' = SELECTEDVALUE('Replication_Percentage_Range'[Replication_Percentage_Range], 0)
+		formatString: 0
+		lineageTag: 7ff9ba8d-cc85-4142-b03b-12e208976409
+
+	measure Selected_Replication_Percentage = ```
+			
+			VAR SelectedMin = MIN(Replication_Percentage_Range[Replication_Percentage_Range])
+			VAR SelectedMax = MAX(Replication_Percentage_Range[Replication_Percentage_Range])
+			RETURN SelectedMin & " - " & SelectedMax
+			
+			```
+		lineageTag: d0848ab9-351c-4224-b0fa-5080e7b161fd
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Support_Replicationforsorting = ```
+			
+			VAR ReplicationValue = [Replication %]*100
+			VAR MinValue = MIN(Replication_Percentage_Range[Replication_Percentage_Range])
+			VAR MaxValue = MAX(Replication_Percentage_Range[Replication_Percentage_Range])
+			 
+			RETURN
+			IF(
+			    ReplicationValue >= MinValue && ReplicationValue <= MaxValue,
+			    FORMAT(ReplicationValue / 100, "0%"),
+			    BLANK()
+			)
+			```
+		lineageTag: a052a1c9-df5e-47a0-aaf1-178c586b26f5
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Replication_Percentage_Range
+		formatString: 0
+		lineageTag: 1a055c24-3479-4282-9293-b2e23401a296
+		summarizeBy: none
+		sourceColumn: [Value]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+		annotation SummarizationSetBy = User
+
+	partition Replication_Percentage_Range = calculated
+		mode: import
+		source = GENERATESERIES(0, 100, 1)
+
+	annotation PBI_Id = e68a6d6c609a479baad8c451a8c0ee52
+

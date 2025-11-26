@@ -1,0 +1,49 @@
+table RETAIL_Staff_Average
+	lineageTag: 5e5e1c41-0a02-4bfb-9676-f2ad440d2138
+
+	column 'Average Rating'
+		dataType: double
+		lineageTag: 310722e4-3d4d-4b2d-8505-cdc5c8d3a208
+		summarizeBy: sum
+		sourceColumn: Average Rating
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Store_Number
+		dataType: string
+		lineageTag: 5a1b6504-18f6-47b1-82f3-181d1f68cdfc
+		summarizeBy: none
+		sourceColumn: Store_Number
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Store Short Name'
+		dataType: string
+		lineageTag: 1733acb0-31f3-4f15-8e32-234875f4be43
+		summarizeBy: none
+		sourceColumn: Store Short Name
+
+		annotation SummarizationSetBy = Automatic
+
+	partition RETAIL_Staff_Average = m
+		mode: import
+		source =
+				let
+				    Source = RETAIL_Staff_Rating_Detailed,
+				    #"Removed Other Columns" = Table.SelectColumns(Source,{"Store Name", "Date", "Rating_Value"}),
+				    #"Grouped Rows" = Table.Group(#"Removed Other Columns", {"Store Name"}, {{"Average Rating", each List.Average([Rating_Value]), type nullable number}}),
+				    #"Removed Duplicates" = Table.Distinct(#"Grouped Rows"),
+				    #"Merged Queries" = Table.NestedJoin(#"Removed Duplicates", {"Store Name"}, #"RETAIL_Store_Dim_Region and Location", {"Location_Short"}, "RETAIL_Store_Dim_Region and Location", JoinKind.LeftOuter),
+				    #"Expanded RETAIL_Store_Dim_Region and Location" = Table.ExpandTableColumn(#"Merged Queries", "RETAIL_Store_Dim_Region and Location", {"LOC_NUM"}, {"RETAIL_Store_Dim_Region and Location.LOC_NUM"}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Expanded RETAIL_Store_Dim_Region and Location",{{"RETAIL_Store_Dim_Region and Location.LOC_NUM", "Store_Number"}, {"Store Name", "Store Short Name"}}),
+				    #"Reordered Columns" = Table.ReorderColumns(#"Renamed Columns",{"Store_Number", "Store Short Name", "Average Rating"}),
+				    #"Filtered Rows1" = Table.SelectRows(#"Reordered Columns", each [Store_Number] <> null and [Store_Number] <> "")
+				in
+				    #"Filtered Rows1"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,69 @@
+table Qcom_NPD_Listings
+	lineageTag: e5da98a2-90fe-4dd2-8e09-406b5e3ea2f7
+
+	column 'Date (Month Year (MM/DD/YYYY))'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: d72b6c23-dc51-48b8-969a-7634e92cbb85
+		summarizeBy: none
+		sourceColumn: Date (Month Year (MM/DD/YYYY))
+
+		variation Variation
+			isDefault
+			relationship: c2f80fe6-51e2-4ac9-89f1-ff539723199c
+			defaultHierarchy: LocalDateTable_2c9d8b6e-5508-435c-bb99-fe1f76226161.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'NPD SKU ID'
+		dataType: string
+		lineageTag: 71ab9731-b31a-4b2a-ae6a-c7f073e73ee1
+		summarizeBy: none
+		sourceColumn: NPD SKU ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Listing
+		dataType: string
+		lineageTag: 6cd1e5ea-23f2-4354-986a-3879a67cb427
+		summarizeBy: none
+		sourceColumn: Listing
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthYear =
+			FORMAT (
+			    Qcom_NPD_Listings[Date (Month Year (MM/DD/YYYY))],
+			    "MMM YYYY"
+			)
+		lineageTag: dd4d59de-5e6a-45e1-bef7-f3bee46574ea
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Connector_NPD = Qcom_NPD_Listings[MonthYear] & "-" &Qcom_NPD_Listings[NPD SKU ID]
+		lineageTag: ce4e69e5-d4a1-45c7-9e87-64fbf8996670
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Qcom_NPD_Listings = m
+		mode: import
+		source =
+				let
+				    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+				    #"Qcom Data Structure xlsx" = Source{[Name="Qcom Data Structure.xlsx"]}[Content],
+				    #"Imported Excel Workbook" = Excel.Workbook(#"Qcom Data Structure xlsx"),
+				    #"NPD Items_Sheet" = #"Imported Excel Workbook"{[Item="NPD Items",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(#"NPD Items_Sheet", [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Date (Month Year (MM/DD/YYYY))", type date}}),
+				    #"Uppercased Text" = Table.TransformColumns(#"Changed Type",{{"NPD SKU ID", Text.Upper, type text}})
+				in
+				    #"Uppercased Text"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

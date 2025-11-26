@@ -1,0 +1,823 @@
+table Inventory
+	lineageTag: 882e5bd6-6ced-4142-af14-8e46b5a16fc5
+
+	measure LatestAsOfDateInContext = ```
+			
+			CALCULATE(
+			    MAX(Inventory[As on date]),
+			    ALLSELECTED(Inventory)    -- keeps slicer selection (month/week) but ignores row-level nuances
+			)
+			
+			```
+		lineageTag: 989a852a-1b97-4fa3-a674-cba17ab9fe32
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'open Qty (latest)' = ```
+			
+			CALCULATE(
+			    SUM('Inventory'[Sum of Closing Qty]),
+			    'Inventory'[Is_Latest Date In Month] = 1  
+			)
+			
+			```
+		lineageTag: 28c974f3-c61b-4a7d-9f7c-7e979d09fdaa
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Inventory close Qty (latest)' = ```
+			
+			// CALCULATE(
+			//     SUM('inventory'[Sum of Closing Qty]),
+			//     DATEADD(
+			//         VALUES('Inventory'[As on date]),
+			//         -7,
+			//         DAY
+			//     ) 
+			// )
+			
+			VAR LatestDate =
+			    CALCULATE(
+			        MAX('Inventory'[As on date]),
+			        ALL('Inventory')
+			    )
+			VAR PrevDate =
+			    CALCULATE(
+			        MAX('Inventory'[As on date]),
+			        FILTER(
+			            ALL('Inventory'),
+			            'Inventory'[As on date] < LatestDate
+			        )
+			    )
+			RETURN 
+			CALCULATE(
+			    SUM('Inventory'[Sum of Closing Qty]),
+			    FILTER(
+			        ALL('Inventory'),
+			        'Inventory'[As on date] = PrevDate
+			    )
+			)
+			```
+		lineageTag: 8648e729-8f13-4909-9129-d142e6a0e031
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Days of Cover(open qty)' = ```
+			
+			VAR TotalClosingQty = SUM(Inventory[Sum of Closing Qty])
+			VAR TotalConsumptionM_Plus_1 =
+			    CALCULATE(
+			        SUM('inventory'[Projected Consumption M+1]),
+			        'Inventory'[Is_Latest Date In Month] = 1 
+			    )
+			RETURN
+			    IF(
+			        TotalConsumptionM_Plus_1 <> 0,
+			        DIVIDE( TotalClosingQty, TotalConsumptionM_Plus_1 ),
+			        BLANK()
+			    )
+			
+			```
+		lineageTag: 01b90fbf-8723-4cc6-ad9b-295d609d3387
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Days of Cover (Close Qty)' = ```
+			
+			VAR Totalopeningqty = SUM(Inventory[Opening Qty])
+			VAR TotalConsumptionM_Plus_1 =
+			    CALCULATE(
+			        SUM('inventory'[Projected Consumption M+1])
+			        // ,'Inventory'[Is_Latest Date In Month] = 1 
+			    )
+			RETURN
+			    IF(
+			        TotalConsumptionM_Plus_1 <> 0,
+			        DIVIDE( Totalopeningqty, TotalConsumptionM_Plus_1 ),
+			        BLANK()
+			    )
+			
+			```
+		lineageTag: ed1fa1dc-dfc1-454b-94a8-49fcd6c27126
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Turnover Ratio' = ```
+			
+			VAR TotalConsumptionQty = SUM(Inventory[Consumption in last 90 Days])
+			VAR ClosingValue = SUM(Inventory[Sum of Closing Value])
+			VAR ClosingQty = SUM(Inventory[Sum of Closing Qty])
+			VAR OpeningValue = SUM(Inventory[Opening Value])
+			
+			VAR AverageInventoryValue = 
+			    DIVIDE(
+			        OpeningValue + ClosingValue, 
+			        2, 
+			        BLANK() // Return BLANK if divisor is 0
+			    )
+			
+			VAR CurrentUnitValue = 
+			    DIVIDE(
+			        ClosingValue, 
+			        ClosingQty, 
+			        BLANK() // Return BLANK if divisor is 0
+			    )
+			
+			VAR EstimatedConsumptionValue = TotalConsumptionQty * CurrentUnitValue
+			
+			RETURN
+			    IF(
+			        NOT ISBLANK(AverageInventoryValue) && AverageInventoryValue <> 0,
+			        DIVIDE(EstimatedConsumptionValue, AverageInventoryValue),
+			        BLANK()
+			    )
+			```
+		lineageTag: 58128434-50df-484f-bc69-9a809a4cd9ad
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'COGS close Value' =
+			
+			CALCULATE(
+			    SUM('Inventory'[Sum of Closing Value]),
+			    DATEADD(
+			        VALUES('Inventory'[As on date]),
+			        -7,
+			        DAY
+			    )
+			)
+		lineageTag: 998fdd36-c6f8-45d3-9528-7b0f146a1056
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'COGS open Value' =
+			
+			CALCULATE(
+			    SUM('Inventory'[Sum of Closing Value]),
+			    'Inventory'[Is_Latest Date In Month] = 1
+			)
+		lineageTag: 6ee35657-bb7e-4d0f-87e9-1208818fbb2b
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'DAC(Raw material)' = ```
+			
+			 CALCULATE(
+			SUM(Inventory[Consumption in last 90 Days]),
+			Inventory[Item Category] = "Raw Material")
+			```
+		lineageTag: df0a5f17-b47d-4c2f-8374-33b15807edf3
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'DRR(Finished goods)' = ```
+			
+			 CALCULATE(
+			SUM(Inventory[Consumption in last 90 Days]),
+			Inventory[Item Category] = "Finished Good")
+			```
+		lineageTag: 47fe02aa-e830-40a3-9cb1-4b7e2adbc461
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'COGS %' = ```
+			
+			DIVIDE(
+			    SUM(Inventory[Sum of Closing Value]),
+			    CALCULATE(
+			        SUM(Inventory[Sum of Closing Value]),
+			        ALL(Inventory)   
+			    )
+			)
+			
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: e68a985c-5ec4-4131-ac19-08e0f2339d6f
+
+	measure 'Max Date in Filter Context' = ```
+			
+			    MAX('Inventory'[As on date])
+			```
+		lineageTag: 8f10383f-7c45-4db4-9c52-b10508d3e6c8
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Close Qty' = SUM(Inventory[Sum of Closing Qty])
+		lineageTag: 9871b761-0ce2-49a0-83ad-56025705aef7
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Close value' = SUM(Inventory[Sum of Closing Value])
+		lineageTag: 3971ba42-68c6-4499-ab5a-2cacfb9ba3b2
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'open value (latest)' = ```
+			
+			CALCULATE(
+			    SUM('Inventory'[Sum of Closing Value]),
+			    'Inventory'[Is_Latest Date In Month] = 1  
+			)
+			
+			```
+		lineageTag: 22d884bd-b374-4aab-b765-3c184422331a
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Inventory close value (latest)' =
+			
+			// CALCULATE(
+			//     SUM('Inventory'[Sum of Closing Value]),
+			//     DATEADD(
+			//         VALUES('Inventory'[As on date]),
+			//         -7,
+			//         DAY
+			//     )
+			// )
+			VAR LatestDate =
+			    CALCULATE(
+			        MAX('Inventory'[As on date]),
+			        ALL('Inventory')
+			    )
+			VAR PrevDate =
+			    CALCULATE(
+			        MAX('Inventory'[As on date]),
+			        FILTER(
+			            ALL('Inventory'),
+			            'Inventory'[As on date] < LatestDate
+			        )
+			    )
+			RETURN
+			CALCULATE(
+			    SUM('Inventory'[Sum of Closing Value]),
+			    FILTER(
+			        ALL('Inventory'),
+			        'Inventory'[As on date] = PrevDate
+			    )
+			)
+		lineageTag: c0a8044e-8a73-4bf2-a6e7-e44731eda39b
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Days of Cover (Close value)' = ```
+			
+			VAR Totalopeningqty = SUM(Inventory[Opening Qty])
+			VAR TotalConsumptionM_Plus_1 =
+			    CALCULATE(
+			        SUM('inventory'[Projected Consumption M+1])
+			        // ,'Inventory'[Is_Latest Date In Month] = 1 
+			    )
+			RETURN
+			    IF(
+			        TotalConsumptionM_Plus_1 <> 0,
+			        DIVIDE( Totalopeningqty, TotalConsumptionM_Plus_1 ),
+			        BLANK()
+			    )
+			
+			```
+		lineageTag: 6b8e1021-64b1-4fe2-8968-8620ed3a0435
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure CategoryWise_Tooltip_Qty =
+			
+			VAR _Total = CALCULATE([Close Qty], REMOVEFILTERS(Inventory[Group Name]),ALLSELECTED(Inventory[Month Year], Inventory[Month_Week]))
+			RETURN
+			_Total
+		lineageTag: f0d50012-7b0d-4c61-a481-c1bd643155de
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure RegionWise_Tooltip_Qty =
+			
+			VAR _Total = CALCULATE([Close Qty], REMOVEFILTERS(Inventory[Store]),ALLSELECTED(Inventory[Month Year], Inventory[Month_Week]))
+			RETURN
+			_Total
+		lineageTag: 4753ea01-2010-4f14-ab66-6ae35182cc23
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure CategoryWise_Inventory_Tooltip_Qty =
+			
+			VAR _Total = CALCULATE([Close Qty]
+			            // ,Inventory[Item Category]="Raw Material"
+			            , REMOVEFILTERS(Inventory[Inventory Categorization])
+			            )
+			RETURN
+			_Total
+		lineageTag: 2d5098a9-1099-49ee-8e4c-d0fc4ac47a27
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure DaysCover_Qty_North = ```
+			
+			
+			VAR _Total = CALCULATE([Days of Cover (Close Qty)]            
+			            , Inventory[Store]="North"
+			            )
+			RETURN
+			_Total
+			```
+		lineageTag: 378efe88-c3ea-44bc-b2d8-c79c77b05fd7
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure DaysCover_Qty_South = ```
+			
+			
+			VAR _Total = CALCULATE([Days of Cover (Close Qty)]            
+			            , Inventory[Store]="South"
+			            )
+			RETURN
+			_Total
+			```
+		lineageTag: eac60dd5-53c1-418e-96ba-776f45511e82
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure DaysCover_Qty_West = ```
+			
+			
+			VAR _Total = CALCULATE([Days of Cover (Close Qty)]            
+			            , Inventory[Store]="West"
+			            )
+			RETURN
+			_Total
+			```
+		lineageTag: 8f77432b-19f9-4e7e-afec-817a0b2ed8c3
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure CategoryWise_Tooltip_Value =
+			
+			VAR _Total = CALCULATE([Close value], REMOVEFILTERS(Inventory[Group Name]),ALLSELECTED(Inventory[Month Year], Inventory[Month_Week]))
+			RETURN
+			_Total
+		lineageTag: 93627ceb-803f-4be9-8e08-0096e8984497
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure RegionWise_Tooltip_Value =
+			
+			VAR _Total = CALCULATE([Close value], REMOVEFILTERS(Inventory[Store]),ALLSELECTED(Inventory[Month Year], Inventory[Month_Week]))
+			RETURN
+			_Total
+		lineageTag: ae800cd8-a7a3-43c6-b66b-b35410d38df3
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure CategoryWise_Inventory_Tooltip_Value =
+			
+			VAR _Total = CALCULATE([Close value]
+			            // ,Inventory[Item Category]="Raw Material"
+			            , REMOVEFILTERS(Inventory[Inventory Categorization])
+			            )
+			RETURN
+			_Total
+		lineageTag: 2e6c0fd3-1e1e-4742-a125-e18626fb1f74
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure DaysCover_Value_North = ```
+			
+			
+			VAR _Total = CALCULATE([Days of Cover (Close value)]            
+			            , Inventory[Store]="North"
+			            )
+			RETURN
+			_Total
+			```
+		lineageTag: 7b46eed6-f3bd-4536-a4af-06bfc6305387
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure DaysCover_Value_South = ```
+			
+			
+			VAR _Total = CALCULATE([Days of Cover (Close value)]            
+			            , Inventory[Store]="South"
+			            )
+			RETURN
+			_Total
+			```
+		lineageTag: 72ffb9db-8ba2-491a-86fd-a11bbe14888d
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure DaysCover_Value_West = ```
+			
+			
+			VAR _Total = CALCULATE([Days of Cover (Close value)]            
+			            , Inventory[Store]="West"
+			            )
+			RETURN
+			_Total
+			```
+		lineageTag: 9ae6d6f3-9394-44e2-aa14-41c7d2801855
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Latest Refresh date (AsOnDate)' =
+			
+			Var _Latest = CALCULATE(MAX(Inventory[As on date]),REMOVEFILTERS(Inventory))
+			RETURN
+			"Latest Refresh Date : "&_Latest
+		lineageTag: 1099da7d-3095-47a0-89b4-d095d6dcce32
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'column width' = REPT("0",10)
+		lineageTag: 25f06ad1-3700-424a-9a02-6c1bfcafee2c
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Prev Month Closing' =
+			
+			Var Latest_Prev_Month =
+			CALCULATE(
+			    MAX(Inventory[As on date]),
+			    FILTER(
+			        ALL('Inventory'),
+			        MONTH(Inventory[As on date]) = MONTH(TODAY()) - 1 &&
+			        YEAR(Inventory[As on date]) = YEAR(TODAY())
+			    )
+			)
+			RETURN
+			CALCULATE(
+			    SUM('Inventory'[Sum of Closing Qty]),
+			    FILTER(
+			        ALL('Inventory'),
+			        'Inventory'[As on date] = Latest_Prev_Month
+			    )
+			)
+		lineageTag: ef20421d-d52d-46b9-b22b-14449f772089
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Current YTD Opening' = ```
+			
+			VAR CurrentYear = YEAR(TODAY())
+			VAR TargetYear =
+			    IF(MONTH(TODAY()) >= 4, CurrentYear, CurrentYear - 1)
+			Var LastFinDate = 
+			CALCULATE(
+			    MAX(Inventory[As on date]),
+			    FILTER(
+			        ALL(Inventory),
+			        MONTH(Inventory[As on date]) = 3 &&
+			        YEAR(Inventory[As on date]) = TargetYear
+			    )
+			)
+			RETURN
+			CALCULATE(
+			    SUM('Inventory'[Sum of Closing Qty]),
+			    FILTER(
+			        ALL('Inventory'),
+			        'Inventory'[As on date] = LastFinDate
+			    )
+			)
+			```
+		lineageTag: 0b9de98d-7f94-4883-976e-51fc73f7aa2b
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'As on date'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 80faaa67-41c6-405c-b1ab-6ebc17b22cdb
+		summarizeBy: none
+		sourceColumn: As on date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Store
+		dataType: string
+		lineageTag: 6ab6d21b-af2d-4160-98e4-b56976da8344
+		summarizeBy: none
+		sourceColumn: Store
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Item Code'
+		dataType: string
+		lineageTag: 54c53cef-52f2-4c2b-9a3a-f4f9a4f8c370
+		summarizeBy: none
+		sourceColumn: Item Code
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Item Name'
+		dataType: string
+		lineageTag: 5ec90f2a-0a5a-4982-80d4-048eb77000fa
+		summarizeBy: none
+		sourceColumn: Item Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Item Category'
+		dataType: string
+		lineageTag: e232dfc4-baf4-4194-bd16-c80f18fdba40
+		summarizeBy: none
+		sourceColumn: Item Category
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Group Name'
+		dataType: string
+		lineageTag: 7b7d73b3-2c21-4ccc-81e0-f87143687888
+		summarizeBy: none
+		sourceColumn: Group Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Sum of Closing Qty'
+		dataType: int64
+		formatString: 0
+		lineageTag: 02575313-ce0d-4321-8aba-a38584f5cad7
+		summarizeBy: sum
+		sourceColumn: Sum of Closing Qty
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Sum of Closing Value'
+		dataType: double
+		lineageTag: 7411f895-6d2a-4507-ac9b-06a514f5dfb2
+		summarizeBy: sum
+		sourceColumn: Sum of Closing Value
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Consumption in last 90 Days'
+		dataType: double
+		lineageTag: 7aae49d5-e6db-4304-9468-c45432f72f97
+		summarizeBy: sum
+		sourceColumn: Consumption in last 90 Days
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Projected Consumption M+1'
+		dataType: double
+		lineageTag: ab325d57-086a-4cf7-9a9f-82ff877aff21
+		summarizeBy: sum
+		sourceColumn: Projected Consumption M+1
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Opening Qty' = ```
+			
+			VAR CurrentDate = Inventory[As on date]
+			VAR ThisItem = Inventory[Item Name]
+			VAR PrevDate =
+			    CALCULATE(
+			        MAX(Inventory[As on date]),
+			        FILTER(
+			            Inventory,
+			            Inventory[Item Name] = ThisItem
+			            && Inventory[As on date] < CurrentDate
+			        )
+			    )
+			RETURN
+			IF (
+			    ISBLANK(PrevDate),
+			    BLANK(),
+			    CALCULATE(
+			        MAX(Inventory[Sum of Closing Qty]),
+			        FILTER(
+			            Inventory,
+			            Inventory[Item Name] = ThisItem
+			            && Inventory[As on date] = PrevDate
+			        )
+			    )
+			)
+			
+			```
+		formatString: 0
+		lineageTag: b3ce9ce3-fd77-4614-9eb0-aeb6c219099d
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Opening Value' = ```
+			
+			VAR CurrentDate = Inventory[As on date]
+			VAR ThisItem = Inventory[Item Name]
+			VAR PrevDate =
+			    CALCULATE(
+			        MAX(Inventory[As on date]),
+			        FILTER(
+			            Inventory,
+			            Inventory[Item Name] = ThisItem
+			            && Inventory[As on date] < CurrentDate
+			        )
+			    )
+			RETURN
+			IF (
+			    ISBLANK(PrevDate),
+			    BLANK(),
+			    CALCULATE(
+			        MAX(Inventory[Sum of Closing Value]),
+			        FILTER(
+			            Inventory,
+			            Inventory[Item Name] = ThisItem
+			            && Inventory[As on date] = PrevDate
+			        )
+			    )
+			)
+			
+			```
+		lineageTag: 006195be-576e-460c-b115-3b9a8c1ffc33
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Item Grouping' = ```
+			
+			SWITCH(
+			    TRUE(),
+			    Inventory[Group name] IN { "Raw Materials", "Consumables" }, "Raw Material",
+			    Inventory[Group name] = "Finished Goods", "Finished Goods",
+			    "Others"
+			)
+			
+			```
+		lineageTag: 44f1a74c-2e54-449c-abed-7eb8860d8b4f
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Inventory Categorization' =
+			
+			SWITCH(
+			    TRUE(),
+			    Inventory[Consumption in last 90 Days] = 0, "Non Moving",
+			    Inventory[Consumption in last 90 Days] > 0 && Inventory[Consumption in last 90 Days] <= 20, "Slow Moving",
+			    Inventory[Consumption in last 90 Days] > 20 && Inventory[Consumption in last 90 Days] <= 50, "Fast Moving",
+			    Inventory[Consumption in last 90 Days] > 50, "Running"
+			)
+		lineageTag: 3cf2b43b-ec85-4191-9615-f236fa00477d
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Year' = FORMAT(Inventory[As on date],"MMM-YY")
+		lineageTag: 4be59fa4-81ac-46c1-a13c-bf6c77863d1b
+		summarizeBy: none
+		sortByColumn: 'Month-Year Sort'
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Is_Latest Date In Month' = ```
+			
+			VAR MaxDate =
+			    CALCULATE(
+			        MAX('Inventory'[As on date]),
+			        ALLSELECTED('inventory'),  
+			        'Inventory'[As on date] <= TODAY()
+			    )
+			RETURN 
+			    IF (
+			        'Inventory'[As on date] = MaxDate,
+			        1,
+			        0
+			    )
+			```
+		formatString: 0
+		lineageTag: f828d0f2-d09f-4921-bef2-0f2c10de4089
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month_Week = ```
+			
+			// FORMAT(Inventory[As on date], "MMM-YY")
+			// & " - W" &
+			// INT((DAY(Inventory[As on date]) - 1) / 7) + 1
+			
+			VAR _Format = FORMAT(Inventory[As on date], "MMM-YY")
+			VAR CurrentDate = Inventory[As on date]
+			VAR FYStart =
+			    DATE(
+			        YEAR(CurrentDate) - IF(MONTH(CurrentDate) < 4, 1, 0),
+			        4,
+			        1
+			    )
+			
+			VAR FYStartMonday =
+			    FYStart - WEEKDAY(FYStart, 2) + 1
+			
+			VAR WeekNum =
+			    INT( ( CurrentDate - FYStartMonday ) / 7 ) + 1
+			VAR _Result = IF(WeekNum < 1, 1, WeekNum)
+			RETURN
+			_Format & " - W" & _Result
+			
+			```
+		lineageTag: 650775e9-a6d5-4078-93c6-12fad5ef4e17
+		summarizeBy: none
+		sortByColumn: Month_Week_No
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column Inventory_MonthNo = MONTH(Inventory[As on date])
+		formatString: 0
+		lineageTag: 7482abc0-ca53-4d65-8414-e1ec60515ff0
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month-Year Sort' = YEAR(Inventory[As on date]) * 100 + MONTH(Inventory[As on date])
+		formatString: 0
+		lineageTag: e3ac1b36-692f-480a-bc7c-105676ffd9b0
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Max Date of Each Month' =
+			
+			
+			VAR MaxDateInMonth =
+			    CALCULATE(
+			        MAX(Inventory[As on date]),
+			        FILTER(
+			            'Inventory',
+			            YEAR(Inventory[As on date]) = YEAR(EARLIER(Inventory[As on date])) &&
+			            MONTH(Inventory[As on date]) = MONTH(EARLIER(Inventory[As on date]))
+			        )
+			    )
+			RETURN
+			IF(Inventory[As on date] = MaxDateInMonth, 1, 0)
+		formatString: 0
+		lineageTag: 146af510-24b1-4e23-9162-b289d3036593
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month_Week_No = ```
+			
+			
+			
+			VAR _Format = FORMAT(Inventory[As on date], "MMM-YY")
+			VAR CurrentDate = Inventory[As on date]
+			VAR CurrentYear = YEAR(Inventory[As on date])
+			VAR FYStart =
+			    DATE(
+			        YEAR(CurrentDate) - IF(MONTH(CurrentDate) < 4, 1, 0),
+			        4,
+			        1
+			    )
+			Var _FYYear = IF(MONTH(CurrentDate) < 4, CurrentYear-1, CurrentYear)
+			
+			VAR FYStartMonday =
+			    FYStart - WEEKDAY(FYStart, 2) + 1
+			
+			VAR WeekNum =
+			    INT( ( CurrentDate - FYStartMonday ) / 7 ) + 1
+			VAR _Result = IF(WeekNum < 1, 1, WeekNum)
+			RETURN
+			_FYYear*100+_Result
+			
+			```
+		formatString: 0
+		lineageTag: db231116-b0df-41f1-a60b-3e11bb004d2b
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Inventory = m
+		mode: import
+		source =
+				let
+				    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+				    Inventory = Source{[Name="Inventory"]}[Content],
+				    #"Pan India Inventory data xlsx" = Inventory{[Name="Pan India Inventory data.xlsx"]}[Content],
+				    #"Imported Excel Workbook" = Excel.Workbook(#"Pan India Inventory data xlsx"),
+				    #"Inventory data_Sheet" = #"Imported Excel Workbook"{[Item="Inventory data",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(#"Inventory data_Sheet", [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"As on date", type text}, {"Store", type text}, {"Item Code", type text}, {"Item Name", type text}, {"Item Category", type text}, {"Group Name", type text}, {"Sum of Closing Qty", Int64.Type}, {"Sum of Closing Value", type number}, {"Consumption in last 90 Days", type number}, {"Projected Consumption M+1", type number}}),
+				    Custom1 = Table.TransformColumns(
+				   #"Changed Type",
+				    {
+				        {"As on date", each try Date.FromText(_, "en-GB") otherwise try Date.FromText(_, "en-US") otherwise null, type date}
+				    }
+				)
+				in
+				    Custom1
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

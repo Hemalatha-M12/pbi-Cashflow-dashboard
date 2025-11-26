@@ -1,0 +1,49 @@
+table Summary_Param_measure
+	lineageTag: 52799094-3b1a-4a42-99db-4630acb9c921
+
+	column Summary_Param_measure
+		lineageTag: 0f573c4f-1435-45fc-abc2-640a36631e8a
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'Summary_Param_measure Order'
+
+		relatedColumnDetails
+			groupByColumn: 'Summary_Param_measure Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Summary_Param_measure Fields'
+		isHidden
+		lineageTag: c4813684-a676-4842-8522-2e659da3b939
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'Summary_Param_measure Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Summary_Param_measure Order'
+		isHidden
+		formatString: 0
+		lineageTag: d13ed68a-bb12-4b97-96ec-f97d8ba3cf7e
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Summary_Param_measure = calculated
+		mode: import
+		source =
+				{
+				    ("Sales", NAMEOF('Ranking Option'[Rank_SKU_Sales_summary]), 0),
+				    ("Quantity", NAMEOF('Ranking Option'[Rank_SKU_Qty_summary]), 1),
+				    ("MTD Growth%", NAMEOF('Ranking Option'[Rank_SKU_MTD_Growth%_summary]), 2)
+				}
+
+	annotation PBI_Id = 3858366afa334af3b33c1f22a1b02108
+

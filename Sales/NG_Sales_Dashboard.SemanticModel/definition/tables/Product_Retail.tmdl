@@ -1,0 +1,54 @@
+table Product_Retail
+	lineageTag: 84b95194-9098-4549-b754-36091bf9f07e
+
+	column Product_ID
+		dataType: string
+		lineageTag: 4eb43ef5-e972-4b46-803a-fb53a9c85126
+		summarizeBy: none
+		sourceColumn: Product_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Fixed_Product_Name
+		dataType: string
+		lineageTag: 37e133a5-e193-4b17-aaf2-341081c15761
+		summarizeBy: none
+		sourceColumn: Fixed_Product_Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Source
+		dataType: string
+		lineageTag: 18974a38-6809-4cc9-84ed-e37b69899b89
+		summarizeBy: none
+		sourceColumn: Source
+
+		annotation SummarizationSetBy = Automatic
+
+	column Category
+		dataType: string
+		lineageTag: fa84e257-cf75-417e-8470-cea946916b48
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Product_Retail = m
+		mode: import
+		source =
+				let
+				    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+				    #"Dim_Products_Table xlsx" = Source{[Name="Dim_Products_Table.xlsx"]}[Content],
+				    #"Imported Excel Workbook" = Excel.Workbook(#"Dim_Products_Table xlsx"),
+				    Retail_Sheet = #"Imported Excel Workbook"{[Item="Retail",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Retail_Sheet, [PromoteAllScalars=true]),
+				    #"Removed Other Columns" = Table.SelectColumns(#"Promoted Headers",{"Product_ID", "Fixed_Product_Name", "Category"}),
+				    #"Added Custom" = Table.AddColumn(#"Removed Other Columns", "Source", each "Retail"),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Added Custom",{{"Product_ID", type text}, {"Fixed_Product_Name", type text}, {"Source", type text}})
+				in
+				    #"Changed Type1"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

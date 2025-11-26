@@ -1,0 +1,78 @@
+table 'ECOM_Monthly Target'
+	lineageTag: cea483ab-f093-4c5e-9bc2-c05378eaa1ad
+
+	column Connector_EcomMonthly = 'ECOM_Monthly Target'[Month-Year] & "-" & 'ECOM_Monthly Target'[ASIN]
+		lineageTag: 058834c0-3ae2-4839-bb9e-c7b49af764e5
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column ASIN
+		dataType: string
+		lineageTag: 60caf2f3-c48a-41dc-bc42-1cd18e904831
+		summarizeBy: none
+		sourceColumn: ASIN
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Item Name'
+		dataType: string
+		lineageTag: 10321add-90c0-462c-ad9a-39f934a16288
+		summarizeBy: none
+		sourceColumn: Item Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Monthly_Target
+		dataType: int64
+		formatString: 0
+		lineageTag: 1c18e1ff-e15f-4c7d-8a96-5068174b7b04
+		summarizeBy: none
+		sourceColumn: Monthly_Target
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month-Year
+		dataType: string
+		lineageTag: 360af56e-b792-44df-baa9-b516a9c7300f
+		summarizeBy: none
+		sourceColumn: Month-Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Actual Contibution %'
+		dataType: double
+		lineageTag: 42e083d3-7724-4395-a5c4-f23334a8b901
+		summarizeBy: none
+		sourceColumn: Actual Contibution %
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition 'ECOM_Monthly Target' = m
+		mode: import
+		source =
+				let
+				    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+				    #"ECom data Structure xlsx" = Source{[Name="ECom data Structure.xlsx"]}[Content],
+				    #"Imported Excel Workbook" = Excel.Workbook(#"ECom data Structure xlsx"),
+				    #"Monthly Target_Sheet" = #"Imported Excel Workbook"{[Item="Monthly Target",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(#"Monthly Target_Sheet", [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"ASIN", type text}, {"Item Name", type text}, {"Price", Int64.Type}, {"25-01-2025", Int64.Type}, {"25-02-2025", Int64.Type}, {"25-03-2025", Int64.Type}, {"25-04-2025", Int64.Type}, {"25-05-2025", Int64.Type}, {"25-06-2025", Int64.Type}, {"25-07-2025", Int64.Type}, {"25-08-2025", Int64.Type}, {"25-09-2025", Int64.Type}, {"25-10-2025", Int64.Type}, {"25-11-2025", Int64.Type}, {"25-12-2025", Int64.Type}, {"26-01-2026", Int64.Type}, {"26-02-2026", Int64.Type}, {"26-03-2026", Int64.Type}}),
+				    #"Unpivoted Other Columns" = Table.UnpivotOtherColumns(#"Changed Type", {"ASIN", "Item Name", "Price"}, "Attribute", "Value"),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Unpivoted Other Columns",{{"Attribute", type date}}),
+				    #"Added Custom" = Table.AddColumn(#"Changed Type1", "Monthly_Target", each [Value]*[Price]),
+				    #"Changed Type2" = Table.TransformColumnTypes(#"Added Custom",{{"Monthly_Target", Int64.Type}}),
+				    #"Added Custom1" = Table.AddColumn(#"Changed Type2", "Month-Year", each Date.ToText([Attribute], "MMM yyyy")),
+				    #"Changed Type3" = Table.TransformColumnTypes(#"Added Custom1",{{"Month-Year", type text}}),
+				    #"Removed Other Columns" = Table.SelectColumns(#"Changed Type3",{"ASIN", "Item Name", "Monthly_Target", "Month-Year"}),
+				    #"Added Custom2" = Table.AddColumn(#"Removed Other Columns", "Actual Contibution %", each 0),
+				    #"Changed Type4" = Table.TransformColumnTypes(#"Added Custom2",{{"Actual Contibution %", Percentage.Type}})
+				in
+				    #"Changed Type4"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

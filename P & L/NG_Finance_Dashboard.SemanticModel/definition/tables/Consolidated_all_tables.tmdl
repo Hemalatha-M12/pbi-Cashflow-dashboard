@@ -1,0 +1,1135 @@
+table Consolidated_all_tables
+	lineageTag: 2acf4363-0cb4-44c0-9873-48d97b5dd99c
+
+	measure 'Secondary sales' = COALESCE(CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Secondary Sales",FILTER(Date_Table,Date_Table[Month-Year]<=DATE(YEAR(TODAY()),MONTH(TODAY()),1))),0)
+		lineageTag: 81a6c232-60d0-4e43-b9c5-ef72d686f04b
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Gross Profit' = COALESCE(CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Gross Profits",FILTER(Date_Table,Date_Table[Month-Year]<=DATE(YEAR(TODAY()),MONTH(TODAY()),1))),0)
+		formatString: #,0
+		lineageTag: f4a1b23f-a1ff-4066-926b-32dbedb2f4fe
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Contribution Margin' = COALESCE(CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Contribution Margin"),0)
+		formatString: #,0
+		lineageTag: 332b0be3-187d-40fd-bb07-bd23d6afb565
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Sale Return' = COALESCE(CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Sales Return"),0)
+		formatString: #,0
+		lineageTag: 1d71c6ea-a607-40bb-8ae0-cce21d86bdc6
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Net Primary Sale' = COALESCE(CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Net Primary Sale",FILTER(Date_Table,Date_Table[Month-Year]<=DATE(YEAR(TODAY()),MONTH(TODAY()),1))),0)
+		formatString: #,0
+		lineageTag: 11e012a2-d512-4763-94b9-9a2b80b4a6e0
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Net Secondary sale' = COALESCE(CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Net Secondary Sales",FILTER(Date_Table,Date_Table[Month-Year]<=DATE(YEAR(TODAY()),MONTH(TODAY()),1))),0)
+		formatString: #,0
+		lineageTag: 7b964998-b468-424b-b664-824f9a5e413d
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Gross Primary Sales' = COALESCE(CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Gross primary Sales",FILTER(Date_Table,Date_Table[Month-Year]<=DATE(YEAR(TODAY()),MONTH(TODAY()),1))),0)
+		lineageTag: 870a0877-4b5a-40d6-9285-2e3625eacb6e
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total COGS' = COALESCE(CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Total COGS",FILTER(Date_Table,Date_Table[Month-Year]<=DATE(YEAR(TODAY()),MONTH(TODAY()),1))),0)
+		formatString: #,0
+		lineageTag: 02cb711f-d4ec-4452-aabf-b3f4a75e734a
+
+	measure Allocated = COALESCE(CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Allocated"),0)
+		lineageTag: 5dbeb37a-bcfa-4bc2-aef9-02fa50194531
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Specific = COALESCE(CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Specific"),0)
+		lineageTag: 74a3735f-e451-4e80-87ba-4889a0c67ad4
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure EBTDA = COALESCE(CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="EBTDA"),0)
+		formatString: #,0
+		lineageTag: 6a27bf79-9671-42d3-8571-8aca46910289
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Product Cost' = COALESCE(CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Product Cost"),0)
+		formatString: #,0
+		lineageTag: f005e34d-6e6d-43e5-b84b-f7a1e72f0a13
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Freight Inward' = COALESCE(CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Freight Inwards"),0)
+		formatString: #,0
+		lineageTag: 981dc934-fee9-442a-9e7a-36b8707bdf2f
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'GST Reversal' = COALESCE(CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="GST Reversals",FILTER(Date_Table,Date_Table[Month-Year]<=DATE(YEAR(TODAY()),MONTH(TODAY()),1))),0)
+		formatString: #,0
+		lineageTag: 2e5c8f05-2494-46a9-b757-cf8a382fdde3
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure Wages = COALESCE(CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Wages"),0)
+		formatString: 0
+		lineageTag: 42f7d70a-2b49-424a-8f9a-b047de5cd059
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure MG = COALESCE(CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="MG"),0)
+		formatString: #,0
+		lineageTag: 59187602-aa24-4cf1-8c66-6ed2a4d35024
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Freight Outwards' = COALESCE(CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Freight Outwards"),0)
+		formatString: #,0
+		lineageTag: ec370a3e-c02c-452e-a2de-d473cb3bdde7
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure Advertisement = COALESCE(CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Advertisement"),0)
+		formatString: #,0
+		lineageTag: 66a9b0a8-0151-4cbf-a183-7fca4de8916e
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Other Overheads %' =
+			
+			COALESCE(DIVIDE(CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category] IN {"Finance Cost","Marketing Expenses","Other Expenses","Professional Consultancy Expenses","Rent","Technology Expenses","Tour & Travel Expenses"}),CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Secondary Sales")),0)
+		lineageTag: 7fe0d4a7-4723-45f1-abc1-d7ccc35bb4fc
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Trade Discount/Channel Margin' = COALESCE(CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Trade Discount/Channel Margin"),0)
+		formatString: #,0
+		lineageTag: 24b16729-8142-45e1-baf2-5eb4898707c0
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Total COGS%' = ```
+			
+			COALESCE(DIVIDE( CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Total COGS",FILTER(Date_Table,Date_Table[Month-Year]<=DATE(YEAR(TODAY()),MONTH(TODAY()),1))),CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Secondary Sales")),0)
+			
+			```
+		formatString: #,0%;-#,0%;#,0%
+		lineageTag: 374a3e28-2eee-41cf-88ad-687ec30fe51e
+
+	measure 'Store Discount/Cash Discount' = COALESCE(CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Store Discount/Cash Discount"),0)
+		formatString: #,0
+		lineageTag: ba624aae-6ad2-4d32-b145-33611bb5f634
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Provision for Unsold Inventory' = COALESCE(CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Provision for Unsold Inventory"),0)
+		formatString: #,0
+		lineageTag: 850ec48d-309b-4539-8d27-ab642c1550d0
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Primary Sales after Provision' = COALESCE(CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Primary Sales after Provision",FILTER(Date_Table,Date_Table[Month-Year]<=DATE(YEAR(TODAY()),MONTH(TODAY()),1))),0)
+		formatString: #,0
+		lineageTag: 83206c50-f20e-4504-93ac-7fadc45166c1
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Gross Profit %' =
+			
+			Var _Divide = COALESCE(DIVIDE(CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Gross Profits",FILTER(Date_Table,Date_Table[Month-Year]<=DATE(YEAR(TODAY()),MONTH(TODAY()),1))),CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Secondary Sales")
+			),0)
+			RETURN
+			_Divide
+		lineageTag: b0268277-f421-412a-89d5-49ba843ddd13
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Contribution Margin%' = ```
+			
+			COALESCE(DIVIDE(CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Contribution Margin",FILTER(Date_Table,Date_Table[Month-Year]<=DATE(YEAR(TODAY()),MONTH(TODAY()),1))),CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Secondary Sales")),0)
+			
+			```
+		formatString: #,0%;-#,0%;#,0%
+		lineageTag: e1065e15-7934-4f7e-9922-57dce1e6b9d9
+
+	measure EBTDA% = ```
+			
+			COALESCE(DIVIDE(CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="EBTDA"),CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Secondary Sales")),0)
+			
+			```
+		formatString: #,0%;-#,0%;#,0%
+		lineageTag: 6a0c8ab2-8895-48d5-a19a-c65fa19fd3a7
+
+	measure 'Total S & D' = COALESCE(CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Total S&D"),0)
+		formatString: #,0
+		lineageTag: f96390c4-e03c-4d4d-978f-20322122c907
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Total Value' = COALESCE(SUM(Consolidated_all_tables[Value]),0)
+		formatString: #,0
+		lineageTag: 0b8c3cd0-51a7-4fdb-bd74-b129cc60c8d9
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Product Cost %' = ```
+			
+			COALESCE(DIVIDE(CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Product Cost",FILTER(Date_Table,Date_Table[Month-Year]<=DATE(YEAR(TODAY()),MONTH(TODAY()),1))),CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Secondary Sales")),0)
+			
+			```
+		formatString: 0%;-0%;0%
+		lineageTag: 177431a3-b2a6-4a7f-b6d1-85eb03c4cbdd
+
+	measure 'Freight Inward %' = ```
+			
+			 COALESCE(DIVIDE(CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Freight Inwards",FILTER(Date_Table,Date_Table[Month-Year]<=DATE(YEAR(TODAY()),MONTH(TODAY()),1))),CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Secondary Sales")),0)
+			
+			
+			```
+		formatString: #,0%;-#,0%;#,0%
+		lineageTag: 8cf20688-f3f0-457d-9e5c-52b7bf41f4ae
+
+	measure 'GST Reversal %' = ```
+			
+			 COALESCE(DIVIDE(CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="GST Reversals",FILTER(Date_Table,Date_Table[Month-Year]<=DATE(YEAR(TODAY()),MONTH(TODAY()),1))),CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Secondary Sales")),0)
+			
+			```
+		formatString: #,0%;-#,0%;#,0%
+		lineageTag: 258e30ab-8cb9-49e2-a8d7-fe18bcadcecc
+
+	measure 'Wages %' = ```
+			
+			COALESCE( DIVIDE(CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Wages",FILTER(Date_Table,Date_Table[Month-Year]<=DATE(YEAR(TODAY()),MONTH(TODAY()),1))),CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Secondary Sales")),0)
+			
+			```
+		formatString: #,0%;-#,0%;#,0%
+		lineageTag: 4eead7bb-868d-41ce-8903-d0321ac5176d
+
+	measure 'MG %' = ```
+			
+			COALESCE(DIVIDE(CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="MG",FILTER(Date_Table,Date_Table[Month-Year]<=DATE(YEAR(TODAY()),MONTH(TODAY()),1))),CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Secondary Sales")),0)
+			
+			```
+		formatString: #,0%;-#,0%;#,0%
+		lineageTag: 00e996a3-11d1-432c-b282-8311c308c0de
+
+	measure 'Freight Outwards %' = ```
+			
+			COALESCE(DIVIDE(CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Freight Outwards",FILTER(Date_Table,Date_Table[Month-Year]<=DATE(YEAR(TODAY()),MONTH(TODAY()),1))),CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Secondary Sales")),0)
+			
+			```
+		formatString: #,0%;-#,0%;#,0%
+		lineageTag: 71c10d7b-ecab-4882-880d-5b2ba5b8bfb5
+
+	measure 'Advertisement %' = ```
+			
+			COALESCE(DIVIDE(CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Advertisement",FILTER(Date_Table,Date_Table[Month-Year]<=DATE(YEAR(TODAY()),MONTH(TODAY()),1))),CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Secondary Sales")),0)
+			
+			```
+		formatString: #,0%;-#,0%;#,0%
+		lineageTag: acc20cfe-d493-4a70-92a1-4a71f0f60d25
+
+	measure 'Total S & D %' = ```
+			
+			COALESCE(DIVIDE(CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Total S&D"),CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Secondary Sales")),0)
+			
+			
+			```
+		formatString: #,0%;-#,0%;#,0%
+		lineageTag: da585700-1b05-4d58-9b77-61025c562686
+
+	measure 'CM Avg by Channel' =
+			
+			CALCULATE(DIVIDE(
+			    [Contribution Margin]
+			    ,DISTINCTCOUNT(Consolidated_all_tables[Channels])
+			    ),FILTER(Date_Table,Date_Table[Month-Year]<=DATE(YEAR(TODAY()),MONTH(TODAY()),1)))
+		lineageTag: 63a915f6-545d-4468-8b9d-892eb9ecbcc3
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'CM% Avg by Channel' =
+			
+			DIVIDE(
+			    [Contribution Margin%]
+			    ,DISTINCTCOUNT(Consolidated_all_tables[Channels]))
+		lineageTag: 863a958e-969b-45c6-a8d4-6c908ff204a8
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Overheads' = COALESCE(CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Total Overheads"),0)
+		formatString: #,0
+		lineageTag: ce22cc99-0497-41d7-a17c-dc857c3bf8ce
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Total Overheads %' = ```
+			
+			COALESCE(DIVIDE(CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Total Overheads",FILTER(Date_Table,Date_Table[Month-Year]<=DATE(YEAR(TODAY()),MONTH(TODAY()),1))),CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Secondary Sales")),0)
+			
+			```
+		formatString: #,0%;-#,0%;#,0%
+		lineageTag: 4ca19b15-b316-4ac1-8b01-47c9cd94fcec
+
+	measure Sales = BLANK()
+		lineageTag: feb2cb99-801d-45eb-a50f-d41d8debf5b4
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure COGS = BLANK()
+		lineageTag: 38d52e1e-261b-4508-9855-0f219a9e39d3
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Gross Profit1' = BLANK()
+		lineageTag: 367ccb47-4ff9-48fd-a479-47646309091f
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Sales & Distribution' = BLANK()
+		lineageTag: 11ef3bf5-0e28-46ad-ad6f-7272ee668e0a
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Contribution Margin1' = BLANK()
+		lineageTag: 8427352e-e0a9-48ba-a77b-53673ee5b89f
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Overheads = BLANK()
+		lineageTag: 7945b2de-9b23-488e-b421-7765f671f9b8
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure EBTDA1 = BLANK()
+		lineageTag: 8ba97b80-6390-4a4c-ad66-6b9ab46e3942
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Salaries' = COALESCE(CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Total Salaries"),0)
+		formatString: #,0
+		lineageTag: 6a96d8df-8ab6-4cc0-af1e-3e61f51de65d
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Total Salaries%' = ```
+			
+			COALESCE(DIVIDE(CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Total Salaries",FILTER(Date_Table,Date_Table[Month-Year]<=DATE(YEAR(TODAY()),MONTH(TODAY()),1))),CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Secondary Sales")),0)
+			
+			```
+		formatString: #,0%;-#,0%;#,0%
+		lineageTag: 252f086d-966f-4c72-89f5-973f50c72879
+
+	measure 'Finance Cost' = COALESCE(CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Finance Cost"),0)
+		formatString: #,0
+		lineageTag: f34010fd-44f2-427f-8757-420e49b70539
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Finance Cost%' = ```
+			
+			COALESCE(DIVIDE(CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Finance Cost",FILTER(Date_Table,Date_Table[Month-Year]<=DATE(YEAR(TODAY()),MONTH(TODAY()),1))),CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Secondary Sales")),0)
+			
+			```
+		formatString: #,0%;-#,0%;#,0%
+		lineageTag: a09cc7b2-982c-49f8-b6bc-31457eb847cd
+
+	measure 'Marketing Expenses' = COALESCE(CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Marketing Expenses"),0)
+		formatString: #,0
+		lineageTag: a3e4d53d-de59-4a49-a937-9485f506d103
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Marketing Expenses%' = ```
+			
+			COALESCE(DIVIDE(CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Marketing Expenses",FILTER(Date_Table,Date_Table[Month-Year]<=DATE(YEAR(TODAY()),MONTH(TODAY()),1))),CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Secondary Sales")),0)
+			
+			```
+		formatString: #,0%;-#,0%;#,0%
+		lineageTag: 2ae3b933-e3b2-426a-b8ff-be411dbb088d
+
+	measure 'Other Expenses' = COALESCE(CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Other Expenses"),0)
+		formatString: #,0
+		lineageTag: 089e42fe-373e-4eb6-8897-23e9327b204a
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Other Expenses%' = ```
+			
+			COALESCE(DIVIDE(CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Other Expenses",FILTER(Date_Table,Date_Table[Month-Year]<=DATE(YEAR(TODAY()),MONTH(TODAY()),1))),CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Secondary Sales")),0)
+			
+			```
+		formatString: #,0%;-#,0%;#,0%
+		lineageTag: aed9cc2b-7a73-4e84-9b97-2342e7938aca
+
+	measure 'Professional Consultancy Expenses' = COALESCE(CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Professional Consultancy Expenses"),0)
+		formatString: #,0
+		lineageTag: 89c14068-b071-4825-9d7a-c0255515d014
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Professional Consultancy Expenses%' = ```
+			
+			COALESCE(DIVIDE(CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Professional Consultancy Expenses",FILTER(Date_Table,Date_Table[Month-Year]<=DATE(YEAR(TODAY()),MONTH(TODAY()),1))),CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Secondary Sales")),0)
+			
+			```
+		formatString: #,0%;-#,0%;#,0%
+		lineageTag: be056c59-8fc1-44b4-9362-7efdffee1691
+
+	measure 'Technology Expenses' = COALESCE(CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Technology Expenses"),0)
+		formatString: #,0
+		lineageTag: 4dd268ca-eec7-4126-9756-750279b43300
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Technology Expenses%' = ```
+			
+			COALESCE(DIVIDE(CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Technology Expenses",FILTER(Date_Table,Date_Table[Month-Year]<=DATE(YEAR(TODAY()),MONTH(TODAY()),1))),CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Secondary Sales")),0)
+			
+			```
+		formatString: #,0%;-#,0%;#,0%
+		lineageTag: 9c04c519-c372-43f7-9860-f5d2ec715d3a
+
+	measure 'Tour & Travel Expenses' = COALESCE(CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Tour & Travel Expenses"),0)
+		formatString: #,0
+		lineageTag: 1dbc8f80-4838-4fad-9473-582a459377c4
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Tour & Travel Expenses%' = ```
+			
+			COALESCE(DIVIDE(CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Tour & Travel Expenses",FILTER(Date_Table,Date_Table[Month-Year]<=DATE(YEAR(TODAY()),MONTH(TODAY()),1))),CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Secondary Sales")),0)
+			
+			```
+		formatString: #,0%;-#,0%;#,0%
+		lineageTag: 1b06bfc2-9276-4a09-8da9-34a4166008bb
+
+	measure Rent = COALESCE(CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Rent"),0)
+		formatString: #,0
+		lineageTag: a5cc9842-d844-4ee0-a6e1-a78472ed408f
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure Rent% = ```
+			
+			COALESCE(DIVIDE(CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Rent",FILTER(Date_Table,Date_Table[Month-Year]<=DATE(YEAR(TODAY()),MONTH(TODAY()),1))),CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Secondary Sales")),0)
+			
+			```
+		formatString: 0%;-0%;0%
+		lineageTag: 6976bcc0-f488-431d-b7a6-765a795e4636
+
+	measure 'Total Alternate Value' = SUM(Consolidated_all_tables[Alternate Value])
+		lineageTag: a741d796-75cb-4114-ad3e-f158cbd15afd
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Alter_COGS% = ```
+			
+			DIVIDE(CALCULATE(SUM(Consolidated_all_tables[Alternate Value]),Consolidated_all_tables[Head/Sub_category]="Total COGS"),CALCULATE(SUM(Consolidated_all_tables[Alternate Value]),Consolidated_all_tables[Head/Sub_category]="Secondary Sales"))
+			
+			```
+		formatString: 0%;-0%;0%
+		lineageTag: d42594b0-c1f4-47df-b1ff-dae9cd4b32be
+
+	measure Alter_EBTDA% = ```
+			
+			DIVIDE(CALCULATE(SUM(Consolidated_all_tables[Alternate Value]),Consolidated_all_tables[Head/Sub_category]="EBTDA",FILTER(Date_Table,Date_Table[Month-Year]<=DATE(YEAR(TODAY()),MONTH(TODAY()),1))),CALCULATE(SUM(Consolidated_all_tables[Alternate Value]),Consolidated_all_tables[Head/Sub_category]="Secondary Sales"))
+			
+			```
+		formatString: 0%;-0%;0%
+		lineageTag: 1c4efdbe-6d91-485c-a19a-06e5d4ea959a
+
+	measure 'Alter_Gross Profit %' = ```
+			
+			DIVIDE(CALCULATE(SUM(Consolidated_all_tables[Alternate Value]),Consolidated_all_tables[Head/Sub_category]="Gross Profits",FILTER(Date_Table,Date_Table[Month-Year]<=DATE(YEAR(TODAY()),MONTH(TODAY()),1))),CALCULATE(SUM(Consolidated_all_tables[Alternate Value]),Consolidated_all_tables[Head/Sub_category]="Secondary Sales"))
+			
+			```
+		formatString: 0%;-0%;0%
+		lineageTag: 3d69660a-0dde-4bf1-be8c-108dae1e45bc
+
+	measure 'Alter_Total Overheads %' = ```
+			
+			DIVIDE(CALCULATE(SUM(Consolidated_all_tables[Alternate Value]),Consolidated_all_tables[Head/Sub_category]="Total Overheads"),CALCULATE(SUM(Consolidated_all_tables[Alternate Value]),Consolidated_all_tables[Head/Sub_category]="Secondary Sales"))
+			
+			```
+		formatString: 0%;-0%;0%
+		lineageTag: 49ab352e-3bc9-49eb-abeb-35a68af5882e
+
+	measure 'Alter_Total S & D %' = ```
+			
+			DIVIDE(CALCULATE(SUM(Consolidated_all_tables[Alternate Value]),Consolidated_all_tables[Head/Sub_category]="Total S&D"),CALCULATE(SUM(Consolidated_all_tables[Alternate Value]),Consolidated_all_tables[Head/Sub_category]="Secondary Sales"))
+			
+			```
+		formatString: 0%;-0%;0%
+		lineageTag: 01da6ca5-eb9c-40e4-b9f9-b21b49f125cd
+
+	measure 'CM for B2B_Channel' = CALCULATE([Contribution Margin],Consolidated_all_tables[Channels]="B2B")
+		lineageTag: d7eb5a66-1141-44fb-80ff-eef577580d1a
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'CM for Amazon_Channel' = CALCULATE([Contribution Margin],Consolidated_all_tables[Channels]="Amazon")
+		lineageTag: 45d22c3c-94d9-445f-ac57-b85836885f92
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'CM for Zepto_Channel' = CALCULATE([Contribution Margin],Consolidated_all_tables[Channels]="Zepto")
+		lineageTag: 6010393e-eee5-4a11-9942-c14839493c31
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'CM for Retail_North_Channel' = CALCULATE([Contribution Margin],Consolidated_all_tables[Channels]="Retail North")
+		lineageTag: 9d1988eb-bdec-41a8-a274-76d8960ee7ae
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'CM for Retail_South_Channel' = CALCULATE([Contribution Margin],Consolidated_all_tables[Channels]="Retail South")
+		lineageTag: b44fed61-2db5-4d3b-b585-e29fb5e52463
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'CM for Retail_West_Channel' = CALCULATE([Contribution Margin],Consolidated_all_tables[Channels]="Retail West")
+		lineageTag: f857025e-e942-403d-89d3-d8503be81d70
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'CM for Website/Others_Channel' = CALCULATE([Contribution Margin],Consolidated_all_tables[Channels]="Website/Others")
+		lineageTag: f615f973-8dbd-4046-9a3b-4bdb2f360f0f
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'CM% for Amazon_Channel' =
+			
+			Var _Amz = CALCULATE([Contribution Margin%],Consolidated_all_tables[Channels]="Amazon")
+			RETURN
+			IF(_Amz=0,BLANK(),_Amz)
+		lineageTag: c50eb675-418b-4b5b-9c1f-c14a997d2d1e
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'CM% for B2B_Channel' =
+			
+			Var _B2B = CALCULATE([Contribution Margin%],Consolidated_all_tables[Channels]="B2B")
+			RETURN
+			IF(_B2B=0,BLANK(),_B2B)
+		lineageTag: 75517f0f-3719-4105-b2d6-e24373b328b5
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'CM% for Retail_North_Channel' =
+			
+			Var _RetailNorth = CALCULATE([Contribution Margin%],Consolidated_all_tables[Channels]="Retail North")
+			RETURN
+			IF(_RetailNorth=0,BLANK(),_RetailNorth)
+		lineageTag: 2773c469-307e-4673-9b52-f5cb49c63f03
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'CM% for Retail_South_Channel' =
+			
+			Var _RetailSouth = CALCULATE([Contribution Margin%],Consolidated_all_tables[Channels]="Retail South")
+			RETURN
+			IF(_RetailSouth=0,BLANK(),_RetailSouth)
+		lineageTag: eba06c96-acc1-4dae-bfbe-22c35ce857b6
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'CM% for Retail_West_Channel' =
+			
+			Var _RetailWest = CALCULATE([Contribution Margin%],Consolidated_all_tables[Channels]="Retail West")
+			RETURN
+			IF(_RetailWest=0,BLANK(),_RetailWest)
+		lineageTag: 449fe13f-5e70-4482-a7fc-df09b45afbc2
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'CM% for Website/Others_Channel' =
+			
+			Var _Website_Others = CALCULATE([Contribution Margin%],Consolidated_all_tables[Channels]="Website/Others")
+			RETURN
+			IF(_Website_Others=0,BLANK(),_Website_Others)
+		lineageTag: 9de86b77-654a-42e9-b318-6a1c92f5c855
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'CM% for Zepto_Channel' =
+			
+			Var _Zepto = CALCULATE([Contribution Margin%],Consolidated_all_tables[Channels]="Zepto")
+			RETURN
+			IF(_Zepto=0,BLANK(),_Zepto)
+		lineageTag: b2260f11-0aa9-4bd9-9196-dcbc625ce793
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Alter_ContributionMargin% =
+			
+			DIVIDE(CALCULATE(SUM(Consolidated_all_tables[Alternate Value]),Consolidated_all_tables[Head/Sub_category]="Contribution Margin",FILTER(Date_Table,Date_Table[Month-Year]<=DATE(YEAR(TODAY()),MONTH(TODAY()),1))),CALCULATE(SUM(Consolidated_all_tables[Alternate Value]),Consolidated_all_tables[Head/Sub_category]="Secondary Sales"))
+		lineageTag: b70e412e-a8d7-4a89-a1b4-e02560522867
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Title = "PM : Prior Month    PY : Prior Year    YTD : Year To Date"
+		lineageTag: 1eac4306-efa8-4c6b-b4fc-c81cb7f425ca
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Other Overheads' =
+			
+			CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category] IN {"Finance Cost","Marketing Expenses","Other Expenses","Professional Consultancy Expenses","Rent","Technology Expenses","Tour & Travel Expenses"})
+		lineageTag: 553bfe52-a882-4849-a934-9734505134c0
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Sales' = COALESCE(CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Secondary Sales",FILTER(Date_Table,Date_Table[Month-Year]<=DATE(YEAR(TODAY()),MONTH(TODAY()),1))),0)
+		lineageTag: 96ac83d4-e700-445f-8274-b50ac1170613
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Line_GrossProfit = IF([Gross Profit]=0,BLANK(),[Gross Profit])
+		lineageTag: 9af8d25f-8697-4d7a-9f8a-d7f443ce0170
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Line_CM for Amazon' = IF([CM for Amazon_Channel]=0,BLANK(),[CM for Amazon_Channel])
+		lineageTag: bf70fa1d-a0d5-4196-9f79-93a7677bf5e2
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Line_CM for B2B' = IF([CM for B2B_Channel]=0,BLANK(),[CM for B2B_Channel])
+		lineageTag: 1468b203-d329-4043-a785-1700da347e64
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Line_CM for RetailNorth' = IF([CM for Retail_North_Channel]=0,BLANK(),[CM for Retail_North_Channel])
+		lineageTag: daa4d552-bd70-4a7e-9bdf-9ccd7f4355e7
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Line_CM for RetailSouth' = IF([CM for Retail_South_Channel]=0,BLANK(),[CM for Retail_South_Channel])
+		lineageTag: 4400d7ca-7b5e-4f4a-8f61-99cc3af5f7f7
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Line_CM for RetailWest' = IF([CM for Retail_West_Channel]=0,BLANK(),[CM for Retail_West_Channel])
+		lineageTag: fa41bb61-15cd-45d5-8379-2133572965f9
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Line_CM for Website/Other' = IF([CM for Website/Others_Channel]=0,BLANK(),[CM for Website/Others_Channel])
+		lineageTag: ba54b7af-e598-4472-9e2b-b6e525fd190e
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Line_CM for Zepto' = IF([CM for Zepto_Channel]=0,BLANK(),[CM for Zepto_Channel])
+		lineageTag: 55f41930-3934-4deb-968b-5ddcab882dfc
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Line_Product Cost' = IF([Product Cost]=0,BLANK(),[Product Cost])
+		lineageTag: 8208ea4a-a9b7-4e07-8625-c7c51143be68
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Line_Freight Inward' = IF([Freight Inward]=0,BLANK(),[Freight Inward])
+		lineageTag: 40cbefce-98f3-4258-b31e-7e842a33a03a
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Line_Wages = IF([Wages]=0,BLANK(),[Wages])
+		lineageTag: 1932e314-c33c-4185-8b30-f31d30d95155
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Line_GST Reversal' = IF([GST Reversal]=0,BLANK(),[GST Reversal])
+		lineageTag: 9e5b643f-8884-4677-bd23-09b72dfdcfb3
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Line_Total COGS' = IF([Total COGS]=0,BLANK(),[Total COGS])
+		lineageTag: ebf59ab6-c1b1-4f86-8ee1-dc4a2d1b09ac
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Line_MG = IF([MG]=0,BLANK(),[MG])
+		lineageTag: ce6c742a-65c8-4427-a9cc-fe3f3f0539f5
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Line_Freight Outwards' = IF([Freight Outwards]=0,BLANK(),[Freight Outwards])
+		lineageTag: 15c7285d-88a2-4218-ac0e-bfb63aa8b044
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Line_Advertisement = IF([Advertisement]=0,BLANK(),[Advertisement])
+		lineageTag: a3da769f-d21a-4982-a341-1153b2275387
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Line_Total Overheads' = IF([Total Overheads]=0,BLANK(),[Total Overheads])
+		lineageTag: 43541c22-3d8a-4515-8064-008a34b5b72f
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Line_Total Salaries' = IF([Total Salaries]=0,BLANK(),[Total Salaries])
+		lineageTag: 9a98d299-2a12-46f7-8ae7-6af4017c2b2c
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Line_Finance Cost' = IF([Finance Cost]=0,BLANK(),[Finance Cost])
+		lineageTag: 8ff8a57b-db41-4b45-a3e5-8a1f42c9373d
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Line_Marketing Expenses' = IF([Marketing Expenses]=0,BLANK(),[Marketing Expenses])
+		lineageTag: 85798445-20b3-40ac-9a92-3cba9c8b8da9
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Line_Other Expenses' = IF([Other Expenses]=0,BLANK(),[Other Expenses])
+		lineageTag: c58fc2a6-dfc3-40ed-a6d6-e6c0e196b414
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Line_Professional Consultancy Expenses' = IF([Professional Consultancy Expenses]=0,BLANK(),[Professional Consultancy Expenses])
+		lineageTag: 923cc496-b08c-4063-ad35-9e4bb2faf126
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Line_Technology Expenses' = IF([Technology Expenses]=0,BLANK(),[Technology Expenses])
+		lineageTag: 65478bba-9aef-4dee-b09e-7373619322db
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Line_Tour & Travel Expenses' = IF([Tour & Travel Expenses]=0,BLANK(),[Tour & Travel Expenses])
+		lineageTag: 58f47616-c175-4d33-9582-5d1ae2de1c76
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Line_Rent = IF([Rent]=0,BLANK(),[Rent])
+		lineageTag: c8bff3cb-74f5-4beb-820c-c13b16fe6380
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Line_Sale Return' = IF([Sale Return]=0,BLANK(),[Sale Return])
+		lineageTag: 9f7ee849-1376-413c-99f5-029cd9a54bde
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Line_Secondary sales' = IF([Secondary sales]=0,BLANK(),[Secondary sales])
+		lineageTag: 42689b05-508d-4021-897b-b56add72059c
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Line_Net Secondary sale' = IF([Net Secondary sale]=0,BLANK(),[Net Secondary sale])
+		lineageTag: 72dc0bd9-2dad-4444-8923-8278efbaff3b
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Line_Gross Primary Sales' = IF([Gross Primary Sales]=0,BLANK(),[Gross Primary Sales])
+		lineageTag: d6805f9f-4110-48f5-8d49-7d8c93765ad7
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Line_Net Primary Sale' = IF([Net Primary Sale]=0,BLANK(),[Net Primary Sale])
+		lineageTag: 5026cf45-65ce-456f-9389-bd14029c0091
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Line_GrossProfit% = IF([Gross Profit %]=0,BLANK(),[Gross Profit %])
+		lineageTag: d69f0f66-9561-4670-9798-6b7f9059479b
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Line_Total COGS%' = IF([Total COGS%]=0,BLANK(),[Total COGS%])
+		lineageTag: c3fb4223-52e7-4171-a8c7-16293cc2e61b
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Line_Product Cost %' = IF([Product Cost %]=0,BLANK(),[Product Cost %])
+		lineageTag: 6812754e-7e1b-4db2-b432-137c79032b1d
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Line_Freight Inward %' = IF([Freight Inward %]=0,BLANK(),[Freight Inward %])
+		lineageTag: 9e3e3f52-ffb8-4e53-b432-a515008ebf03
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Line_Wages %' = IF([Wages %]=0,BLANK(),[Wages %])
+		lineageTag: b1b854df-8e64-42fc-9099-d37168e77baa
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Line_GST Reversal %' = IF([GST Reversal %]=0,BLANK(),[GST Reversal %])
+		lineageTag: 5ebc081d-c5f2-4513-bdc5-e57710544626
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Line_MG% = IF([MG %]=0,BLANK(),[MG %])
+		lineageTag: e9c14a71-75ae-4d35-a93c-755595b7d0f9
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Line_Freight Outwards %' = IF([Freight Outwards %]=0,BLANK(),[Freight Outwards %])
+		lineageTag: 76a9b2bf-7dfa-4d80-96e8-741e6749ff3b
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Line_Advertisement %' = IF([Advertisement %]=0,BLANK(),[Advertisement %])
+		lineageTag: f6e87c13-e300-4d28-8ca3-ce6b8e7b6cd6
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Line_Total Overheads %' = IF([Total Overheads %]=0,BLANK(),[Total Overheads %])
+		lineageTag: 102defdf-b541-4568-bd64-35bc313642eb
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Line_Rent% = IF([Rent%]=0,BLANK(),[Rent%])
+		lineageTag: 05f97f88-eec4-4b45-9589-6b8f76721bac
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Line_Total Salaries%' = IF([Total Salaries%]=0,BLANK(),[Total Salaries%])
+		lineageTag: d6e0ab1d-fe2b-4ef9-a277-0e8dfe9fde0a
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Line_Marketing Expenses%' = IF([Marketing Expenses%]=0,BLANK(),[Marketing Expenses%])
+		lineageTag: f662f148-fb3e-4570-a121-c5bae582ae5c
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Line_Other Expenses%' = IF([Other Expenses%]=0,BLANK(),[Other Expenses%])
+		lineageTag: 0584632e-4b8f-484a-a29c-ccc26e1c8d18
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Line_Professional Consultancy Expenses%' = IF([Professional Consultancy Expenses%]=0,BLANK(),[Professional Consultancy Expenses%])
+		lineageTag: cff0aa7e-f037-43ec-839f-385c0396b259
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Line_Technology Expenses%' = IF([Technology Expenses%]=0,BLANK(),[Technology Expenses%])
+		lineageTag: 3739b29e-4bca-490f-af15-be6f2569a79f
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Line_Tour & Travel Expenses%' = IF([Tour & Travel Expenses%]=0,BLANK(),[Tour & Travel Expenses%])
+		lineageTag: d4e2b31f-ee07-4b5e-94a0-cf005fbad8e2
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Line_Finance Cost%' = IF([Finance Cost%]=0,BLANK(),[Finance Cost%])
+		lineageTag: e2c0d1d5-fa04-4bb9-88cd-5307d3c112cc
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Farm Wastage' = COALESCE(CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Farm Wastages"),0)
+		lineageTag: 553ad7c2-ec8f-4e09-97bc-f7b6debf16da
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Farm Wastage %' = ```
+			
+			COALESCE(DIVIDE(CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Farm Wastages",FILTER(Date_Table,Date_Table[Month-Year]<=DATE(YEAR(TODAY()),MONTH(TODAY()),1))),CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Secondary Sales")),0)
+			
+			```
+		lineageTag: b54cded4-3550-40c1-9f2d-8a603c0f3fbe
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Line_Farm Wastages' = IF([Farm Wastage]=0,BLANK(),[Farm Wastage])
+		lineageTag: 797e7705-80fc-4e1a-a8ea-27c2d0cc0ae2
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Line_Farm Wastages %' = IF([Farm Wastage %]=0,BLANK(),[Farm Wastage %])
+		lineageTag: a0479fde-99d2-49ad-8f84-be914b9ea3c6
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Month-Year
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 64cd5723-7458-4dff-bb9f-d19139c1ec02
+		summarizeBy: none
+		sourceColumn: Month-Year
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Category_Group
+		dataType: string
+		lineageTag: 29ea37f2-918f-42f0-8beb-e224ede3d59c
+		summarizeBy: none
+		sourceColumn: Category_Group
+
+		annotation SummarizationSetBy = Automatic
+
+	column Category
+		dataType: string
+		lineageTag: 9eb4cf81-d74c-4d84-bc33-9a918b2e9a44
+		summarizeBy: none
+		sourceColumn: Category
+		sortByColumn: 'Category Orders'
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column Channels
+		dataType: string
+		lineageTag: 4cd499ce-e265-455b-ac2a-256f0cc85565
+		summarizeBy: none
+		sourceColumn: Channels
+		sortByColumn: Category
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column Connector
+		dataType: string
+		lineageTag: ec7d6100-2c89-4012-a3e2-c0eb7454aad0
+		summarizeBy: none
+		sourceColumn: Connector
+
+		annotation SummarizationSetBy = Automatic
+
+	column Head/Sub_category
+		dataType: string
+		lineageTag: 5d96dc6b-431e-44a5-9576-c2b8c380ce00
+		summarizeBy: none
+		sourceColumn: Head/Sub_category
+
+		annotation SummarizationSetBy = Automatic
+
+	column Value
+		dataType: double
+		lineageTag: eed6e5ac-c2d9-49ef-933c-1dd261d19774
+		summarizeBy: sum
+		sourceColumn: Value
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Group
+		dataType: string
+		lineageTag: a27900d0-1d3e-4154-b7f5-b6f3a30e7edc
+		summarizeBy: none
+		sourceColumn: Group
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Category Orders'
+		dataType: int64
+		formatString: 0
+		lineageTag: 5f74dc44-2829-49a7-afe0-a8239f072004
+		summarizeBy: sum
+		sourceColumn: Category Orders
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Alternate Value' = IF(Consolidated_all_tables[Group] IN {"Sales","GROSS PROFIT","EBTDA"},[Total Value],-[Total Value])
+		formatString: 0.0
+		lineageTag: 13546c5e-92fc-49c8-b77b-3d13eb4e1938
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Category - Channels' = Consolidated_all_tables[Category]&"- "&Consolidated_all_tables[Channels]
+		lineageTag: 37c3a6aa-62b6-4a81-8f56-dbf71520e043
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Consolidated_all_tables = m
+		mode: import
+		source = ```
+				let
+				    CleanNumbers = (tbl as table, cols as list) as table =>
+				        if List.IsEmpty(cols) then
+				            tbl
+				        else
+				            Table.TransformColumns(
+				                tbl,
+				                List.Transform(
+				                    cols,
+				                    each {_, (value as any) => if value = null then 0 else value, type nullable number}
+				                )
+				            ),
+				    TradeDiscountLkp = Table.Buffer(FIN_Trade_Discount_Channel_Margin),
+				    GrossPrimaryLkp = Table.Buffer(FIN_Gross_Primary_Sales),
+				    SalesReturnLkp = Table.Buffer(FIN_Sales_Return_Register),
+				    StoreDiscountLkp = Table.Buffer(FIN_OMF_MISC_Store_Discount),
+				    ProductCostLkp = Table.Buffer(FIN_Product_Cost_PnL),
+				    FreightInwardLkp = Table.Buffer(FIN_COGS_Frieght_Inward),
+				    FarmWastageLkp = Table.Buffer(Farm_Wastages),
+				    WagesLkp = Table.Buffer(FIN_COGS_Wages),
+				    MgLkp = Table.Buffer(#"FIN_OMF_MISC_MG For_S_and_D Dashboard"),
+				    FreightOutwardLkp = Table.Buffer(FIN_OMF_Frieght_Outward),
+				    AdvertisementLkp = Table.Buffer(#"FIN_OMF_MISC_Advertisement"),
+				    HrSpecificLkp = Table.Buffer(FIN_HR_Cost_Overheads_Specific),
+				    HrAllocatedLkp = Table.Buffer(FIN_HR_Cost_Overheads_Allocated),
+				    FinanceCostLkp = Table.Buffer(FIN_OMF_Other_Overheads_Finance_Cost),
+				    MarketingExpenseLkp = Table.Buffer(FIN_OMF_Other_Overheads_Marketing_Expenses),
+				    OtherExpenseLkp = Table.Buffer(FIN_OMF_Other_Overheads_Other_Expenses),
+				    ProfessionalExpenseLkp = Table.Buffer(FIN_OMF_Other_Overheads_Professional_Consultancy_Expenses),
+				    RentLkp = Table.Buffer(FIN_OMF_Other_Overheads_Rent),
+				    TechExpenseLkp = Table.Buffer(FIN_OMF_Other_Overheads_Technology_Expenses),
+				    TourTravelExpenseLkp = Table.Buffer(FIN_OMF_Other_Overheads_Tour_and_Travel),
+				    Source = Table.Combine({QCOM_Sales, ECOM_Sales, RETAIL_Sales, FIN_Sales_B2B_Website_Others}),
+				    #"Merged Queries" = Table.NestedJoin(Source, {"Channels"}, TradeDiscountLkp, {"Head"}, "FIN_Trade_Discount_Channel_Margin", JoinKind.LeftOuter),
+				    #"Expanded FIN_Trade_Discount_Channel_Margin" = Table.ExpandTableColumn(#"Merged Queries", "FIN_Trade_Discount_Channel_Margin", {"Percentage"}, {"Percentage"}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Expanded FIN_Trade_Discount_Channel_Margin",{{"Percentage", type number}}),
+				    #"Replaced Value12" = CleanNumbers(#"Changed Type", {"Total Sales", "Percentage"}),
+				    #"Added Custom" = Table.AddColumn(#"Replaced Value12", "Trade Discount", each [Total Sales] * [Percentage]),
+				    #"Reordered Columns" = Table.ReorderColumns(#"Added Custom",{"Month-Year", "Category_Group", "Category", "Channels", "Connector", "Total Sales", "Percentage", "Trade Discount"}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Reordered Columns",{{"Total Sales", "Secondary Sales"}, {"Percentage", "Trade Discount %"}, {"Trade Discount", "Trade Discount/Channel Margin"}}),
+				    #"Replaced Value1" = CleanNumbers(#"Renamed Columns", {"Secondary Sales", "Trade Discount %", "Trade Discount/Channel Margin"}),
+				    #"Added Custom1" = Table.AddColumn(#"Replaced Value1", "Net Secondary Sales", each [Secondary Sales] - [#"Trade Discount/Channel Margin"]),
+				    #"Replaced Value13" = CleanNumbers(#"Added Custom1", {"Net Secondary Sales"}),
+				    #"Merged Queries11" = Table.NestedJoin(#"Replaced Value13", {"Connector"}, GrossPrimaryLkp, {"Connector"}, "FIN_Gross_Primary_Sales", JoinKind.LeftOuter),
+				    #"Expanded FIN_Gross_Primary_Sales" = Table.ExpandTableColumn(#"Merged Queries11", "FIN_Gross_Primary_Sales", {"Gross primary Sales"}, {"Gross primary Sales"}),
+				    #"Replaced Value14" = CleanNumbers(#"Expanded FIN_Gross_Primary_Sales", {"Gross primary Sales"}),
+				    #"Merged Queries2" = Table.NestedJoin(#"Replaced Value14", {"Connector"}, SalesReturnLkp, {"Connector"}, "FIN_Sales_Return_Register", JoinKind.LeftOuter),
+				    #"Expanded FIN_Sales_Return_Register" = Table.ExpandTableColumn(#"Merged Queries2", "FIN_Sales_Return_Register", {"Total_Return_Amount"}, {"Total_Return_Amount"}),
+				    #"Replaced Value15" = CleanNumbers(#"Expanded FIN_Sales_Return_Register", {"Total_Return_Amount"}),
+				    #"Merged Queries3" = Table.NestedJoin(#"Replaced Value15", {"Connector"}, StoreDiscountLkp, {"Connector"}, "FIN_OMF_MISC_Store_Discount", JoinKind.LeftOuter),
+				    #"Expanded FIN_OMF_MISC_Store_Discount" = Table.ExpandTableColumn(#"Merged Queries3", "FIN_OMF_MISC_Store_Discount", {"Monthly Amount"}, {"Monthly Amount"}),
+				    #"Replaced Value2" = CleanNumbers(#"Expanded FIN_OMF_MISC_Store_Discount", {"Gross primary Sales", "Total_Return_Amount", "Monthly Amount"}),
+				    #"Added Custom2" = Table.AddColumn(#"Replaced Value2", "Net Primary Sale", each ([Gross primary Sales] - [Total_Return_Amount]) - [Monthly Amount]),
+				    #"Added Custom3" = Table.AddColumn(#"Added Custom2", "Provision for Unsold Inventory", each [Net Primary Sale] - [Net Secondary Sales]),
+				    #"Added Custom4" = Table.AddColumn(#"Added Custom3", "Primary Sales after Provision", each [Net Primary Sale] - [Provision for Unsold Inventory]),
+				    #"Replaced Value16" = CleanNumbers(#"Added Custom4", {"Net Primary Sale", "Provision for Unsold Inventory", "Primary Sales after Provision"}),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Replaced Value16",{{"Trade Discount/Channel Margin", type number}, {"Net Secondary Sales", type number}, {"Net Primary Sale", type number}, {"Provision for Unsold Inventory", type number}, {"Primary Sales after Provision", type number}}),
+				    #"Renamed Columns1" = Table.RenameColumns(#"Changed Type1",{{"Total_Return_Amount", "Sales Return"}, {"Monthly Amount", "Store Discount/Cash Discount"}, {"Gross primary Sales", "Gross Primary Sales"}}),
+				    #"Merged Queries1" = Table.NestedJoin(#"Renamed Columns1", {"Connector"}, ProductCostLkp, {"Connector"}, "FIN_Product_Cost", JoinKind.LeftOuter),
+				    #"Expanded FIN_Product_Cost" = Table.ExpandTableColumn(#"Merged Queries1", "FIN_Product_Cost", {"Montly Product Cost"}, {"Montly Product Cost"}),
+				    #"Replaced Value3" = CleanNumbers(#"Expanded FIN_Product_Cost", {"Montly Product Cost"}),
+				    #"Grouped Rows" = Table.Group(#"Replaced Value3", {"Month-Year"}, {{"Sum of Product cost", each List.Sum([Montly Product Cost]), type nullable number}}),
+				    #"Merged Queries12" = Table.NestedJoin(#"Grouped Rows", {"Month-Year"}, #"Replaced Value3", {"Month-Year"}, "Grouped Rows", JoinKind.RightOuter),
+				    #"Expanded Grouped Rows" = Table.ExpandTableColumn(#"Merged Queries12", "Grouped Rows", {"Category_Group", "Category", "Channels", "Connector", "Secondary Sales", "Trade Discount %", "Trade Discount/Channel Margin", "Net Secondary Sales", "Gross Primary Sales", "Sales Return", "Store Discount/Cash Discount", "Net Primary Sale", "Provision for Unsold Inventory", "Primary Sales after Provision", "Montly Product Cost"}, {"Category_Group", "Category", "Channels", "Connector", "Secondary Sales", "Trade Discount %", "Trade Discount/Channel Margin", "Net Secondary Sales", "Gross Primary Sales", "Sales Return", "Store Discount/Cash Discount", "Net Primary Sale", "Provision for Unsold Inventory", "Primary Sales after Provision", "Montly Product Cost"}),
+				    #"Added Custom12" = Table.AddColumn(#"Expanded Grouped Rows", "Product Cost %", each if [Sum of Product cost] = null or [Sum of Product cost] = 0 then 0 else [Montly Product Cost] / [Sum of Product cost]),
+				    #"Renamed Columns6" = Table.RenameColumns(#"Added Custom12",{{"Montly Product Cost", "Product Cost"}}),
+				    #"Changed Type2" = Table.TransformColumnTypes(#"Renamed Columns6",{{"Product Cost", type number}, {"Product Cost %", type number}}),
+				    #"Merged Queries4" = Table.NestedJoin(#"Changed Type2", {"Month-Year"}, FreightInwardLkp, {"Month-Year"}, "FIN_OMF_Frieght_Inward", JoinKind.LeftOuter),
+				    #"Expanded FIN_OMF_Frieght_Inward" = Table.ExpandTableColumn(#"Merged Queries4", "FIN_OMF_Frieght_Inward", {"Monthly Inward Freight Charges"}, {"Monthly Inward Freight Charges"}),
+				    #"Replaced Value4" = CleanNumbers(#"Expanded FIN_OMF_Frieght_Inward", {"Product Cost %", "Monthly Inward Freight Charges"}),
+				    #"Added Custom6" = Table.AddColumn(#"Replaced Value4", "Freight Inwards", each [Monthly Inward Freight Charges] * [#"Product Cost %"]),
+				    #"Merged Queries20" = Table.NestedJoin(#"Added Custom6", {"Month-Year"}, FarmWastageLkp, {"Month - Year"}, "Farm_Wastages", JoinKind.LeftOuter),
+				    #"Expanded Farm_Wastages" = Table.ExpandTableColumn(#"Merged Queries20", "Farm_Wastages", {"Farm Wastage"}, {"Farm_Wastage"}),
+				    #"Added Custom14" = Table.AddColumn(#"Expanded Farm_Wastages", "Farm Wastages", each [Farm_Wastage] * [#"Product Cost %"]),
+				    #"Removed Columns" = Table.RemoveColumns(#"Added Custom14",{"Monthly Inward Freight Charges", "Product Cost %", "Sum of Product cost", "Farm_Wastage"}),
+				    #"Changed Type12" = Table.TransformColumnTypes(#"Removed Columns",{{"Freight Inwards", type number}, {"Farm Wastages", type number}}),
+				    #"Replaced Value5" = CleanNumbers(#"Changed Type12", {"Freight Inwards","Farm Wastages"}),
+				    #"Added Custom7" = Table.AddColumn(#"Replaced Value5", "GST Reversals", each [Secondary Sales] * 0.04),
+				    #"Changed Type13" = Table.TransformColumnTypes(#"Added Custom7",{ {"GST Reversals", type number}}),
+				    
+				    #"Merged Queries5" = Table.NestedJoin(#"Changed Type13", {"Connector"}, WagesLkp, {"Connector"}, "FIN_Wages_COGS", JoinKind.LeftOuter),
+				    #"Expanded FIN_Wages_COGS" = Table.ExpandTableColumn(#"Merged Queries5", "FIN_Wages_COGS", {"Monthly Amount"}, {"Monthly Amount"}),
+				    #"Renamed Columns2" = Table.RenameColumns(#"Expanded FIN_Wages_COGS",{{"Monthly Amount", "Wages"}}),
+				    #"Replaced Value11" = CleanNumbers(#"Renamed Columns2", {"Wages"}),
+				    
+				    #"Changed Type3" = Table.TransformColumnTypes(#"Replaced Value11",{{"Freight Inwards", type number}, {"GST Reversals", type number}}),
+				    #"Replaced Value6" = CleanNumbers(#"Changed Type3", {"Product Cost", "Freight Inwards", "GST Reversals", "Wages"}),
+				    #"Added Custom8" = Table.AddColumn(#"Replaced Value6", "Total COGS", each [Product Cost] + [Freight Inwards] + [GST Reversals] + [Wages] + [Farm Wastages]),
+				    #"Replaced Value17" = CleanNumbers(#"Added Custom8", {"Total COGS"}),
+				    #"Changed Type14" = Table.TransformColumnTypes(#"Replaced Value17",{{"Total COGS", type number}}),
+				    
+				    #"Changed Type4" = Table.TransformColumnTypes( #"Changed Type14",{{"Total COGS", type number}}),
+				    #"Added Custom9" = Table.AddColumn(#"Changed Type4", "Gross Profits", each [Primary Sales after Provision] - [Total COGS]),
+				    #"Changed Type5" = Table.TransformColumnTypes(#"Added Custom9",{{"Gross Profits", type number}}),
+				    
+				    
+				    #"Merged Queries6" = Table.NestedJoin(#"Changed Type5", {"Connector"}, MgLkp, {"Connector"}, "FIN_OMF_MISC_MG", JoinKind.LeftOuter),
+				    #"Expanded FIN_OMF_MISC_MG" = Table.ExpandTableColumn(#"Merged Queries6", "FIN_OMF_MISC_MG", {"Monthly Amount"}, {"Monthly Amount"}),
+				    #"Replaced Value18" = CleanNumbers(#"Expanded FIN_OMF_MISC_MG", {"Monthly Amount"}),
+				    
+				    #"Merged Queries7" = Table.NestedJoin(#"Replaced Value18", {"Connector"}, FreightOutwardLkp, {"Connector"}, "FIN_OMF_Frieght_Outward", JoinKind.LeftOuter),
+				    #"Expanded FIN_OMF_Frieght_Outward" = Table.ExpandTableColumn(#"Merged Queries7", "FIN_OMF_Frieght_Outward", {"Monthly Freight Outward Charges"}, {"Monthly Freight Outward Charges"}),
+				    #"Replaced Value7" = CleanNumbers(#"Expanded FIN_OMF_Frieght_Outward", {"Monthly Freight Outward Charges"}),
+				    
+				    #"Merged Queries8" = Table.NestedJoin(#"Replaced Value7", {"Connector"}, AdvertisementLkp, {"Connector"}, "FIN_OMF_MISC_Advertisement", JoinKind.LeftOuter),
+				    #"Expanded FIN_OMF_MISC_Advertisement" = Table.ExpandTableColumn(#"Merged Queries8", "FIN_OMF_MISC_Advertisement", {"Monthly Amount"}, {"Monthly Amount.1"}),
+				    #"Replaced Value19" = CleanNumbers(#"Expanded FIN_OMF_MISC_Advertisement", {"Monthly Amount.1"}),
+				    
+				    #"Renamed Columns3" = Table.RenameColumns(#"Replaced Value19",{{"Monthly Amount", "MG"}, {"Monthly Freight Outward Charges", "Freight Outwards"}, {"Monthly Amount.1", "Advertisement"}}),
+				    #"Added Custom10" = Table.AddColumn(#"Renamed Columns3", "Total S&D", each [MG] + [Freight Outwards] + [Advertisement]),
+				    #"Changed Type15" = Table.TransformColumnTypes(#"Added Custom10",{{"Total S&D", type number}}),
+				    
+				    #"Changed Type6" = Table.TransformColumnTypes(#"Changed Type15",{{"Total S&D", type number}}),
+				    #"Replaced Val1" = CleanNumbers(#"Changed Type6", {"Total S&D"}),
+				    #"Added Custom11" = Table.AddColumn(#"Replaced Val1", "Contribution Margin", each [Gross Profits] - [#"Total S&D"]),
+				    #"Replaced Value10" = CleanNumbers(#"Added Custom11", {"Contribution Margin"}),
+				    #"Changed Type7" = Table.TransformColumnTypes(#"Replaced Value10",{{"Contribution Margin", type number}}),
+				    
+				    #"Merged Queries9" = Table.NestedJoin(#"Changed Type7", {"Connector"}, HrSpecificLkp, {"Connector"}, "FIN_HR_Cost_Overheads_Specific", JoinKind.LeftOuter),
+				    #"Expanded FIN_HR_Cost_Overheads_Specific" = Table.ExpandTableColumn(#"Merged Queries9", "FIN_HR_Cost_Overheads_Specific", {"Monthly Amount"}, {"Monthly Amount"}),
+				    #"Merged Queries10" = Table.NestedJoin(#"Expanded FIN_HR_Cost_Overheads_Specific", {"Connector"}, HrAllocatedLkp, {"Connector"}, "FIN_HR_Cost_Overheads_Allocated", JoinKind.LeftOuter),
+				    #"Expanded FIN_HR_Cost_Overheads_Allocated" = Table.ExpandTableColumn(#"Merged Queries10", "FIN_HR_Cost_Overheads_Allocated", {"Monthly Amount"}, {"FIN_HR_Cost_Overheads_Allocated.Monthly Amount"}),
+				    #"Renamed Columns4" = Table.RenameColumns(#"Expanded FIN_HR_Cost_Overheads_Allocated",{{"Monthly Amount", "Specific"}, {"FIN_HR_Cost_Overheads_Allocated.Monthly Amount", "Allocated"}}),
+				    #"Replaced Value8" = CleanNumbers(#"Renamed Columns4", {"Specific", "Allocated"}),
+				    #"Added Custom5" = Table.AddColumn(#"Replaced Value8", "Total Salaries", each [Specific] + [Allocated]),
+				    #"Changed Type16" = Table.TransformColumnTypes(#"Added Custom5",{{"Total Salaries", type number}}),
+				    
+				    #"Changed Type9" = Table.TransformColumnTypes(#"Changed Type16",{{"Total Salaries", type number}}),
+				    #"Merged Queries13" = Table.NestedJoin(#"Changed Type9", {"Connector"}, FinanceCostLkp, {"Connector"}, "FIN_OMF_Other_Overheads_Finance_Cost", JoinKind.LeftOuter),
+				    #"Expanded FIN_OMF_Other_Overheads_Finance_Cost" = Table.ExpandTableColumn(#"Merged Queries13", "FIN_OMF_Other_Overheads_Finance_Cost", {"Monthly Overheads"}, {"Finance Cost"}),
+				    #"Merged Queries14" = Table.NestedJoin(#"Expanded FIN_OMF_Other_Overheads_Finance_Cost", {"Connector"}, MarketingExpenseLkp, {"Connector"}, "FIN_OMF_Other_Overheads_Marketing_Expenses", JoinKind.LeftOuter),
+				    #"Expanded FIN_OMF_Other_Overheads_Marketing_Expenses" = Table.ExpandTableColumn(#"Merged Queries14", "FIN_OMF_Other_Overheads_Marketing_Expenses", {"Monthly Overheads"}, {"Marketing Expenses"}),
+				    #"Merged Queries15" = Table.NestedJoin(#"Expanded FIN_OMF_Other_Overheads_Marketing_Expenses", {"Connector"}, OtherExpenseLkp, {"Connector"}, "FIN_OMF_Other_Overheads_Other_Expenses", JoinKind.LeftOuter),
+				    #"Expanded FIN_OMF_Other_Overheads_Other_Expenses" = Table.ExpandTableColumn(#"Merged Queries15", "FIN_OMF_Other_Overheads_Other_Expenses", {"Monthly Overheads"}, {"Other Expenses"}),
+				    #"Merged Queries16" = Table.NestedJoin(#"Expanded FIN_OMF_Other_Overheads_Other_Expenses", {"Connector"}, ProfessionalExpenseLkp, {"Connector"}, "Professional Consultancy Expenses", JoinKind.LeftOuter),
+				    #"Expanded Professional Consultancy Expenses" = Table.ExpandTableColumn(#"Merged Queries16", "Professional Consultancy Expenses", {"Monthly Overheads"}, {"Professional Consultancy Expenses"}),
+				    #"Merged Queries17" = Table.NestedJoin(#"Expanded Professional Consultancy Expenses", {"Connector"}, RentLkp, {"Connector"}, "FIN_OMF_Other_Overheads_Rent", JoinKind.LeftOuter),
+				    #"Expanded FIN_OMF_Other_Overheads_Rent" = Table.ExpandTableColumn(#"Merged Queries17", "FIN_OMF_Other_Overheads_Rent", {"Monthly Overheads"}, {"Rent"}),
+				    #"Merged Queries18" = Table.NestedJoin(#"Expanded FIN_OMF_Other_Overheads_Rent", {"Connector"}, TechExpenseLkp, {"Connector"}, "FIN_OMF_Other_Overheads_Technology_Expenses", JoinKind.LeftOuter),
+				    #"Expanded FIN_OMF_Other_Overheads_Technology_Expenses" = Table.ExpandTableColumn(#"Merged Queries18", "FIN_OMF_Other_Overheads_Technology_Expenses", {"Monthly Overheads"}, {"Technology Expenses"}),
+				    #"Merged Queries19" = Table.NestedJoin(#"Expanded FIN_OMF_Other_Overheads_Technology_Expenses", {"Connector"}, TourTravelExpenseLkp, {"Connector"}, "FIN_OMF_Other_Overheads_Tour_and_Travel", JoinKind.LeftOuter),
+				    #"Expanded FIN_OMF_Other_Overheads_Tour_and_Travel" = Table.ExpandTableColumn(#"Merged Queries19", "FIN_OMF_Other_Overheads_Tour_and_Travel", {"Monthly Overheads"}, {"Tour & Travel Expenses"}),
+				    #"Replaced Value9" = CleanNumbers(#"Expanded FIN_OMF_Other_Overheads_Tour_and_Travel", {"Finance Cost", "Marketing Expenses", "Other Expenses", "Professional Consultancy Expenses", "Rent", "Technology Expenses", "Tour & Travel Expenses"}),
+				    #"Added Custom13" = Table.AddColumn(#"Replaced Value9", "Total Overheads", each [Total Salaries] + [Finance Cost]+[Marketing Expenses]+[Other Expenses]+[Professional Consultancy Expenses]+[Rent]+[Technology Expenses]+[#"Tour & Travel Expenses"]),
+				    #"Changed Type17" = Table.TransformColumnTypes(#"Added Custom13",{{"Total Overheads", type number}}),
+				    
+				    #"Replaced Val2" = CleanNumbers(#"Changed Type17", {"Total Overheads"}),
+				    #"Added Custom17" = Table.AddColumn(#"Replaced Val2", "EBTDA", each [Contribution Margin] - [Total Overheads]),
+				    #"Changed Type18" = Table.TransformColumnTypes(#"Added Custom17",{{"EBTDA", type number}}),
+				    
+				    #"Changed Type10" = Table.TransformColumnTypes(#"Changed Type18",{{"Total Overheads", type number}, {"EBTDA", type number}}),
+				    #"Replaced Value" = CleanNumbers(#"Changed Type10", {"Product Cost","Freight Inwards","Total COGS","Contribution Margin","EBTDA"}),
+				    #"Unpivoted Other Columns" = Table.UnpivotOtherColumns(#"Replaced Value", {"Month-Year", "Category_Group", "Category", "Channels", "Connector"}, "Attribute", "Value"),
+				    #"Renamed Columns5" = Table.RenameColumns(#"Unpivoted Other Columns",{{"Attribute", "Head/Sub_category"}}),
+				    #"Trimmed Text" = Table.TransformColumns(#"Renamed Columns5",{{"Head/Sub_category", Text.Trim, type text}}),
+				    #"Added Custom29" = Table.AddColumn(#"Trimmed Text", "Group", each if List.Contains({"Secondary Sales", "Trade Discount %", "Trade Discount/Channel Margin", "Net Secondary Sales","Gross Primary Sales", "Sales Return", "Store Discount/Cash Discount", "Net Primary Sale","Provision for Unsold Inventory", "Primary Sales after Provision"}, [#"Head/Sub_category"]) then "Sales"
+				else if List.Contains({"Product Cost", "Product Cost %", "Farm Wastages","Freight Inwards",  "GST Reversals", "Wages",  "Total COGS"}, [#"Head/Sub_category"]) then "COGS"
+				else if List.Contains({"Gross Profits"}, [#"Head/Sub_category"]) then "GROSS PROFIT"
+				else if List.Contains({"MG",  "Freight Outwards",  "Advertisement", "Total S&D"}, [#"Head/Sub_category"]) then "Sales & Distribution"
+				else if List.Contains({"Contribution Margin"}, [#"Head/Sub_category"]) then "Contribution Margin"
+				else if List.Contains({"Specific", "Allocated", "Total Salaries",   "Total Overheads", "Finance Cost","Marketing Expenses","Other Expenses","Rent","Technology Expenses","Tour & Travel Expenses","Professional Consultancy Expenses"}, [#"Head/Sub_category"]) then "Overheads"
+				else if List.Contains({"EBTDA"}, [#"Head/Sub_category"]) then "EBTDA"
+				else "0"),
+				    #"Added Conditional Column" = Table.AddColumn(#"Added Custom29", "Category Orders", each if [Category] = "Qcom" then 1 else if [Category] = "Retail" then 2 else if [Category] = "Ecom" then 3 else if [Category] = "B2B" then 4 else 5),
+				    #"Changed Type11" = Table.TransformColumnTypes(#"Added Conditional Column",{{"Group", type text}, {"Value", type number}, {"Category Orders", Int64.Type}}),
+				    #"Replaced Errors" = Table.ReplaceErrorValues(#"Changed Type11", {{"Value", 0}})
+				in
+				    #"Replaced Errors"
+				```
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Exception
+

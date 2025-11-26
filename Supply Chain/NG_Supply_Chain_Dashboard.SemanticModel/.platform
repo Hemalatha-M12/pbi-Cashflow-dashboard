@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "NG_Supply_Chain_Dashboard"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "342db5d4-1455-4474-8e2f-977d5769e300"
+  }
+}

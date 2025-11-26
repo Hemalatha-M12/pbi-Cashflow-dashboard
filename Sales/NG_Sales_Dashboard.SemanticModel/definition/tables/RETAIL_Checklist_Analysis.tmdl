@@ -1,0 +1,69 @@
+table RETAIL_Checklist_Analysis
+	lineageTag: f478cc29-9958-40dc-a2ab-b4fbbda8bab7
+
+	measure Retail_Checklist_avg = AVERAGE(RETAIL_Checklist_Analysis[Value])
+		formatString: 0.0
+		lineageTag: 86e0d7be-39b6-409a-9846-ae6f105ca14d
+
+	column Date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 71f17ee1-013a-4d4c-981e-1c4c5b282707
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Store Name'
+		dataType: string
+		lineageTag: 01f5069b-b452-4296-92d1-adb1a5380ade
+		summarizeBy: none
+		sourceColumn: Store Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Attribute
+		dataType: string
+		lineageTag: aef4441d-1a3f-4588-ba0c-b47676bc21cd
+		summarizeBy: none
+		sourceColumn: Attribute
+
+		annotation SummarizationSetBy = Automatic
+
+	column Value
+		dataType: int64
+		formatString: 0
+		lineageTag: ffa477f8-c8da-49c9-b359-2d0cc79a0750
+		summarizeBy: sum
+		sourceColumn: Value
+
+		annotation SummarizationSetBy = Automatic
+
+	column Region = RELATED(All_City_Region[Regions])
+		lineageTag: 2da09e97-2579-4b6a-b779-8e9606bb7f56
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition RETAIL_Checklist_Analysis = m
+		mode: import
+		source =
+				let
+				    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+				    #"Retail_Checklist xlsx" = Source{[Name="Retail_Checklist.xlsx"]}[Content],
+				    #"Imported Excel Workbook" = Excel.Workbook(#"Retail_Checklist xlsx"),
+				    Retail_Checklist_Sheet = #"Imported Excel Workbook"{[Item="Retail_Checklist",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Retail_Checklist_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Timestamp", type datetime}, {"Store Name", type text}, {"Date", type date}, {"Primary Display", type text}, {"Primary Communication", type text}, {"Primary Stock", type text}, {"Primary Display Picture", type text}, {"PDQ & CC Stock", type text}, {"PDQ & CC Communication", type text}, {"PDQ & CC Display", type text}, {"PDQ & CC Picture", type text}, {"Primary Display points", Int64.Type}, {"Primary Communication Points", Int64.Type}, {"Primary Stock Points", Int64.Type}, {"PDQ & CC Stock Points", Int64.Type}, {"PDQ & CC Communication Points", Int64.Type}, {"PDQ & CC Display Points", Int64.Type}}),
+				    #"Removed Other Columns" = Table.SelectColumns(#"Changed Type",{"Store Name", "Date", "Primary Display points", "Primary Communication Points", "PDQ & CC Stock Points", "PDQ & CC Communication Points", "PDQ & CC Display Points", "Primary Stock Points"}),
+				    #"Unpivoted Other Columns" = Table.UnpivotOtherColumns(#"Removed Other Columns", {"Store Name", "Date"}, "Attribute", "Value"),
+				    #"Reordered Columns" = Table.ReorderColumns(#"Unpivoted Other Columns",{"Date", "Store Name", "Attribute", "Value"})
+				in
+				    #"Reordered Columns"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

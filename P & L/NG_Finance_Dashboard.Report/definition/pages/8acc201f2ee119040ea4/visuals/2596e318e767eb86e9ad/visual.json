@@ -1,0 +1,243 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.3.0/schema.json",
+  "name": "2596e318e767eb86e9ad",
+  "position": {
+    "x": 76.332791067056675,
+    "y": 279.8869005792078,
+    "z": 1000,
+    "height": 897.81901874109519,
+    "width": 2864.2971124209839
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FIN_Product_Cost_For_COGS_Dashboard"
+                    }
+                  },
+                  "Property": "Month-Year"
+                }
+              },
+              "queryRef": "FIN_Product_Cost_For_COGS_Dashboard.Month-Year",
+              "nativeQueryRef": "Month-Year"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FIN_Product_Cost_For_COGS_Dashboard"
+                    }
+                  },
+                  "Property": "Category_Group"
+                }
+              },
+              "queryRef": "FIN_Product_Cost_For_COGS_Dashboard.Category_Group",
+              "nativeQueryRef": "Category_Group"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FIN_Product_Cost_For_COGS_Dashboard"
+                    }
+                  },
+                  "Property": "Category"
+                }
+              },
+              "queryRef": "FIN_Product_Cost_For_COGS_Dashboard.Category",
+              "nativeQueryRef": "Category"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FIN_Product_Cost_For_COGS_Dashboard"
+                    }
+                  },
+                  "Property": "Channels"
+                }
+              },
+              "queryRef": "FIN_Product_Cost_For_COGS_Dashboard.Channels",
+              "nativeQueryRef": "Channels"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FIN_Product_Cost_For_COGS_Dashboard"
+                    }
+                  },
+                  "Property": "SKU_ID"
+                }
+              },
+              "queryRef": "FIN_Product_Cost_For_COGS_Dashboard.SKU_ID",
+              "nativeQueryRef": "SKU_ID"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "FIN_Product_Cost_For_COGS_Dashboard"
+                  }
+                },
+                "Property": "Month-Year"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ]
+      }
+    },
+    "objects": {
+      "columnWidth": [
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "557.2934163596581D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "FIN_Product_Cost_For_COGS_Dashboard.Month-Year"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "582.4309482381848D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "FIN_Product_Cost_For_COGS_Dashboard.Category_Group"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "575.6748121463622D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "FIN_Product_Cost_For_COGS_Dashboard.Category"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "560.5228848929131D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "FIN_Product_Cost_For_COGS_Dashboard.Channels"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "784.0083049861408D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "FIN_Product_Cost_For_COGS_Dashboard.SKU_ID"
+          }
+        }
+      ],
+      "values": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "18D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "columnHeaders": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "20D"
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#02AC32'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

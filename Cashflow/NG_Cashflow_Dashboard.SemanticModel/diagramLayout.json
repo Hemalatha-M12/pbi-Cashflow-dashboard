@@ -1,0 +1,97 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 1160
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 6364.5434625628677,
+            "y": 15275.039224525444
+          },
+          "nodeIndex": "Date_Table",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 284,
+            "y": 4993.6797415084811
+          },
+          "nodeIndex": "Inflow and Outflow-Actuals",
+          "nodeLineageTag": "0c2a10e4-4ab1-48bf-a41d-c6c99950d009",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {},
+          "nodeIndex": " Measures",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 30,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    },
+    {
+      "ordinal": 1,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": -79.666667938232422,
+            "y": 39
+          },
+          "nodeIndex": "Inflow and Outflow-Actuals",
+          "nodeLineageTag": "0c2a10e4-4ab1-48bf-a41d-c6c99950d009",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 322.33333206176758,
+            "y": 75
+          },
+          "nodeIndex": "Date_Table",
+          "nodeLineageTag": "197c456d-f772-4e69-bda1-a5c5e4513c33",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "Layout 1",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "Layout 1",
+  "defaultDiagram": "All tables"
+}

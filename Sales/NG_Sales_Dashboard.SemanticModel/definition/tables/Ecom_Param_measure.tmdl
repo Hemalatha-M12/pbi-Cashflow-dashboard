@@ -1,0 +1,92 @@
+table Ecom_Param_measure
+	lineageTag: 75e6489d-8c49-478f-9a45-bda130ba6260
+
+	measure 'MTD Sales_ecom for MDQ %' = ```
+			
+			VAR RefDate = TODAY() - 1
+			VAR CurrentMonthStart = DATE(YEAR(RefDate), MONTH(RefDate), 1)
+			
+			RETURN
+			CALCULATE(
+			    [Ecom_Total Sale],
+			    FILTER(
+			        ALL('Date_Table'),
+			        'Date_Table'[Date] >= CurrentMonthStart &&
+			        'Date_Table'[Date] <= RefDate
+			    )
+			)
+			
+			```
+		lineageTag: 31f8e52a-ae57-46fa-a125-8602d4c4d2da
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Last MTD Sales_ecom for MDQ %' = ```
+			
+			VAR RefDate = TODAY() - 1
+			VAR DaysInMTD = DAY(RefDate)
+			
+			VAR PriorMonthStart = EOMONTH(RefDate, -2) + 1
+			VAR PriorMonthEnd = PriorMonthStart + DaysInMTD - 1
+			
+			RETURN
+			CALCULATE(
+			    [Ecom_Total Sale],
+			    FILTER(
+			        ALL('Date_Table'),
+			        'Date_Table'[Date] >= PriorMonthStart &&
+			        'Date_Table'[Date] <= PriorMonthEnd
+			    )
+			)
+			
+			```
+		lineageTag: e1586fb9-367e-4f49-b3d1-31b64930c948
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Ecom_Param_measure
+		lineageTag: 5bc1030e-13b5-44c1-9d33-643f69244dd0
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'Ecom_Param_measure Order'
+
+		relatedColumnDetails
+			groupByColumn: 'Ecom_Param_measure Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Ecom_Param_measure Fields'
+		isHidden
+		lineageTag: cdccbe3f-4e2d-4013-a7b8-2793cba51507
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'Ecom_Param_measure Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Ecom_Param_measure Order'
+		isHidden
+		formatString: 0
+		lineageTag: 684a94e7-04be-4e19-b256-1d950071acae
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Ecom_Param_measure = calculated
+		mode: import
+		source =
+				{
+				    ("Sales", NAMEOF('Ranking Option'[Rank_prdtitle_Sales_ecom]), 0),
+				    ("Quantity", NAMEOF('Ranking Option'[Rank_prdtitle_qty_ecom]), 1),
+				    ("MTD Growth%", NAMEOF('Ranking Option'[Rank_prdtitle_mtdgrowth_ecom]), 2)
+				}
+
+	annotation PBI_Id = 32b182fab38a453b97bfaea14bbc3d72
+

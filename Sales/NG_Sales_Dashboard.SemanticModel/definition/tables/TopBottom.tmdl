@@ -1,0 +1,20 @@
+table TopBottom
+	lineageTag: 81cf4838-3c2a-4e31-bf74-9930defbde90
+
+	column Value
+		lineageTag: cf2995fa-ab71-4763-b066-b8b002023a23
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Value]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition TopBottom = calculated
+		mode: import
+		source =
+				{
+				    "Top"
+				}
+
+	annotation PBI_Id = 7a4a982f05ca41ff9eaccbe08ba1f997
+

@@ -1,0 +1,94 @@
+relationship a989d185-d60e-40c8-aee0-33e69d16ab06
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Date_Table.Month-Year
+	toColumn: LocalDateTable_9810e13b-52b5-46f4-885c-1ab38182e2dd.Date
+
+relationship f79ad473-d3bb-0b60-906f-833ac8e6071d
+	fromColumn: Consolidated_all_tables.Month-Year
+	toColumn: Date_Table.Month-Year
+
+relationship fdf7a4da-61fb-10ac-921b-50caebd1ee66
+	fromColumn: FIN_Targets.Month-Year
+	toColumn: Date_Table.Month-Year
+
+relationship fe2e63a3-f9d6-2d3a-de65-9fe52ce7cf70
+	fromColumn: FIN_Targets.Channels
+	toColumn: BRIDGE_TABLE.Channels
+
+relationship 9a0d1a43-6307-41ae-96eb-719b6f44ba7e
+	joinOnDateBehavior: datePartOnly
+	fromColumn: FIN_Frieght_Inwards_For_COGS_Dashboard.'Entry Date'
+	toColumn: LocalDateTable_7e2ea6f6-28d5-4571-abcb-cabbd589eff0.Date
+
+relationship 1f50f6c8-2ca4-4389-ae1b-9f0601031387
+	joinOnDateBehavior: datePartOnly
+	fromColumn: FIN_Frieght_Inwards_For_COGS_Dashboard.'Trip Date'
+	toColumn: LocalDateTable_3e7ac865-0d4a-410e-9c2b-9021abe3d996.Date
+
+relationship 2feafc2f-68aa-4ec6-bc10-4517460321e3
+	joinOnDateBehavior: datePartOnly
+	fromColumn: FIN_Frieght_Inwards_For_COGS_Dashboard.'Invoice Date'
+	toColumn: LocalDateTable_4f7ada59-854b-4f5d-97d2-368238697138.Date
+
+relationship 4a18a9a6-b5fe-c287-b3b9-4ebb0f65b782
+	fromColumn: FIN_Frieght_Inwards_For_COGS_Dashboard.Month-Year
+	toColumn: Date_Table.Month-Year
+
+relationship bd7e112c-434e-ef1c-5292-8d5725ede58c
+	fromColumn: Consolidated_all_tables.Channels
+	toColumn: BRIDGE_TABLE.Channels
+
+relationship df55bea9-0078-b40c-1c48-8ee010b0e058
+	crossFilteringBehavior: bothDirections
+	toCardinality: many
+	fromColumn: 'Month Order'.'Month - Quater'
+	toColumn: Date_Table.Month-Quater
+
+relationship 393c2297-0866-4db8-2f50-42d28177285b
+	crossFilteringBehavior: bothDirections
+	toCardinality: many
+	fromColumn: 'Category order'.'Category - Channels'
+	toColumn: Consolidated_all_tables.'Category - Channels'
+
+relationship e855f01f-5198-4147-bf75-d352e7bcf3a3
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'Month Order'.Date
+	toColumn: LocalDateTable_a8d10cbb-1834-43b8-bf31-a14a093e8706.Date
+
+relationship 109705f3-4223-f9a9-5f6a-b477111fb13f
+	crossFilteringBehavior: bothDirections
+	toCardinality: many
+	fromColumn: FIN_Targets.'Category - Channels'
+	toColumn: 'Target Category Order'.'Category - Channels'
+
+relationship 8e9e72cc-84e8-484d-9120-fef65e401bbe
+	joinOnDateBehavior: datePartOnly
+	fromColumn: FIN_Product_Cost_For_COGS_Dashboard.Month-Year
+	toColumn: LocalDateTable_efb2eac9-0c79-43aa-9240-9bb408630a08.Date
+
+relationship 0b9cf4c8-3c4a-4bf0-83ff-db0c33c5b452
+	joinOnDateBehavior: datePartOnly
+	fromColumn: FIN_Wages_For_COGS_Dashboard.Month-Year
+	toColumn: LocalDateTable_f92e78d6-274c-4318-b500-e5038d4d89da.Date
+
+relationship 208b4d23-9fcd-b4a7-2a4e-bb058a1bb97e
+	fromColumn: 'FIN_OMF_MISC_Advertisement For_S_and_D Dashboard'.Month-Year
+	toColumn: Date_Table.Month-Year
+
+relationship 459f316f-8177-d746-510b-bd8792b431da
+	fromColumn: 'FIN_OMF_MISC_Advertisement For_S_and_D Dashboard'.Channels
+	toColumn: BRIDGE_TABLE.Channels
+
+relationship 3753069d-4342-6494-102a-0344aabdd20b
+	fromColumn: All_Online_Spend_Sales.Channel
+	toColumn: BRIDGE_TABLE.Channels
+
+relationship 0c5e5b63-8d7a-4511-a602-251156e3fcfe
+	joinOnDateBehavior: datePartOnly
+	fromColumn: All_Online_Spend_Sales.Month-Year
+	toColumn: LocalDateTable_76837508-6b57-4118-bc87-149aa639fcea.Date
+
+relationship f1ebacee-d1c9-97ee-37da-181c52ce901d
+	fromColumn: Consolidated_all_tables.Group
+	toColumn: 'Group Order'.Group
+

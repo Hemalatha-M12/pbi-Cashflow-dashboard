@@ -1,0 +1,540 @@
+table FIN_Targets
+	lineageTag: f2195870-8305-4a69-ac3d-1bb57a79ea60
+
+	measure Sum_month_target = SUM(FIN_Targets[Monthly Target])
+		formatString: #,0
+		lineageTag: e0a42396-23fc-4c41-bdc1-9497a44bf38e
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'COGS target by Subcategory' = ```
+			
+			Var Param = SELECTEDVALUE(COGS_Param_Measure[COGS_Param_Measure Fields])
+			VAR StartPos = SEARCH("[", Param, 1) + 1
+			VAR EndPos = SEARCH("]", Param, StartPos)-2
+			VAR Length = EndPos - StartPos
+			VAR Mid1 =  MID(Param, StartPos, Length)
+			Var _MonthTarget = CALCULATE([Sum_month_target],FIN_Targets[Subcategory]=Mid1)
+			Var _Sales = CALCULATE([Sum_month_target],FIN_Targets[Head]="Sales")
+			RETURN 
+			 DIVIDE(_MonthTarget,_Sales)
+			//  Mid1
+			//  IF(Mid = "Total COGS",CALCULATE([Sum_month_target],FIN_Targets[Head]="COGS"),CALCULATE([Sum_month_target],FIN_Targets[Subcategory]=Mid1))
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: b66bdebb-c548-4e8d-9d71-436f8ba57907
+
+	measure 'S&D target by Subcategory' = ```
+			
+			Var Param = SELECTEDVALUE('S & D_Param_Measure'[S & D_Param_Measure Fields])
+			VAR StartPos = SEARCH("[", Param, 1) + 1
+			VAR EndPos = SEARCH("]", Param, StartPos)-2
+			VAR Length = EndPos - StartPos
+			VAR Mid1 =  MID(Param, StartPos, Length)
+			Var _MonthTarget = IF(Mid1="Advertisement",CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Subcategory] IN {"Agency Cost","Other Ads","Performance Marketing","Social Media"}),CALCULATE([Sum_month_target],FIN_Targets[Subcategory]=Mid1))
+			Var _Sales = CALCULATE([Sum_month_target],FIN_Targets[Head]="Sales")
+			RETURN 
+			DIVIDE(_MonthTarget,_Sales)
+			
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 470849c4-ad72-46ba-b206-fc8a1cf4a9f1
+
+	measure 'Target %' = ```
+			
+			Var _Sales = CALCULATE([Sum_month_target],FIN_Targets[Head]="Sales")
+			Var _Target = CALCULATE(SUM(FIN_Targets[Monthly Target]))
+			RETURN 
+			DIVIDE(_Target,_Sales)
+			```
+		lineageTag: 5ab6d937-b26b-4028-93a6-70c319cac430
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Subcategory target %' =
+			
+			Var _Target = [Sum_month_target]
+			VAR _Sales = CALCULATE([Sum_month_target],FIN_Targets[Subcategory] IN {"Secondary Sales - BD", "Secondary Sales - BD2", "Secondary Sales - Existing"})
+			RETURN
+			DIVIDE(_Target,_Sales)
+		lineageTag: 7a386b32-2127-402d-ba20-a2c647922366
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Secondary Sales1' = COALESCE(CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Subcategory] IN {"Secondary Sales - BD", "Secondary Sales - BD2", "Secondary Sales - Existing"}),0)
+		lineageTag: accfda5f-369a-4929-85a6-969fbbc16186
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Gross Primary Sales1' = 0
+		lineageTag: dd63f863-4cf8-4c9a-9529-b3f1df4338fe
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Net Primary Sale1' = 0
+		lineageTag: e5cf6b4d-b624-4be0-9498-eed323595dd9
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Net Secondary Sales1' = 0
+		lineageTag: a1e1fd8b-451f-417f-81dc-35e29352f12c
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Primary Sales after Provision1' = 0
+		lineageTag: ed18cdd1-8ad4-49f6-9ed0-e1d0dae1bf42
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Provision for Unsold Inventory1' = 0
+		lineageTag: c6246476-2508-4572-a5f6-a0c3606cdd03
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Sales Return1' = COALESCE(CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Subcategory]="Sale Return"),0)
+		lineageTag: bf824838-b529-46fc-88e5-ffd03006a4f2
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Store Discount/Cash Discount1' = 0
+		lineageTag: d702ed2b-960d-4e3d-bda2-972fc562e257
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Trade Discount/Cash Discount1' = COALESCE(CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Subcategory]="Trade/Cash Discounts"),0)
+		lineageTag: c452d4ce-b81a-4dfa-90c2-4a1edcfc8744
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Freight Inwards' = COALESCE(CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Subcategory]="Freight Inward"),0)
+		lineageTag: 77a904c2-7e84-4aee-93b8-25a17298f6e9
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'GST Reversal1' = COALESCE(CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Subcategory]="GST Reversal"),0)
+		lineageTag: f3e1f3c3-d140-4c62-b3c8-ef2634996868
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Product Cost1' = COALESCE(CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Subcategory]="Product Cost"),0)
+		lineageTag: 25385392-1027-409d-8c5c-69b7b397a650
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Wages1 = COALESCE(CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Subcategory]="Wages"),0)
+		lineageTag: 6ef0fbe2-da67-4bd7-9719-1cd29acaf979
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Contribution Margin2' = COALESCE(CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Subcategory]="Contribution Margin"),0)
+		lineageTag: fba2da02-c1a4-4ae7-9db0-0461fcf0c28e
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure EBTDA2 = COALESCE(CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Subcategory]="EBITDA"),0)
+		lineageTag: 5feafcba-c311-4662-b144-0b23fb2893b6
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Gross Profit2' = COALESCE(CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Subcategory]="Gross Profit"),0)
+		lineageTag: 2d71c4da-854c-4cd0-ae37-d4652d740a61
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Finance Cost1' = COALESCE(CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Subcategory]="Finance Cost"),0)
+		lineageTag: 3903c204-9332-4d4f-9fe8-b55f0014f3dd
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Marketing Expenses1' = COALESCE(CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Subcategory]="Marketing Expenses"),0)
+		lineageTag: 81380591-6b03-4f59-b7d3-682f6aed823b
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Other Expenses1' = COALESCE(CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Subcategory]="Other Expenses"),0)
+		lineageTag: bd62b16a-0cb2-4de9-acf4-c45ef881c051
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Professional Consultancy Expenses1' = COALESCE(CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Subcategory]="Professional Consultancy Expenses"),0)
+		lineageTag: a294467a-f1f0-4fa7-8fa4-588e540e87f9
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Rent1 = COALESCE(CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Subcategory]="Rent"),0)
+		lineageTag: a28282b7-40a3-4a72-b16c-ecae4b5fe617
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Salaries1' = COALESCE(CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Subcategory]="Salaries"),0)
+		lineageTag: 1eac2bce-3b78-41c3-a3ec-576fee4a033a
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Technology Expenses1' = COALESCE(CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Subcategory]="Technology Expenses"),0)
+		lineageTag: 07b8d02b-effe-401b-9759-b4d6e34f447f
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Tour & Travel1' = COALESCE(CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Subcategory]="Tour and Travel"),0)
+		lineageTag: 675238a4-6104-4167-8b8f-26a43065c692
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Freight Outwards1' = COALESCE(CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Subcategory]="Freight Outwards"),0)
+		lineageTag: 48409afe-50ad-4e3e-8af0-26742812ab8f
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure MG1 = COALESCE(CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Subcategory]="MG"),0)
+		lineageTag: 31adf2b6-155a-4d8d-a73e-6ac0e6fe831d
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Advertisement1 = COALESCE(CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Subcategory] IN {"Agency Cost","Other Ads","Performance Marketing","Social Media"}),0)
+		lineageTag: 79d49e0b-ed08-4f34-9464-7de46d330684
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Product Cost1 %' =
+			
+			COALESCE(DIVIDE(CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Subcategory]="Product Cost"),
+			CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Head]="Sales")),0)
+		lineageTag: 191ddcc6-d1ab-4d99-8cc3-0984bc769efa
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Freight Inward1 %' =
+			
+			COALESCE(DIVIDE(CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Subcategory]="Freight Inward"),
+			CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Head]="Sales")),0)
+		lineageTag: 85f54bb8-705a-4d11-b0a6-41de39c0f6ee
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'GST Reversal1 %' =
+			
+			COALESCE(DIVIDE(CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Subcategory]="GST Reversal"),
+			CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Head]="Sales")),0)
+		lineageTag: 8e9755f3-0053-4815-9feb-94c90e15fdc5
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Wages1 %' =
+			
+			COALESCE(DIVIDE(CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Subcategory]="Wages"),
+			CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Head]="Sales")),0)
+		lineageTag: 2adf8ef2-72d3-4f0d-9098-a2a688d38512
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total COGS1' = COALESCE(CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Head]="COGS"),0)
+		lineageTag: 2584a7f4-8a5a-4b27-947b-cc94f9ffcb6a
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total COGS1 %' =
+			
+			COALESCE(DIVIDE(CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Head]="COGS"),
+			CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Head]="Sales")),0)
+		lineageTag: f00fc625-6fd8-453c-a54f-d6769a61a831
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Gross Profit1 %' =
+			
+			COALESCE(DIVIDE(CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Subcategory]="Gross Profit"),
+			CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Head]="Sales")),0)
+		lineageTag: 18fd5d3f-33f9-4226-afe1-2d9ca1dfb9e6
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'MG1 %' =
+			
+			COALESCE(DIVIDE(CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Subcategory]="MG"),
+			CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Head]="Sales")),0)
+		lineageTag: 5084fa1f-362e-4c35-9c05-bd3b3b2cc07d
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Freight Outwards1 %' =
+			
+			COALESCE(DIVIDE(CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Subcategory]="Freight Outwards"),
+			CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Head]="Sales")),0)
+		lineageTag: 1703e748-d61e-4ce7-ae8b-ef3086e5cd9b
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Advertisement1 %' =
+			
+			COALESCE(DIVIDE(CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Subcategory] IN {"Agency Cost","Other Ads","Performance Marketing","Social Media"}),CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Head]="Sales")),0)
+		lineageTag: 87242793-557a-4653-a770-cbc4ca22bf1c
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total S & D1 %' =
+			
+			COALESCE(DIVIDE(CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Head] ="S&D"),
+			CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Head]="Sales")),0)
+		lineageTag: 75c742fe-0183-473c-a417-3050bf90a723
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total S & D1' =
+			
+			COALESCE(CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Head] ="S&D"),0)
+		lineageTag: 4a62e703-3e67-45db-a1d3-f79b2439db73
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Finance Cost1 %' =
+			
+			COALESCE(DIVIDE(CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Subcategory]="Finance Cost"),
+			CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Head]="Sales")),0)
+		lineageTag: 3727b0d1-5422-4ae5-8513-44f0af14cc56
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Marketing Expenses1 %' =
+			
+			COALESCE(DIVIDE(CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Subcategory]="Marketing Expenses"),
+			CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Head]="Sales")),0)
+		lineageTag: f98451f8-3844-4846-b3b9-6781fbdd6eaa
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Other Expenses1 %' =
+			
+			COALESCE(DIVIDE(CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Subcategory]="Other Expenses"),
+			CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Head]="Sales")),0)
+		lineageTag: 743d7ad8-e792-4815-9f86-f9e7687aee68
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Professional Consultancy Expenses1 %' =
+			
+			COALESCE(DIVIDE(CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Subcategory]="Professional Consultancy Expenses"),
+			CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Head]="Sales")),0)
+		lineageTag: b4e9d4b4-96fa-4669-9abe-c4a5bcda18e8
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Rent1 %' =
+			
+			COALESCE(DIVIDE(CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Subcategory]="Rent"),
+			CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Head]="Sales")),0)
+		lineageTag: 9b9e0108-2de5-4491-9044-c4651162dc96
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Salaries1 %' =
+			
+			COALESCE(DIVIDE(CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Subcategory]="Salaries"),
+			CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Head]="Sales")),0)
+		lineageTag: 1b3fd1da-ac10-4eaa-850c-e2599fc7a88c
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Technology Expenses1 %' =
+			
+			COALESCE(DIVIDE(CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Subcategory]="Technology Expenses"),
+			CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Head]="Sales")),0)
+		lineageTag: b7a49b7a-0ee5-4682-b3b7-c2528154050d
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Tour & Travel1 %' =
+			
+			COALESCE(DIVIDE(CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Subcategory]="Tour and Travel"),
+			CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Head]="Sales")),0)
+		lineageTag: 056e2cf9-ef07-4cb1-9f05-76c4b44ffdce
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'EBTDA1 %' =
+			
+			COALESCE(DIVIDE(CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Subcategory]="EBITDA"),
+			CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Head]="Sales")),0)
+		lineageTag: c6edd06f-f70c-4342-9e71-2b7c3f9c87fe
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Contribution Margin1 %' =
+			
+			COALESCE(DIVIDE(CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Head]="Contribution Margin"),
+			CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Head]="Sales")),0)
+		lineageTag: eba56146-684b-4320-b55f-2500a31d0fc9
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Overheads1' =
+			
+			COALESCE(CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Head]="Overheads"),0)
+		lineageTag: 21731511-31dd-4e26-8b02-bf90ff924a07
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Overheads1 %' =
+			
+			COALESCE(DIVIDE(CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Head]="Overheads"),
+			CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Head]="Sales")),0)
+		lineageTag: ff35d246-1ca3-441a-b5bf-81d43ef0bca3
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Column Width' = REPT("0",14)
+		lineageTag: ad886e13-f43c-493c-8c37-ad553fe51a16
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Sales1' = COALESCE(CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Head]="Sales",FIN_Targets[Subcategory]<>"Sale Return"),0)
+		lineageTag: f6bd5b3e-0323-4962-a26e-6190f559bda6
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Advertisement Target' = ```
+			
+			Var _MonthTarget =CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Subcategory] IN {"Agency Cost","Other Ads","Performance Marketing","Social Media"})
+			Var _Sales = CALCULATE([Sum_month_target],FIN_Targets[Head]="Sales")
+			RETURN 
+			DIVIDE(_MonthTarget,_Sales)
+			```
+		lineageTag: f2b8c65f-42da-4453-8aab-4d4906395c05
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Farm Wastage1' = COALESCE(CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Subcategory]="Farm Wastage"),0)
+		lineageTag: e6e1a15f-3292-44cb-b297-d92740e02e99
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Farm Wastage1 %' =
+			
+			COALESCE(DIVIDE(CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Subcategory]="Farm Wastage"),
+			CALCULATE(SUM(FIN_Targets[Monthly Target]),FIN_Targets[Head]="Sales")),0)
+		lineageTag: 74490eb8-6233-4570-9cbb-fc2f27b1115a
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Month-Year
+		dataType: dateTime
+		formatString: dd-mm-yyyy
+		lineageTag: f87ffa39-fa71-4b2e-b947-1a0f83729603
+		summarizeBy: none
+		sourceColumn: Month-Year
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column Head
+		dataType: string
+		lineageTag: 40e153dc-699a-4e1b-aa28-9fa3eefd30b2
+		summarizeBy: none
+		sourceColumn: Head
+
+		annotation SummarizationSetBy = Automatic
+
+	column Subcategory
+		dataType: string
+		lineageTag: 7e357e31-bcfd-4955-a08a-97048936c130
+		summarizeBy: none
+		sourceColumn: Subcategory
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Monthly Target'
+		dataType: double
+		formatString: "₹"\ #,0;#,0\ -"₹";"₹"\ #,0
+		lineageTag: b8180fcb-78a1-424f-9ce1-77959105a465
+		summarizeBy: sum
+		sourceColumn: Monthly Target
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column Category_Group
+		dataType: string
+		lineageTag: 22ff17b2-bdb9-40ba-b535-e91185d9ce72
+		summarizeBy: none
+		sourceColumn: Category_Group
+
+		annotation SummarizationSetBy = Automatic
+
+	column Category
+		dataType: string
+		lineageTag: bc04ff77-a596-48e8-9a6b-df2c2038eca6
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = Automatic
+
+	column Channels
+		dataType: string
+		lineageTag: 0a61f409-01f4-444e-a469-eb55c45e7be2
+		summarizeBy: none
+		sourceColumn: Channels
+
+		annotation SummarizationSetBy = Automatic
+
+	column Connector
+		dataType: string
+		lineageTag: 34cb84c1-6795-407e-9108-2b305448c594
+		summarizeBy: none
+		sourceColumn: Connector
+
+		annotation SummarizationSetBy = Automatic
+
+	column %
+		dataType: double
+		formatString: 0%;-0%;0%
+		lineageTag: a450c1eb-67f4-4155-bd9e-4bc01f117a83
+		summarizeBy: sum
+		sourceColumn: %
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Category - Channels' = FIN_Targets[Category]&"- "&FIN_Targets[Channels]
+		lineageTag: 70ed5b42-c604-4a87-92df-30d30ee5eed8
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FIN_Targets = m
+		mode: import
+		source = ```
+				let
+				    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present_FINANCE", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+				    #"Targets xlsx" = Source{[Name="Targets.xlsx"]}[Content],
+				    #"Imported Excel Workbook" = Excel.Workbook(#"Targets xlsx"),
+				    Target_Sheet = #"Imported Excel Workbook"{[Item="Target",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Target_Sheet, [PromoteAllScalars=true]),
+				    #"Filtered Rows" = Table.SelectRows(#"Promoted Headers", each [Month] <> null and [Month] <> ""),
+				    #"Filtered Rows1" = Table.SelectRows(#"Filtered Rows", each [Metric Type] = "Budgeted"),
+				    #"Removed Other Columns" = Table.SelectColumns(#"Filtered Rows1",{"%", "Amount (Rs.)", "Channels", "Subcategory", "Category", "Head", "Month"}),
+				    #"Changed Type2" = Table.TransformColumnTypes(#"Removed Other Columns",{{"%", Percentage.Type}}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Changed Type2",{{"Month", "Date"}}),
+				    #"Added Custom" = Table.AddColumn(#"Renamed Columns", "Category_Group", each if [Category] = "Ecom" or [Category] = "Qcom" then "Online" 
+				  else if [Category] = "Retail" then "Retail" 
+				  else [Channels]),
+				    #"Added Custom1" = Table.AddColumn(#"Added Custom", "Month-Year", each Date.ToText([Date], "MMM-yyyy")),
+				    #"Reordered Columns" = Table.ReorderColumns(#"Added Custom1",{"Month-Year", "Category_Group", "Date", "Head", "Category", "Subcategory", "Channels", "Amount (Rs.)","%"}),
+				    #"Removed Columns1" = Table.RemoveColumns(#"Reordered Columns",{"Date"}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Removed Columns1",{{"Month-Year", type text}, {"Category_Group", type text}, {"Amount (Rs.)", type number}}),
+				    #"Grouped Rows" = Table.Group(#"Changed Type", {"Month-Year", "Category_Group", "Head", "Category", "Subcategory", "Channels"}, {{"Monthly Target", each List.Sum([#"Amount (Rs.)"]), type nullable number}, {"%", each List.Sum([#"%"]), type nullable number}}),
+				    #"Changed Type3" = Table.TransformColumnTypes(#"Grouped Rows",{{"%", Percentage.Type}}),
+				    #"Added Custom2" = Table.AddColumn(#"Changed Type3", "Connector", each [#"Month-Year"] & "-" & [Category_Group] & "-" & [Category] & "-" & [Channels]),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Added Custom2",{{"Connector", type text}})
+				in
+				    #"Changed Type1"
+				```
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

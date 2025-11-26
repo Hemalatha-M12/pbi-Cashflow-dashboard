@@ -1,0 +1,62 @@
+table City_Group_Ranking
+	lineageTag: 5d4b7170-1632-4c7d-98bd-7c7f5073a867
+
+	column 'Group City'
+		lineageTag: 245c034b-d16b-42f8-bee7-4660096a1a15
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Group City]
+		sortByColumn: Ranking
+
+		annotation SummarizationSetBy = Automatic
+
+	column Ranking
+		formatString: 0
+		lineageTag: 8a3fdbe0-0a21-4be1-a9fa-44bb998a00ca
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Ranking]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition City_Group_Ranking = calculated
+		mode: import
+		source = ```
+				
+				
+				DATATABLE (
+				
+				    "Group City", STRING,
+				
+				   "Ranking", INTEGER,
+				{
+				
+				{"NCR",1},
+				{"Bangalore",	2},
+				{"Mumbai",	3},
+				{"Hyderabad",	4},
+				{"Chennai",	5},
+				{"Kolkata",	6},
+				{"Pune",	7},
+				{"Lucknow",	8},
+				{"Chandigarh",	9},
+				{"Agra",	10},
+				{"Ahmedabad",	11},
+				{"Bhopal",	12},
+				{"Dehradun",	13},
+				{"Haryana",	14},
+				{"Indore",	15},
+				{"Jaipur",	16},
+				{"Kanpur",	17},
+				{"Panchkula",	18},
+				{"Surat",	19},
+				{"Uttar Pradesh",	20}
+				}
+				
+				)
+				
+				 
+				```
+
+	annotation PBI_Id = 7ec3df55ff3f408b97989a64a2d76905
+

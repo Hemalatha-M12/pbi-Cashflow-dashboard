@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "NG_Sales_Dashboard"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "d1e6b58b-d031-4afa-92ac-4e97cecbdb4a"
+  }
+}

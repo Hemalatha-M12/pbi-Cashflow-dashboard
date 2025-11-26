@@ -1,0 +1,120 @@
+table Temp
+	lineageTag: 2436bf53-8417-4a58-8eb5-3ecb41c1fa27
+
+	column ORDER_NO
+		dataType: string
+		lineageTag: 6a5d7071-a9ce-4b7d-b7be-7c2ac2a7d788
+		summarizeBy: none
+		sourceColumn: ORDER_NO
+
+		annotation SummarizationSetBy = Automatic
+
+	column ORIG_APPROVAL_DATE
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: d9950a27-645b-4f56-b0ea-a639b493a33d
+		summarizeBy: none
+		sourceColumn: ORIG_APPROVAL_DATE
+
+		variation Variation
+			isDefault
+			relationship: ccef4d51-28b5-4ab2-8b08-76ed201f2195
+			defaultHierarchy: LocalDateTable_067b8a56-68a9-4eaf-ba8b-69aa61d7269c.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column LOCATION
+		dataType: string
+		lineageTag: e4813b3a-d98d-4b85-80ce-4f0c69c3d946
+		summarizeBy: none
+		sourceColumn: LOCATION
+
+		annotation SummarizationSetBy = Automatic
+
+	column LOC_NAME
+		dataType: string
+		lineageTag: 50c3a042-b880-4c23-9b36-6cefd550d66b
+		summarizeBy: none
+		sourceColumn: LOC_NAME
+
+		annotation SummarizationSetBy = Automatic
+
+	column TOTAL_QTY_ORDERED
+		dataType: int64
+		formatString: 0
+		lineageTag: b5cc2d54-8142-4b30-afd8-6f210a4ea33d
+		summarizeBy: sum
+		sourceColumn: TOTAL_QTY_ORDERED
+
+		annotation SummarizationSetBy = Automatic
+
+	column TOTAL_QTY_RECEIVED
+		dataType: int64
+		formatString: 0
+		lineageTag: 1720660c-c3fa-418e-a6c4-4cf44223d73f
+		summarizeBy: sum
+		sourceColumn: TOTAL_QTY_RECEIVED
+
+		annotation SummarizationSetBy = Automatic
+
+	column ITEM
+		dataType: string
+		lineageTag: a648fd65-9f2f-4329-8e06-e18656880eec
+		summarizeBy: none
+		sourceColumn: ITEM
+
+		annotation SummarizationSetBy = Automatic
+
+	column ITEM_DESC
+		dataType: string
+		lineageTag: b9a8eb1e-f399-4b69-a7d9-dcbcd99c18bc
+		summarizeBy: none
+		sourceColumn: ITEM_DESC
+
+		annotation SummarizationSetBy = Automatic
+
+	column ITEM_DESC_SECONDARY
+		dataType: string
+		lineageTag: e1b043c9-38a6-4f9c-b222-3f075692147d
+		summarizeBy: none
+		sourceColumn: ITEM_DESC_SECONDARY
+
+		annotation SummarizationSetBy = Automatic
+
+	column CLASS_NAME
+		dataType: string
+		lineageTag: 9c500cea-caf7-4a32-8fda-d66a0492aab1
+		summarizeBy: none
+		sourceColumn: CLASS_NAME
+
+		annotation SummarizationSetBy = Automatic
+
+	column SUB_NAME
+		dataType: string
+		lineageTag: ee0159a0-307c-405b-b6e7-b967f183a4fc
+		summarizeBy: none
+		sourceColumn: SUB_NAME
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Temp = m
+		mode: import
+		source =
+				let
+				    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+				    #"Retail Data Structure xlsx" = Source{[Name="Retail Data Structure.xlsx"]}[Content],
+				    #"Imported Excel Workbook" = Excel.Workbook(#"Retail Data Structure xlsx"),
+				    #"PO Retail_Sheet" = #"Imported Excel Workbook"{[Item="PO Retail",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(#"PO Retail_Sheet", [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"ORDER_NO", Int64.Type}, {"WRITTEN_DATE", type date}, {"ORIG_APPROVAL_DATE", type date}, {"SUP_NAME", type text}, {"DIVISION", Int64.Type}, {"DIV_NAME", type text}, {"GROUP_NO", Int64.Type}, {"GROUP_NAME", type text}, {"DEPT", Int64.Type}, {"DEPT_NAME", type text}, {"BRAND_ID", Int64.Type}, {"BRAND_DESC", type text}, {"OTB_BP_ID", Int64.Type}, {"LOCATION", Int64.Type}, {"LOC_TYPE", type text}, {"LOC_NAME", type text}, {"TSF_SHORT_DESC", type text}, {"TSF_ENTITY_ID", Int64.Type}, {"PURCHASE_TYPE_DESC", type text}, {"NOT_BEFORE_DATE", type date}, {"NOT_AFTER_DATE", type date}, {"STATUS", type text}, {"TOTAL_QTY_ORDERED", Int64.Type}, {"TOTAL_QTY_RECEIVED", Int64.Type}, {"TOTAL_QTY_CANCELLED", Int64.Type}, {"TOTAL_QTY_BALANCE", Int64.Type}, {"ORDER_COST_VALUE", type number}, {"TOTAL_MRP_VALUE", Int64.Type}, {"PO_TAX", type number}, {"ORDER_VALUE", type number}, {"ITEM", Int64.Type}, {"ITEM_DESC", type text}, {"ITEM_DESC_SECONDARY", type text}, {"CLASS_NAME", type text}, {"SUB_NAME", type text}}),
+				    #"Removed Other Columns" = Table.SelectColumns(#"Changed Type",{"ORDER_NO", "ORIG_APPROVAL_DATE", "LOCATION", "LOC_NAME", "TOTAL_QTY_ORDERED", "TOTAL_QTY_RECEIVED", "ITEM", "ITEM_DESC", "ITEM_DESC_SECONDARY", "CLASS_NAME", "SUB_NAME"}),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Removed Other Columns",{{"ORDER_NO", type text}, {"LOCATION", type text}, {"ITEM", type text}})
+				in
+				    #"Changed Type1"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

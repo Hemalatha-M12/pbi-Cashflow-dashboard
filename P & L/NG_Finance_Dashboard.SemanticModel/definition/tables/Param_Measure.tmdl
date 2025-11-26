@@ -1,0 +1,48 @@
+table Param_Measure
+	lineageTag: f4b76ed5-a2ad-497a-9918-4ae03f31fc27
+
+	column Param_Measure
+		lineageTag: 651d7203-74d9-4dc0-8119-e7dc2d503bf2
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'Param_Measure Order'
+
+		relatedColumnDetails
+			groupByColumn: 'Param_Measure Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Param_Measure Fields'
+		isHidden
+		lineageTag: f673e58a-d227-4690-9980-f178676bf60f
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'Param_Measure Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Param_Measure Order'
+		isHidden
+		formatString: 0
+		lineageTag: 1221845d-60ef-45e8-8a72-a64a84c8cc01
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Param_Measure = calculated
+		mode: import
+		source =
+				{
+				    ("Cost Per Month", NAMEOF('FIN_Frieght_Inwards_For_COGS_Dashboard'[Rank_Logistics_cost_Per_month]), 0),
+				    ("Cost Per Trip ", NAMEOF('FIN_Frieght_Inwards_For_COGS_Dashboard'[Rank_Logistics_cost_Per_Trip]), 1)
+				}
+
+	annotation PBI_Id = 39204de84ff64875ad76c5065304ab35
+

@@ -1,0 +1,24 @@
+table Dynamic_selections
+	lineageTag: 2ab22abe-7b42-415e-9c91-32a4e349ce6e
+
+	column selections
+		dataType: string
+		lineageTag: eeac9621-8e23-45ed-aca7-216774f80783
+		summarizeBy: none
+		sourceColumn: selections
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dynamic_selections = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45WCstMLVdwqlSK1YlWCk7MSS0Gs/xSSxR83ZViYwE=", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [selections = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"selections", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

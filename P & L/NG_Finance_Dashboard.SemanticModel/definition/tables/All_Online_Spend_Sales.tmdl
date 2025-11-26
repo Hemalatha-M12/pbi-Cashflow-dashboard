@@ -1,0 +1,159 @@
+table All_Online_Spend_Sales
+	lineageTag: 1a68a729-d521-4fa3-8703-7d84c8da4bec
+
+	measure ACoS =
+			
+			Var _AdSales = CALCULATE(SUM(All_Online_Spend_Sales[Ad Sales]),All_Online_Spend_Sales[Channel] IN {"Amazon","Blinkit","Zepto"})
+			Var _PerMarketingCost = CALCULATE(SUM('FIN_OMF_MISC_Advertisement For_S_and_D Dashboard'[Monthly Amount]),'FIN_OMF_MISC_Advertisement For_S_and_D Dashboard'[Sub-Category]="Performance Marketing",'FIN_OMF_MISC_Advertisement For_S_and_D Dashboard'[Channels] IN {"Amazon","Blinkit","Zepto"})
+			RETURN
+			DIVIDE(_PerMarketingCost,_AdSales)
+		lineageTag: 8ad845c7-f3c4-4cca-b0bf-3a016caa259d
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure TACoS = ```
+			
+			Var _OnlineSecSales = CALCULATE(SUM(Consolidated_all_tables[Value]),Consolidated_all_tables[Head/Sub_category]="Secondary Sales",Consolidated_all_tables[Category_Group]="Online",Consolidated_all_tables[Channels] IN  {"Amazon","Blinkit","Zepto"})
+			Var _TotalAdCost = CALCULATE(SUM('FIN_OMF_MISC_Advertisement For_S_and_D Dashboard'[Monthly Amount]),'FIN_OMF_MISC_Advertisement For_S_and_D Dashboard'[Channels] IN {"Amazon","Blinkit","Zepto"})
+			RETURN 
+			 DIVIDE(_TotalAdCost,_OnlineSecSales)
+			```
+		lineageTag: 588207c3-f4e4-48c4-aa2e-0791d4c3c16a
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Channel
+		dataType: string
+		lineageTag: e6f017e4-319f-4978-a952-9e8471afb059
+		summarizeBy: none
+		sourceColumn: Channel
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Total Sales'
+		dataType: double
+		lineageTag: ecf8ec6a-7d30-40d8-8967-594c7290d2e9
+		summarizeBy: sum
+		sourceColumn: Total Sales
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Ad Sales'
+		dataType: double
+		lineageTag: 140f6119-5ac0-41d5-800c-6352421f4460
+		summarizeBy: sum
+		sourceColumn: Ad Sales
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Organic Sales'
+		dataType: double
+		lineageTag: 09e6ce7d-f8b7-443f-801c-1fa484383f61
+		summarizeBy: sum
+		sourceColumn: Organic Sales
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Ad Spend'
+		dataType: double
+		lineageTag: e86615c2-e4d1-48c8-9613-a68872fd2abf
+		summarizeBy: sum
+		sourceColumn: Ad Spend
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Category_Group
+		dataType: string
+		lineageTag: 2a33130b-fcea-43a1-87d3-a24e574fb842
+		summarizeBy: none
+		sourceColumn: Category_Group
+
+		annotation SummarizationSetBy = Automatic
+
+	column Category
+		dataType: string
+		lineageTag: 909fd38f-79b9-4396-9e81-034cb6bede3d
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = Automatic
+
+	column Connector
+		dataType: string
+		lineageTag: 6855219f-c178-4227-b66a-89d006cfea7a
+		summarizeBy: none
+		sourceColumn: Connector
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month-Year
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 1a96add5-c116-420a-885e-ea927af5a36c
+		summarizeBy: none
+		sourceColumn: Month-Year
+
+		variation Variation
+			isDefault
+			relationship: 0c5e5b63-8d7a-4511-a602-251156e3fcfe
+			defaultHierarchy: LocalDateTable_76837508-6b57-4118-bc87-149aa639fcea.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition All_Online_Spend_Sales = m
+		mode: import
+		source =
+				let
+				    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+				    #"Daily Online Sales Report -NG xlsx" = Source{[Name="Daily Online Sales Report -NG.xlsx"]}[Content],
+				    #"Imported Excel Workbook" = Excel.Workbook(#"Daily Online Sales Report -NG xlsx"),
+				    #"Detailed Summary_Sheet" = #"Imported Excel Workbook"{[Item="Detailed Summary",Kind="Sheet"]}[Data],
+				    #"Removed Top Rows" = Table.Skip(#"Detailed Summary_Sheet",1),
+				    #"Promoted Headers" = Table.PromoteHeaders(#"Removed Top Rows", [PromoteAllScalars=true]),
+				    #"Removed Other Columns" = Table.SelectColumns(#"Promoted Headers",{"Date/Month", "Amz Total Sales", "Amz Ad Sales", "Amz Organic Sales", "Amz Ad Spend", "Blinkit Total Sales ", "Blinkit Organic Sales", "Blinkit Ad Sales ", " Blinkit Ad Spend", "Zepto Total Sales", "Zepto Ad Sales", " Zepto Ad Spend"}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Removed Other Columns",{{"Date/Month", type date}, {"Amz Total Sales", type number}, {"Amz Ad Sales", type number}, {"Amz Organic Sales", type number}, {"Amz Ad Spend", type number}, {"Blinkit Total Sales ", type number}, {"Blinkit Organic Sales", type number}, {"Blinkit Ad Sales ", type number}, {" Blinkit Ad Spend", type number}, {"Zepto Total Sales", type number}, {"Zepto Ad Sales", type number}, {" Zepto Ad Spend", type number}}),
+				    #"Removed Errors" = Table.RemoveRowsWithErrors(#"Changed Type", {"Date/Month"}),
+				    #"Filtered Rows" = Table.SelectRows(#"Removed Errors", each [#"Date/Month"] <> null and [#"Date/Month"] <> ""),
+				    #"Filtered Rows5" = Table.SelectRows(#"Filtered Rows", each [#"Date/Month"] > #date(2024, 12, 31)),
+				    #"Unpivoted Other Columns" = Table.UnpivotOtherColumns(#"Filtered Rows5", {"Date/Month"}, "Attribute", "Value"),
+				    #"Filtered Rows4" = Table.SelectRows(#"Unpivoted Other Columns", each true),
+				    #"Trimmed Text1" = Table.TransformColumns(#"Filtered Rows4",{{"Attribute", Text.Trim, type text}}),
+				    #"Split Column by Delimiter" = Table.SplitColumn(#"Trimmed Text1", "Attribute", Splitter.SplitTextByEachDelimiter({" "}, QuoteStyle.Csv, false), {"Attribute.1", "Attribute.2"}),
+				    #"Changed Type2" = Table.TransformColumnTypes(#"Split Column by Delimiter",{{"Attribute.1", type text}, {"Attribute.2", type text}}),
+				    #"Replaced Value" = Table.ReplaceValue(#"Changed Type2","-","",Replacer.ReplaceText,{"Attribute.2"}),
+				    #"Trimmed Text" = Table.TransformColumns(#"Replaced Value",{{"Attribute.2", Text.Trim, type text}}),
+				    #"Cleaned Text" = Table.TransformColumns(#"Trimmed Text",{{"Attribute.2", Text.Clean, type text}}),
+				    #"Replaced Value1" = Table.ReplaceValue(#"Cleaned Text","units","Units",Replacer.ReplaceText,{"Attribute.2"}),
+				    #"Filtered Rows3" = Table.SelectRows(#"Replaced Value1", each true),
+				    #"Renamed Columns" = Table.RenameColumns(#"Filtered Rows3",{{"Attribute.1", "Channel"}}),
+				    #"Filtered Rows1" = Table.SelectRows(#"Renamed Columns", each [Attribute.2] <> null and [Attribute.2] <> ""),
+				    #"Filtered Rows2" = Table.SelectRows(#"Filtered Rows1", each [Channel] <> null and [Channel] <> ""),
+				    #"Pivoted Column" = Table.Pivot(#"Filtered Rows2", List.Distinct(#"Filtered Rows2"[Attribute.2]), "Attribute.2", "Value"),
+				    // Replace nulls with 0 for all columns except the first two
+				    #"Replaced Nulls" = Table.TransformColumns(#"Pivoted Column", List.Transform(List.Skip(Table.ColumnNames(#"Pivoted Column"), 2), each {_, each if _ = null then 0 else _, type nullable number})),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Replaced Nulls",{{"Total Sales", type number}}),
+				    #"Replaced Value2" = Table.ReplaceValue(#"Changed Type1","Amz","Amazon",Replacer.ReplaceText,{"Channel"}),
+				    #"Added Custom" = Table.AddColumn(#"Replaced Value2", "Month-Year", each Date.ToText([#"Date/Month"], "MMM-yyyy")),
+				    #"Changed Type3" = Table.TransformColumnTypes(#"Added Custom",{{"Month-Year", type date}}),
+				    #"Removed Other Columns1" = Table.SelectColumns(#"Changed Type3",{"Channel", "Total Sales", "Ad Sales", "Organic Sales", "Ad Spend", "Month-Year"}),
+				    #"Grouped Rows" = Table.Group(#"Removed Other Columns1", {"Channel", "Month-Year"}, {{"Total Sales", each List.Sum([Total Sales]), type nullable number}, {"Ad Sales", each List.Sum([Ad Sales]), type nullable number}, {"Organic Sales", each List.Sum([Organic Sales]), type nullable number}, {"Ad Spend", each List.Sum([Ad Spend]), type nullable number}}),
+				    #"Merged Queries" = Table.NestedJoin(#"Grouped Rows", {"Channel"}, BRIDGE_TABLE, {"Channels"}, "BRIDGE_TABLE", JoinKind.LeftOuter),
+				    #"Expanded BRIDGE_TABLE" = Table.ExpandTableColumn(#"Merged Queries", "BRIDGE_TABLE", {"Category_Group", "Category", "Connector"}, {"Category_Group", "Category", "Connector"}),
+				    #"Reordered Columns" = Table.ReorderColumns(#"Expanded BRIDGE_TABLE",{"Month-Year", "Category_Group", "Category", "Channel", "Total Sales", "Ad Sales", "Organic Sales", "Ad Spend", "Connector"})
+				in
+				    #"Reordered Columns"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

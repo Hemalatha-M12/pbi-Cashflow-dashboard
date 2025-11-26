@@ -1,0 +1,133 @@
+table 'Month Order'
+	lineageTag: c067bc41-44a7-429a-95ee-60c42336e925
+
+	column 'Month in use'
+		dataType: string
+		lineageTag: 7f7fae91-c7a5-444d-b54e-03a0b70456e9
+		summarizeBy: none
+		sourceColumn: Month in use
+		sortByColumn: Order
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month
+		dataType: string
+		lineageTag: f9d7763b-5364-4374-a38b-12218267abcb
+		summarizeBy: none
+		sourceColumn: Month
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Order'
+		dataType: int64
+		formatString: 0
+		lineageTag: 5dad25cc-3097-42aa-a187-abb9fa43a115
+		summarizeBy: sum
+		sourceColumn: Month Order
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month - Quater'
+		dataType: string
+		lineageTag: d99e4eca-83c3-42e5-a778-bbc2b8c58237
+		summarizeBy: none
+		sourceColumn: Month - Quater
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Quater in use'
+		dataType: string
+		lineageTag: af1c3fcd-384d-467e-9a69-a41dd2656779
+		summarizeBy: none
+		sourceColumn: Quater in use
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quater
+		dataType: string
+		lineageTag: b81cff7a-a4cc-4733-af2d-7178ea209442
+		summarizeBy: none
+		sourceColumn: Quater
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Quarter Order'
+		dataType: string
+		lineageTag: c779b80b-8bdf-4bd8-a743-0040f351fca5
+		summarizeBy: none
+		sourceColumn: Quarter Order
+
+		annotation SummarizationSetBy = Automatic
+
+	column Date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 6f4cc112-4a56-48ff-99ff-0893f84f3637
+		summarizeBy: none
+		sourceColumn: Date
+
+		variation Variation
+			isDefault
+			relationship: e855f01f-5198-4147-bf75-d352e7bcf3a3
+			defaultHierarchy: LocalDateTable_a8d10cbb-1834-43b8-bf31-a14a093e8706.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column CurrentMonthsFlag =
+			
+			Var _CurrentDate = TODAY()
+			Var _after3months = DATE(YEAR(_CurrentDate),MONTH(_CurrentDate)+3,1)
+			RETURN
+			IF('Month Order'[Date]>=DATE(2025,01,01) && 'Month Order'[Date]<=TODAY(),1,0)
+		formatString: 0
+		lineageTag: 5a48388b-6e19-4d4d-a7fa-0f1027ed8427
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column Next3MonthsTargetFlag =
+			
+			Var _CurrentDate = TODAY()
+			Var _NextMonth = DATE(YEAR(_CurrentDate),MONTH(_CurrentDate)+1,1)
+			Var _after3months = DATE(YEAR(_CurrentDate),MONTH(_CurrentDate)+3,1)
+			RETURN
+			IF('Month Order'[Date]>=DATE(2025,01,01) && 'Month Order'[Date]<=_after3months,1,0)
+		formatString: 0
+		lineageTag: 3af478a3-e947-4b85-b688-d8fa34898994
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column Order = IF('Month Order'[Month Order]=1,MAX('Month Order'[Month Order]),'Month Order'[Month Order]-1)
+		formatString: 0
+		lineageTag: 818523b7-1dc1-41f6-9efd-ebda0cc70ab8
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Actual Month in use' = 'Month Order'[Month in use]
+		lineageTag: 1e316045-078a-4a42-aaee-d2632a9a3873
+		summarizeBy: none
+		sortByColumn: 'Month Order'
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Month Order' = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("bZJPa4NAEMW/i+cImY32zzFQegi0pbQ3ycGItAVbg9WC376zM47O7O4hj52X9xxdflWVneqfbLeow98r8JjTgcSxM9XDnLu9K7Pzrsoe2wvarAdJ4hj00Bls8ake0GctJIpjUESn+dxax6vPs5Y+53jM6UByYOer07tmepTXG8nhGLS8s3ZOE10I6a2kcAw66LS61JHn9c7HONLldCAp2FGbjtOHf2XSe4nhGJTQmX7HrfbWXtFlhb0kcQ566Izt96UdtupLM+IfrEDXXfCc04GkZKc3xef+D21WcBLFOSiiE6x8aBv0WeEgWZyDJjpB870f625l07+tchQtkMJTogyoLltGIcmoZJlS3bagQgyqBBlVXbW0QkzrtmOOts5B1SC73ssU3ZThFiJut1wXNTW8EMG7fhXha77TEAwJgiW5MKy6lmJIUyzhhWNVtyRDimSJLiyrsqUZkjRLduFZtS3REBN9/gc=", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [#"Month in use" = _t, Month = _t, #"Month Order" = _t, #"Quater in use" = _t, #"Month - Quater" = _t, Quater = _t, #"Quarter Order" = _t, Date = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Month in use", type text}, {"Month", type text}, {"Month Order", Int64.Type}, {"Date", type date}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

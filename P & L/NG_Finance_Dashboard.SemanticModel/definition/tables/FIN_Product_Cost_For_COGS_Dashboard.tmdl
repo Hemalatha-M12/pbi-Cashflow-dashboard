@@ -1,0 +1,208 @@
+table FIN_Product_Cost_For_COGS_Dashboard
+	lineageTag: 7431709e-cda5-4d6b-b3f4-1f355d6d5557
+
+	measure Rank_Secondary_Sales = ```
+			
+			 Var _rank_Product_COGS = RANKX(ALLSELECTED(FIN_Product_Cost_For_COGS_Dashboard[Item Name]),[Total Secondary Sales],,DESC)
+			 RETURN 
+			  IF(_rank_Product_COGS<=Top_N_Param[Top_N_Param Value],[Total Secondary Sales])
+			```
+		formatString: 0
+		lineageTag: 66b23049-4832-49ca-8a25-501a419d33f7
+
+	measure 'Total ProductCost' = SUM(FIN_Product_Cost_For_COGS_Dashboard[Total Product Cost])
+		lineageTag: 2249a93a-20f5-4a7f-9d5d-615025b7df67
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Secondary Sales' = COALESCE(SUM(FIN_Product_Cost_For_COGS_Dashboard[Secondary Sales]),0)
+		lineageTag: 8454c18f-00a5-4fe0-a08c-9ade24cbdda4
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Product Cost% by Secondary Sales' =
+			
+			DIVIDE(
+			    [Total ProductCost]
+			    ,[Total Secondary Sales])
+		formatString: 0%;-0%;0%
+		lineageTag: 57d75ca2-d1de-423b-957b-717b7729c048
+
+	measure 'Total Primary Sales' = SUM(FIN_Product_Cost_For_COGS_Dashboard[Primary Sales])
+		lineageTag: 21601fbf-968d-4ad0-b348-b1ac9ed2bd49
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Item Group'
+		dataType: string
+		lineageTag: dee1950c-fbf6-4cd3-a83f-43789122e5ff
+		summarizeBy: none
+		sourceColumn: Item Group
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Item Name'
+		dataType: string
+		lineageTag: c0116ae2-f991-4362-a0ba-84e0c0aaa01a
+		summarizeBy: none
+		sourceColumn: Item Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'AVG COGS Rate'
+		dataType: double
+		lineageTag: 1653a39b-9ee0-4b37-b7f0-3d5bd8ef61eb
+		summarizeBy: sum
+		sourceColumn: AVG COGS Rate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Total Qty from Sales'
+		dataType: int64
+		lineageTag: 2bd88797-5c61-465f-bca6-456aa648863e
+		summarizeBy: sum
+		sourceColumn: Total Qty from Sales
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Total Product Cost'
+		dataType: double
+		lineageTag: cb4be1ef-9229-4cb8-87e7-13516f111da3
+		summarizeBy: sum
+		sourceColumn: Total Product Cost
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Primary Sales'
+		dataType: double
+		lineageTag: 3b7b97af-f07f-4372-aba2-f95ba138f488
+		summarizeBy: sum
+		sourceColumn: Primary Sales
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Secondary Sales'
+		dataType: double
+		lineageTag: c0407755-bfd3-4fb6-ac96-c598b705aa31
+		summarizeBy: sum
+		sourceColumn: Secondary Sales
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Month-Year
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 9c762ab2-d6c0-45d1-85d6-775e8ce255f6
+		summarizeBy: none
+		sourceColumn: Month-Year
+
+		variation Variation
+			isDefault
+			relationship: 8e9e72cc-84e8-484d-9120-fef65e401bbe
+			defaultHierarchy: LocalDateTable_efb2eac9-0c79-43aa-9240-9bb408630a08.'Date Hierarchy'
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Category_Group
+		dataType: string
+		lineageTag: 88f8b629-5212-4d03-80b9-79b6f7f2180b
+		summarizeBy: none
+		sourceColumn: Category_Group
+
+		annotation SummarizationSetBy = Automatic
+
+	column Category
+		dataType: string
+		lineageTag: a1ba7eac-5916-4fae-ae6e-f6d67ea28df8
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = Automatic
+
+	column Channels
+		dataType: string
+		lineageTag: 5c10cd47-efce-424a-b9ad-56a90a521dbc
+		summarizeBy: none
+		sourceColumn: Channels
+
+		annotation SummarizationSetBy = Automatic
+
+	column SKU_ID
+		dataType: string
+		lineageTag: 3d797e28-50aa-48d3-b7ea-38336f0187fb
+		summarizeBy: none
+		sourceColumn: SKU_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Connector
+		dataType: string
+		lineageTag: 814d07eb-c846-4483-94a8-c873c23f285e
+		summarizeBy: none
+		sourceColumn: Connector
+
+		annotation SummarizationSetBy = Automatic
+
+	column Presence_Flag
+		dataType: string
+		lineageTag: 76f5ffbe-c5a0-4e66-8e56-4c697eed1e05
+		summarizeBy: none
+		sourceColumn: Presence_Flag
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FIN_Product_Cost_For_COGS_Dashboard = m
+		mode: import
+		source = ```
+				let
+				    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present_FINANCE", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+				    #"Product Cost Report xlsx" = Source{[Name="Product Cost Report.xlsx"]}[Content],
+				    #"Imported Excel Workbook" = Excel.Workbook(#"Product Cost Report xlsx"),
+				    #"Sales Register Combined_Sheet" = #"Imported Excel Workbook"{[Item="Sales Register Combined",Kind="Sheet"]}[Data],
+				    #"Removed Top Rows" = Table.Skip(#"Sales Register Combined_Sheet",1),
+				    #"Promoted Headers" = Table.PromoteHeaders(#"Removed Top Rows", [PromoteAllScalars=true]),
+				    #"Removed Other Columns1" = Table.SelectColumns(#"Promoted Headers",{"Category", "Channels", "Invoice Date", "Item Name", "Item Group", "Amount", "COGS Rate", "SKU_ID"}),
+				    #"Added Custom1" = Table.AddColumn(#"Removed Other Columns1", "Category_Group", each if [Category] = "Ecom" or [Category] = "Qcom" then "Online" 
+				  else if [Category] = "Retail" then "Retail" 
+				  else [Channels]),
+				    #"Added Custom" = Table.AddColumn(#"Added Custom1", "Month-Year", each Date.ToText([Invoice Date], "MMM-yyyy")),
+				    #"Reordered Columns" = Table.ReorderColumns(#"Added Custom",{"Month-Year", "Category_Group", "Category", "Channels", "Invoice Date", "Item Name", "Item Group", "SKU_ID", "COGS Rate"}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Reordered Columns",{"Invoice Date"}),
+				    #"Grouped Rows" = Table.Group(#"Removed Columns", {"Month-Year", "Category_Group", "Category", "Channels", "Item Group", "SKU_ID", "Item Name"}, {{"AVG COGS Rate", each List.Average([COGS Rate]), type number}, {"Primary Sales", each List.Sum([Amount]), type number}}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Grouped Rows",{{"Month-Year", type text}, {"Category_Group", type text}, {"SKU_ID", type text}, {"Primary Sales", type number}}),
+				    #"Uppercased Text" = Table.TransformColumns(#"Changed Type",{{"SKU_ID", Text.Upper, type text}}),
+				    #"Added Custom2" = Table.AddColumn(#"Uppercased Text", "Connector", each [#"Month-Year"] & "-" & [Category_Group] & "-" & [Category] & "-" & [Channels] & "-" & [SKU_ID]),
+				    #"Changed Type2" = Table.TransformColumnTypes(#"Added Custom2",{{"Connector", type text}}),
+				    #"Merged Queries" = Table.NestedJoin(#"Changed Type2", {"Connector"}, Overall_SKU_Product_Cost_SalesValue, {"Connector"}, "Overall_SKU_Product_Cost_Qty", JoinKind.RightOuter),
+				    #"Expanded Overall_SKU_Product_Cost_Qty" = Table.ExpandTableColumn(#"Merged Queries", "Overall_SKU_Product_Cost_Qty", {"Month-Year", "Category_Group", "Category", "Channels", "SKU_ID", "Total Sales", "Total Qty", "Connector"}, {"Overall_SKU_Product_Cost_Qty.Month-Year", "Overall_SKU_Product_Cost_Qty.Category_Group", "Overall_SKU_Product_Cost_Qty.Category", "Overall_SKU_Product_Cost_Qty.Channels", "Overall_SKU_Product_Cost_Qty.SKU_ID", "Overall_SKU_Product_Cost_Qty.Total Sales", "Overall_SKU_Product_Cost_Qty.Total Qty", "Overall_SKU_Product_Cost_Qty.Connector"}),
+				    #"Removed Other Columns" = Table.SelectColumns(#"Expanded Overall_SKU_Product_Cost_Qty",{"Item Group", "Item Name", "AVG COGS Rate", "Primary Sales", "Connector", "Overall_SKU_Product_Cost_Qty.Month-Year", "Overall_SKU_Product_Cost_Qty.Category_Group", "Overall_SKU_Product_Cost_Qty.Category", "Overall_SKU_Product_Cost_Qty.Channels", "Overall_SKU_Product_Cost_Qty.SKU_ID", "Overall_SKU_Product_Cost_Qty.Total Sales", "Overall_SKU_Product_Cost_Qty.Total Qty", "Overall_SKU_Product_Cost_Qty.Connector"}),
+				    #"Renamed Columns2" = Table.RenameColumns(#"Removed Other Columns",{{"Connector", "Product_Cost_Side_Connector"}, {"Overall_SKU_Product_Cost_Qty.Month-Year", "Month-Year"}, {"Overall_SKU_Product_Cost_Qty.Category_Group", "Category_Group"}, {"Overall_SKU_Product_Cost_Qty.Category", "Category"}, {"Overall_SKU_Product_Cost_Qty.Channels", "Channels"}, {"Overall_SKU_Product_Cost_Qty.SKU_ID", "SKU_ID"}, {"Overall_SKU_Product_Cost_Qty.Total Sales", "Secondary Sales"}, {"Overall_SKU_Product_Cost_Qty.Total Qty", "Total Qty from Sales"}, {"Overall_SKU_Product_Cost_Qty.Connector", "Connector"}}),
+				    #"Reordered Columns2" = Table.ReorderColumns(#"Renamed Columns2",{"Month-Year", "Category_Group", "Category", "Channels", "Item Group", "SKU_ID", "Item Name", "AVG COGS Rate", "Primary Sales", "Product_Cost_Side_Connector", "Total Qty from Sales", "Secondary Sales", "Connector"}),
+				    #"Replaced Value" = Table.ReplaceValue(#"Reordered Columns2",null,0,Replacer.ReplaceValue,{"AVG COGS Rate", "Primary Sales"}),
+				    #"Added Custom3" = Table.AddColumn(#"Replaced Value", "Total Product Cost", each [AVG COGS Rate]*[Total Qty from Sales]),
+				    #"Added Custom4" = Table.AddColumn(#"Added Custom3", "Presence_Flag", each if [Product_Cost_Side_Connector] is null then "Missing" else "Present"),
+				    #"Changed Type3" = Table.TransformColumnTypes(#"Added Custom4",{{"Total Product Cost", type number}, {"Presence_Flag", type text}}),
+				    #"Reordered Columns1" = Table.ReorderColumns(#"Changed Type3",{"Month-Year", "Category_Group", "Category", "Channels", "Item Group", "SKU_ID", "Item Name", "AVG COGS Rate", "Primary Sales", "Product_Cost_Side_Connector", "Total Qty from Sales", "Total Product Cost", "Secondary Sales", "Connector", "Presence_Flag"}),
+				    #"Removed Columns1" = Table.RemoveColumns(#"Reordered Columns1",{"Product_Cost_Side_Connector"})
+				in
+				    #"Removed Columns1"
+				```
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

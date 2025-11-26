@@ -1,0 +1,2053 @@
+table PAN_INDIA_INWARD
+	lineageTag: 66b1238e-62a2-4b5e-8abd-0b64004fbe3d
+
+	measure 'MTD Inward Value' = ```
+			
+			
+			VAR CurrentDate = TODAY() - 1
+			VAR CurrentMonthStart = DATE ( YEAR ( CurrentDate ), MONTH ( CurrentDate ), 1 )
+			VAR _Value =
+			    CALCULATE (
+			        SUM ( PAN_INDIA_INWARD[Sum of GST Assessable Value] ),
+			        FILTER (
+			            ALL ( 'Date_Table' ),
+			            'Date_Table'[Date] >= CurrentMonthStart &&
+			            'Date_Table'[Date] <= CurrentDate
+			        )
+			    )
+			RETURN
+			    IF ( ISBLANK ( _Value ), "", _Value )
+			
+			```
+		formatString: "₹"\ #,0.0;#,0.0\ -"₹";"₹"\ #,0.0
+		lineageTag: 6b4536aa-15c7-454d-bb5f-23a4cd89f992
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure 'YTD Inward Value' = ```
+			
+			VAR CurrentDate = TODAY() - 1
+			VAR CurrentYearStart = DATE(YEAR(CurrentDate), 4, 1)
+			VAR Qty =
+			    CALCULATE(
+			        SUM(PAN_INDIA_INWARD[Sum of GST Assessable Value]),
+			        FILTER(
+			            ALL(Date_Table),
+			            Date_Table[Date] >= CurrentYearStart &&
+			            Date_Table[Date] <= CurrentDate
+			        )
+			      
+			    )
+			RETURN
+			IF(ISBLANK(Qty), "", Qty)
+			
+			
+			
+			```
+		formatString: "₹"\ #,0.0;#,0.0\ -"₹";"₹"\ #,0.0
+		lineageTag: 080cb392-944e-4201-a9b2-7ec2914720e9
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure 'Yesterday Inward Value' = ```
+			
+			VAR _YesterdayDate = TODAY() - 1
+			VAR _Value =
+			    CALCULATE (
+			        SUM ( PAN_INDIA_INWARD[Sum of GST Assessable Value] ),
+			        FILTER ( ALL ( 'Date_Table' ), 'Date_Table'[Date] = _YesterdayDate )
+			    )
+			RETURN
+			    IF ( ISBLANK ( _Value ), "", _Value )
+			
+			```
+		lineageTag: bbbaa1af-ba65-4b1f-b8cc-f85141009f44
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Inward qty' = SUM(PAN_INDIA_INWARD[Sum of Recieved Qty])
+		lineageTag: 7ad17c24-1a71-43cc-8b58-3dc895577829
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Inward value' = ABS(SUM(PAN_INDIA_INWARD[Sum of GST Assessable Value]))
+		formatString: "₹"\ #,0.00;#,0.00\ -"₹";"₹"\ #,0.00
+		lineageTag: 4bd447f1-c414-46a0-ab37-c0f5f42ecd35
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure 'Total short received' = SUM(PAN_INDIA_INWARD[Sum of Approved Qty])
+		formatString: 0.0
+		lineageTag: 476b84c2-2d1b-48e3-8aff-2ac7ede95de2
+
+	measure 'Total QC Reject' = SUM(PAN_INDIA_INWARD[Sum of Rejected Qty])
+		lineageTag: 39bfc86f-53a0-48d1-8b1b-dfa243153720
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'MTD Inward Qty' = ```
+			
+			VAR CurrentDate = TODAY() - 1
+			VAR CurrentMonthStart = DATE ( YEAR ( CurrentDate ), MONTH ( CurrentDate ), 1 )
+			VAR _Value =
+			    CALCULATE (
+			        SUM ( PAN_INDIA_INWARD[Sum of Recieved Qty] ),
+			        FILTER (
+			            ALL ( 'Date_Table' ),
+			            'Date_Table'[Date] >= CurrentMonthStart &&
+			            'Date_Table'[Date] <= CurrentDate
+			        )
+			    )
+			RETURN
+			    IF ( ISBLANK ( _Value ), "", _Value )
+			
+			```
+		lineageTag: f859b633-3309-4180-b001-3632338ca3a6
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'YTD Inward Qty' = ```
+			
+			VAR CurrentDate = TODAY() - 1
+			VAR CurrentYearStart = DATE(YEAR(CurrentDate), 4, 1)
+			VAR Qty =
+			    CALCULATE(
+			        SUM(PAN_INDIA_INWARD[Sum of Recieved Qty]),
+			        FILTER(
+			            ALL(Date_Table),
+			            Date_Table[Date] >= CurrentYearStart &&
+			            Date_Table[Date] <= CurrentDate
+			        )
+			      
+			    )
+			RETURN
+			IF(ISBLANK(Qty), "", Qty)
+			
+			
+			
+			```
+		lineageTag: b723032b-fc89-41af-9a6a-7c201cbf17f2
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Yesterday Inward Qty' = ```
+			
+			VAR _YesterdayDate = TODAY() - 1
+			VAR _Value =
+			    CALCULATE (
+			        SUM ( PAN_INDIA_INWARD[Sum of Recieved Qty] ),
+			        FILTER ( ALL ( 'Date_Table' ), 'Date_Table'[Date] = _YesterdayDate )
+			    )
+			RETURN
+			    IF ( ISBLANK ( _Value ), "", _Value )
+			
+			
+			```
+		lineageTag: de28e4f0-b591-47b2-ae87-54c4f64e8d21
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Debit note qty' = SUM(PAN_INDIA_INWARD[Sum of Debit Note Qty])
+		lineageTag: edfd7d37-55c3-47e3-8c2c-d19313d7b713
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'MTD Debit Qty' = ```
+			
+			VAR CurrentDate = TODAY() - 1
+			VAR CurrentMonthStart = DATE(YEAR(CurrentDate), MONTH(CurrentDate), 1)
+			VAR _Value =
+			    CALCULATE(
+			        SUM(PAN_INDIA_INWARD[Sum of Debit Note Qty]),
+			        FILTER(
+			            ALL('Date_Table'),
+			            'Date_Table'[Date] >= CurrentMonthStart &&
+			            'Date_Table'[Date] <= CurrentDate
+			        )
+			    )
+			RETURN
+			    IF(ISBLANK(_Value), "", _Value)
+			
+			
+			```
+		lineageTag: 4c50757e-7555-4b71-b3fc-b2648023219a
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'YTD Debit qty' = ```
+			
+			VAR CurrentDate = TODAY() - 1
+			VAR CurrentYearStart = DATE(YEAR(CurrentDate), 4, 1) 
+			
+			RETURN
+			    CALCULATE(
+			        SUM(PAN_INDIA_INWARD[Sum of Debit Note Qty]),
+			        FILTER(
+			            ALL(Date_Table),
+			            Date_Table[Date] >= CurrentYearStart &&
+			            Date_Table[Date] <= CurrentDate
+			        )
+			    )
+			```
+		lineageTag: ea9865fe-ef67-412c-8bdf-0b447e4c770d
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Yesterday Debit Qty' = ```
+			
+			VAR _YesterdayDate = TODAY() - 1
+			VAR _Value =
+			    CALCULATE (
+			        SUM ( PAN_INDIA_INWARD[Sum of Debit Note Qty] ),
+			        FILTER ( ALL ( 'Date_Table' ), 'Date_Table'[Date] = _YesterdayDate )
+			    )
+			RETURN
+			    IF ( ISBLANK ( _Value ), "", _Value )
+			
+			```
+		lineageTag: 6a12e2fc-17bc-4890-8fa6-468fbeed5e02
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Inward qty' = SUM(PAN_INDIA_INWARD[Sum of Recieved Qty])
+		lineageTag: dc2abccf-4777-4365-82fb-49bd80f0ff7a
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Short Fullfilment qty_measure' = SUM(PAN_INDIA_INWARD[Short Fulfilment Qty])
+		lineageTag: 4e1df94d-9476-409e-9b1a-bf87be169cb9
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'PO Qty_measure' = SUM(PAN_INDIA_INWARD[Sum of PO Qty])
+		lineageTag: 6cedb7de-7af8-4f3a-9417-6501d1d66289
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Rejected Qty_measure' = SUM(PAN_INDIA_INWARD[Sum of Rejected Qty])
+		lineageTag: d30ae9be-1f1e-4f1c-9638-53a1d69d260e
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Approved qty_measure' = SUM(PAN_INDIA_INWARD[Sum of Approved Qty])
+		lineageTag: bf276340-0d49-4d4c-abe5-14bfb04d58a4
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Qty' = [Rejected Qty_measure]+[Approved qty_measure]+[Short Fullfilment qty_measure]
+		lineageTag: d2b1c684-39f2-43db-9334-c9e95afb1926
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Fulfilment Summary' = ```
+			
+			// VAR Approved = SUM(PAN_INDIA_INWARD[Sum of Approved Qty])
+			// VAR Rejected = SUM(PAN_INDIA_INWARD[Sum of Rejected Qty])
+			// VAR PO = SUM(PAN_INDIA_INWARD[Sum of PO Qty])
+			// VAR ShortFulfilment = PO - (Approved + Rejected)
+			
+			// RETURN
+			// "Approved Qty: " & FORMAT(Approved, "#,##0") & " (" & FORMAT(DIVIDE(Approved, PO), "0.00%") & ")" &
+			// UNICHAR(10) &
+			// "Rejected Qty: " & FORMAT(Rejected, "#,##0") & " (" & FORMAT(DIVIDE(Rejected, PO), "0.00%") & ")" &
+			// UNICHAR(10) &
+			// "Short Fulfilment Qty: " & FORMAT(ShortFulfilment, "#,##0") & " (" & FORMAT(DIVIDE(ShortFulfilment, PO), "0.00%") & ")" &
+			// UNICHAR(10) &
+			// "PO Qty: " & FORMAT(PO, "#,##0")
+			VAR Approved = SUM(PAN_INDIA_INWARD[Sum of Approved Qty])
+			VAR Rejected = SUM(PAN_INDIA_INWARD[Sum of Rejected Qty])
+			VAR PO = SUM(PAN_INDIA_INWARD[Sum of PO Qty])
+			VAR ShortFulfilment = PO - (Approved + Rejected)
+			
+			RETURN
+			"PO: " & FORMAT(PO, "#,##0") & UNICHAR(10) &
+			"Unfulfilled: " & FORMAT(ShortFulfilment, "#,##0") & " (" & FORMAT(DIVIDE(ShortFulfilment, PO), "0.00%") & ")" & UNICHAR(10) &
+			"Inward: " & FORMAT(Approved, "#,##0") & " (" & FORMAT(DIVIDE(Approved, PO), "0.00%") & ")" & UNICHAR(10) &
+			"Debit Note: " & FORMAT(Rejected, "#,##0") & " (" & FORMAT(DIVIDE(Rejected, PO), "0.00%") & ")"
+			
+			```
+		lineageTag: 719f1fcf-715f-4bb6-b3ae-37df7bdcc7c7
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Approvedqty_DL = FORMAT(DIVIDE([Approved qty_measure],1000),"0.0") & " K"
+		lineageTag: 37fd2dbb-611a-43c2-8a56-95fca2f49a76
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Shortfullfillmentqty_DL = FORMAT(DIVIDE([Short Fullfilment qty_measure],1000),"0.00") & " K"
+		lineageTag: de556aaf-6f27-46cf-b2fe-57a699f37edc
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Rejectedqty_DL = FORMAT(DIVIDE([Rejected Qty_measure],1000),"0.0") & " K"
+		lineageTag: b688cafd-0212-45e1-8dd2-97fa82d16b63
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'MTD Debit Value' = ```
+			
+			VAR CurrentDate = TODAY() - 1
+			VAR CurrentMonthStart = DATE(YEAR(CurrentDate), MONTH(CurrentDate), 1)
+			VAR _Value =
+			    CALCULATE(
+			        SUM(PAN_INDIA_INWARD[Sum of Debit Note Amount]),
+			        FILTER(
+			            ALL('Date_Table'),
+			            'Date_Table'[Date] >= CurrentMonthStart &&
+			            'Date_Table'[Date] <= CurrentDate
+			        )
+			    )
+			RETURN
+			    IF(ISBLANK(_Value), "", _Value)
+			
+			
+			```
+		formatString: "₹"\ #,0.0;#,0.0\ -"₹";"₹"\ #,0.0
+		lineageTag: 2e747b45-e0cb-405f-9d28-b4df37d87a1f
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure 'YTD debit note value' = ```
+			
+			VAR CurrentDate = TODAY() - 1
+			VAR CurrentYearStart = DATE(YEAR(CurrentDate), 1, 1) 
+			
+			RETURN
+			    CALCULATE(
+			        SUM(PAN_INDIA_INWARD[Sum of Debit Note Amount]),
+			        FILTER(
+			            ALL(Date_Table),
+			            Date_Table[Date] >= CurrentYearStart &&
+			            Date_Table[Date] <= CurrentDate
+			        )
+			    )
+			```
+		formatString: "₹"\ #,0.0;#,0.0\ -"₹";"₹"\ #,0.0
+		lineageTag: 67500d95-c54c-452a-9aeb-ccb8086aa5ef
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure 'Yesterday debit note value' = ```
+			
+			VAR _YesterdayDate = TODAY()-1
+			
+			VAR _Value = 
+			    CALCULATE(
+			        SUM(PAN_INDIA_INWARD[Sum of Debit Note Amount]), 
+			        FILTER(
+			            ALL('Date_Table'), 
+			            'Date_Table'[Date] = _YesterdayDate
+			        )
+			    )
+			
+			RETURN
+			    IF ( ISBLANK ( _Value ), "", _Value )
+			```
+		formatString: "₹"\ #,0.0;#,0.0\ -"₹";"₹"\ #,0.0
+		lineageTag: bfd2fd54-0b94-4b47-bb97-299d81e12434
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure 'Approved value_measure' = SUM(PAN_INDIA_INWARD[Approved Value])
+		formatString: "₹"\ #,0.0;#,0.0\ -"₹";"₹"\ #,0.0
+		lineageTag: 0958e66c-eec6-4ba3-95e6-ef4c99994786
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure 'Rejected value_measure' = SUM(PAN_INDIA_INWARD[Rejected Value])
+		formatString: "₹"\ #,0.0;#,0.0\ -"₹";"₹"\ #,0.0
+		lineageTag: 8760b43b-e343-4395-a207-c8c3afa81db2
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure 'Short fulfillmentvalue_measure' = SUM(PAN_INDIA_INWARD[Short Fulfilment Value])
+		formatString: "₹"\ #,0.0;#,0.0\ -"₹";"₹"\ #,0.0
+		lineageTag: 759fbe31-a605-4293-9316-386dfc6db97a
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure 'Fulfilment Summary_value' =
+			
+			VAR Approved = SUM(PAN_INDIA_INWARD[Approved Value])
+			VAR Rejected = SUM(PAN_INDIA_INWARD[Rejected Value])
+			VAR PO = SUM(PAN_INDIA_INWARD[Sum of PO Value])
+			VAR ShortFulfilment = PO - (Approved + Rejected)
+			
+			RETURN
+			"Approved Value: ₹ " & FORMAT(Approved, "#,##0.0") & " (" & FORMAT(DIVIDE(Approved, PO), "0.0%") & ")" &
+			UNICHAR(10) &
+			"Rejected Value: ₹ " & FORMAT(Rejected, "#,##0.0") & " (" & FORMAT(DIVIDE(Rejected, PO), "0.0%") & ")" &
+			UNICHAR(10) &
+			"Short Fulfilment Value: ₹ " & FORMAT(ShortFulfilment, "#,##0.0") & " (" & FORMAT(DIVIDE(ShortFulfilment, PO), "0.0%") & ")" &
+			UNICHAR(10) &
+			"PO Value: ₹ " & FORMAT(PO, "#,##0.0")
+		lineageTag: 3b02a9cd-e1ce-4331-82a2-5ff1b8a4b11b
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Inward value' = SUM(PAN_INDIA_INWARD[Sum of GST Assessable Value])
+		formatString: "₹"\ #,0.0;#,0.0\ -"₹";"₹"\ #,0.0
+		lineageTag: 2da767ac-9219-456f-bd17-e94bf043ee88
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure 'Total Qc reject value' = SUM(PAN_INDIA_INWARD[Rejected Value])
+		lineageTag: 1aaebe97-bcd4-4f74-b609-1bd8c9a9b7c8
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total short received value' = SUM(PAN_INDIA_INWARD[Approved Value])
+		lineageTag: 214b1f90-65c2-47cd-9d50-9e1bb9460499
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Shortfullfillment_DL_value = "₹ " & FORMAT(DIVIDE([Short fulfillmentvalue_measure],1000),"0.0") & " K"
+		lineageTag: d8710dd8-886f-46df-b612-de8fc274d5a2
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Rejectedvalue_DL = "₹ " & FORMAT(DIVIDE([Rejected value_measure],1000),"0.0") & " K"
+		lineageTag: a5d4e8ea-33c2-4ccf-afe9-bd2dc83737b2
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Approvedvalue_DL = "₹ " & FORMAT(DIVIDE([Approved value_measure],1000),"0.0") & " K"
+		lineageTag: 96a47a17-aa35-44aa-b91c-fa16f100179d
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'MTD Invoice Value(Absolute for RTV)' = ```
+			
+			VAR CurrentDate = TODAY() - 1 
+			VAR CurrentMonthStart = DATE(YEAR(CurrentDate), MONTH(CurrentDate), 1) 
+			
+			RETURN
+			    CALCULATE(
+			        ABS(SUM(PAN_INDIA_INWARD[Sum of GST Assessable Value])), 
+			        FILTER(
+			            ALL('Date_Table'), 
+			            'Date_Table'[Date] >= CurrentMonthStart && 
+			            'Date_Table'[Date] <= CurrentDate        
+			        )
+			    )
+			```
+		formatString: "₹"\ #,0.00;#,0.00\ -"₹";"₹"\ #,0.00
+		lineageTag: 8cc40294-ea07-4f7d-906f-8b3322b81d7c
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure 'YTD Invoice Value(Absolute RTV)' = ```
+			
+			VAR CurrentDate = TODAY() - 1
+			VAR CurrentYearStart = DATE(YEAR(CurrentDate), 1, 1) 
+			
+			RETURN
+			    CALCULATE(
+			        ABS(SUM(PAN_INDIA_INWARD[Sum of GST Assessable Value])),
+			        FILTER(
+			            ALL(Date_Table),
+			            Date_Table[Date] >= CurrentYearStart &&
+			            Date_Table[Date] <= CurrentDate
+			        )
+			    )
+			```
+		formatString: "₹"\ #,0.00;#,0.00\ -"₹";"₹"\ #,0.00
+		lineageTag: 35988f4c-0fca-45a1-b9f9-844b60f5a5dd
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure 'Yesterday Invoice value(Absolute for RTV)' = ```
+			
+			VAR _YesterdayDate = TODAY()-1
+			
+			RETURN
+			    CALCULATE(
+			        ABS(SUM(PAN_INDIA_INWARD[Sum of GST Assessable Value])), 
+			        FILTER(
+			            ALL('Date_Table'), 
+			            'Date_Table'[Date] = _YesterdayDate
+			        )
+			    )
+			```
+		formatString: "₹"\ #,0.00;#,0.00\ -"₹";"₹"\ #,0.00
+		lineageTag: f64cb3fb-db46-4f52-bdaa-c113a93a9abd
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure 'MTD Fill rate by Qty' = ```
+			
+			VAR CurrentDate = TODAY() - 1
+			VAR CurrentMonthStart = DATE ( YEAR ( CurrentDate ), MONTH ( CurrentDate ), 1 )
+			VAR _Value =
+			    CALCULATE (
+			        PAN_INDIA_INWARD[Fill rate by Qty],
+			        FILTER (
+			            ALL ( 'Date_Table' ),
+			            'Date_Table'[Date] >= CurrentMonthStart
+			                && 'Date_Table'[Date] <= CurrentDate
+			        ),USERELATIONSHIP(PAN_INDIA_INWARD[PO Projected Month],Date_Table[Date])
+			    )
+			RETURN
+			    IF ( ISBLANK ( _Value ), "", _Value )
+			
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 1fc79b5f-56ad-4597-a3c3-2a348ea680a0
+
+	measure 'Fill rate by Qty' = SUM(PAN_INDIA_INWARD[Sum of Recieved Qty])/SUM(PAN_INDIA_INWARD[Sum of PO Qty])
+		lineageTag: d3967498-35f2-451b-956d-d5602f3f8749
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'YTD Fill rate by Qty' = ```
+			
+			VAR CurrentDate = TODAY() - 1
+			VAR CurrentYearStart = DATE(YEAR(CurrentDate), 4, 1) 
+			
+			VAR _Result = 
+			    CALCULATE(
+			        PAN_INDIA_INWARD[Fill rate by Qty],
+			        FILTER(
+			            ALL(Date_Table),
+			            Date_Table[Date] >= CurrentYearStart &&
+			            Date_Table[Date] <= CurrentDate
+			        )
+			        ,USERELATIONSHIP(PAN_INDIA_INWARD[PO Projected Month],Date_Table[Date])
+			    )
+			
+			RETURN
+			IF(ISBLANK(_Result),"",_Result)
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: ba6ebd7a-98f1-43ba-bffe-3115b6f765a3
+
+	measure 'Yesterday Fill rate by Qty' = ```
+			
+			VAR _YesterdayDate = TODAY() - 1
+			VAR _Value =
+			    CALCULATE (
+			        PAN_INDIA_INWARD[Fill rate by Qty],
+			        FILTER ( ALL ( 'Date_Table' ), 'Date_Table'[Date] = _YesterdayDate )
+			        ,USERELATIONSHIP(PAN_INDIA_INWARD[PO Projected Month],Date_Table[Date])
+			    )
+			RETURN
+			    IF ( ISBLANK ( _Value ), "", _Value )
+			
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: c399fc93-c248-4dab-8d8a-90c472e9c33e
+
+	measure 'Fill rate by Value' =
+			
+			// DIVIDE (
+			//     SUM ( PAN_INDIA_INWARD[Sum of PO Value] ),
+			//     SUM ( PAN_INDIA_INWARD[Sum of PO Qty] )
+			// ) * SUM ( PAN_INDIA_INWARD[Sum of Recieved Qty] )
+			DIVIDE(SUM(PAN_INDIA_INWARD[Sum of GST Assessable Value]),SUM(PAN_INDIA_INWARD[Sum of PO Value]))
+		lineageTag: eb7a86f9-3a59-4822-bc45-3eaeaa0bc0db
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'MTD Fill rate by Value' = ```
+			
+			VAR CurrentDate = TODAY() - 1
+			VAR CurrentMonthStart = DATE ( YEAR ( CurrentDate ), MONTH ( CurrentDate ), 1 )
+			VAR _Value =
+			    CALCULATE (
+			        PAN_INDIA_INWARD[Fill rate by Value],
+			        FILTER (
+			            ALL ( 'Date_Table' ),
+			            'Date_Table'[Date] >= CurrentMonthStart
+			                && 'Date_Table'[Date] <= CurrentDate
+			        ),USERELATIONSHIP(PAN_INDIA_INWARD[PO Projected Month],Date_Table[Date])
+			    )
+			RETURN
+			    IF ( ISBLANK ( _Value ), "", _Value )
+			
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 6f1718a5-71a7-4942-8d83-abc4dcc18443
+
+	measure 'YTD Fill rate by Value' = ```
+			
+			VAR CurrentDate = TODAY() - 1
+			VAR CurrentYearStart = DATE(YEAR(CurrentDate), 4, 1) 
+			
+			VAR _Result = 
+			    CALCULATE(
+			        PAN_INDIA_INWARD[Fill rate by Value],
+			        FILTER(
+			            ALL(Date_Table),
+			            Date_Table[Date] >= CurrentYearStart &&
+			            Date_Table[Date] <= CurrentDate
+			        )
+			        ,USERELATIONSHIP(PAN_INDIA_INWARD[PO Projected Month],Date_Table[Date])
+			    )
+			
+			RETURN
+			IF(ISBLANK(_Result),"",_Result)
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 74cf7a4a-9ae3-4808-bbfd-585a339e12da
+
+	measure 'Yesterday Fill rate by Value' = ```
+			
+			VAR _YesterdayDate = TODAY() - 1
+			VAR _Value =
+			    CALCULATE (
+			        PAN_INDIA_INWARD[Fill rate by Value],
+			        FILTER ( ALL ( 'Date_Table' ), 'Date_Table'[Date] = _YesterdayDate )
+			        ,USERELATIONSHIP(PAN_INDIA_INWARD[PO Projected Month],Date_Table[Date])
+			    )
+			RETURN
+			    IF ( ISBLANK ( _Value ), "", _Value )
+			
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 34d2442d-bdf5-4d7b-b730-ff21e5aa1fc6
+
+	measure Average_Value_Per_PO_Qty = ```
+			
+			DIVIDE(
+			    SUM(PAN_INDIA_INWARD[Sum of PO Value]),
+			    SUM(PAN_INDIA_INWARD[Sum of PO Qty]),
+			    0 
+			)
+			```
+		lineageTag: d30cfc83-c64b-47db-8597-751460f4b614
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Received_Qty_Purchase = ```
+			
+			CALCULATE(
+			    SUM(PAN_INDIA_INWARD[Sum of Recieved Qty])
+			  
+			)
+			```
+		lineageTag: bde67378-df04-4a00-bd4c-8b5d63928334
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Fill_Rate_by_Value =
+			
+			[Average_Value_Per_PO_Qty] * [Received_Qty_Purchase]
+		lineageTag: 8fee6b3b-c603-4fa0-b568-8b55386cea52
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'PO Val_measure' = SUM(PAN_INDIA_INWARD[Sum of PO Value])
+		lineageTag: eb92e193-6016-4959-8ca5-01d402d5a155
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'PM Fill Rate by Qty' = ```
+			
+			VAR CurrentDate = TODAY() - 1
+			VAR CurrentMonthStart = DATE(YEAR(CurrentDate), MONTH(CurrentDate), 1)
+			VAR DayNumber = DAY(CurrentDate)
+			
+			VAR PriorMonthStart = EDATE(CurrentMonthStart, -1)
+			VAR PriorMonthEnd = DATE(YEAR(PriorMonthStart), MONTH(PriorMonthStart), DayNumber)
+			Var Result = 
+			    CALCULATE(
+			        [Fill rate by Qty],  
+			        FILTER(
+			            ALL(Date_Table),
+			            Date_Table[Date] >= PriorMonthStart &&
+			            Date_Table[Date] <= PriorMonthEnd
+			        ),USERELATIONSHIP(PAN_INDIA_INWARD[PO Projected Month],Date_Table[Date])
+			    )
+			RETURN
+			IF(ISBLANK(Result),"",Result)
+			
+			
+			```
+		lineageTag: cd9f6bfd-e8f2-4172-9358-9346ef77b487
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'PM Sum of Recieved Qty' = ```
+			
+			VAR CurrentDate = TODAY() - 1
+			VAR CurrentMonthStart = DATE(YEAR(CurrentDate), MONTH(CurrentDate), 1)
+			VAR DayNumber = DAY(CurrentDate)
+			
+			VAR PriorMonthStart = EDATE(CurrentMonthStart, -1)
+			VAR PriorMonthEnd = DATE(YEAR(PriorMonthStart), MONTH(PriorMonthStart), DayNumber)
+			
+			VAR Result =
+			    CALCULATE(
+			        SUM(PAN_INDIA_INWARD[Sum of Recieved Qty]),
+			        FILTER(
+			            ALL(Date_Table),
+			            Date_Table[Date] >= PriorMonthStart &&
+			            Date_Table[Date] <= PriorMonthEnd
+			        )
+			    )
+			
+			RETURN
+			IF(ISBLANK(Result), "", Result)
+			
+			
+			```
+		lineageTag: 7fbf2fd0-c3ec-49a7-8166-e3c3641ccecb
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'PM Debit Note Qty' = ```
+			
+			VAR CurrentDate = TODAY() - 1
+			VAR CurrentMonthStart = DATE(YEAR(CurrentDate), MONTH(CurrentDate), 1)
+			VAR DayNumber = DAY(CurrentDate)
+			
+			VAR PriorMonthStart = EDATE(CurrentMonthStart, -1)
+			VAR PriorMonthEnd = DATE(YEAR(PriorMonthStart), MONTH(PriorMonthStart), DayNumber)
+			
+			VAR Result =
+			    CALCULATE(
+			        SUM(PAN_INDIA_INWARD[Sum of Debit Note Qty]),  -- Debit Note Qty = Rejected Qty
+			        FILTER(
+			            ALL(Date_Table),
+			            Date_Table[Date] >= PriorMonthStart &&
+			            Date_Table[Date] <= PriorMonthEnd
+			        )
+			    )
+			
+			RETURN
+			IF(ISBLANK(Result), "", Result)
+			
+			```
+		lineageTag: 497b8b7c-a39d-4153-b1c3-9926453fc1f6
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure '% PM Debit Note Qty' = ```
+			
+			VAR CurrentDate = TODAY() - 1
+			VAR CurrentMonthStart = DATE(YEAR(CurrentDate), MONTH(CurrentDate), 1)
+			VAR DayNumber = DAY(CurrentDate)
+			
+			VAR PriorMonthStart = EDATE(CurrentMonthStart, -1)
+			VAR PriorMonthEnd = DATE(YEAR(PriorMonthStart), MONTH(PriorMonthStart), DayNumber)
+			
+			-- MTD Value for current month
+			VAR MTD_Value =
+			    COALESCE(
+			        CALCULATE(
+			            SUM(PAN_INDIA_INWARD[Sum of Debit Note Qty]),  -- Debit Note Qty
+			            FILTER(
+			                ALL(Date_Table),
+			                Date_Table[Date] >= CurrentMonthStart &&
+			                Date_Table[Date] <= CurrentDate
+			            )
+			        ),
+			        0
+			    )
+			
+			-- Prior Month Value
+			VAR PM_Value =
+			    COALESCE(
+			        CALCULATE(
+			            SUM(PAN_INDIA_INWARD[Sum of Debit Note Qty]),  -- Debit Note Qty
+			            FILTER(
+			                ALL(Date_Table),
+			                Date_Table[Date] >= PriorMonthStart &&
+			                Date_Table[Date] <= PriorMonthEnd
+			            )
+			        ),
+			        0
+			    )
+			
+			RETURN
+			IF(
+			    PM_Value <> 0,
+			    (MTD_Value - PM_Value) / PM_Value,
+			    0
+			)
+			
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 88766377-7570-410c-9011-f3e716e3d8db
+
+	measure '% PM Sum of Received Qty' = ```
+			
+			VAR CurrentDate = TODAY() - 1
+			VAR CurrentMonthStart = DATE(YEAR(CurrentDate), MONTH(CurrentDate), 1)
+			VAR DayNumber = DAY(CurrentDate)
+			
+			VAR PriorMonthStart = EDATE(CurrentMonthStart, -1)
+			VAR PriorMonthEnd = DATE(YEAR(PriorMonthStart), MONTH(PriorMonthStart), DayNumber)
+			
+			-- MTD Value for current month
+			VAR MTD_Value =
+			    COALESCE(
+			        CALCULATE(
+			            SUM(PAN_INDIA_INWARD[Sum of Recieved Qty]),
+			            FILTER(
+			                ALL(Date_Table),
+			                Date_Table[Date] >= CurrentMonthStart &&
+			                Date_Table[Date] <= CurrentDate
+			            )
+			        ),
+			        0
+			    )
+			
+			-- Prior Month Value
+			VAR PM_Value =
+			    COALESCE(
+			        CALCULATE(
+			            SUM(PAN_INDIA_INWARD[Sum of Recieved Qty]),
+			            FILTER(
+			                ALL(Date_Table),
+			                Date_Table[Date] >= PriorMonthStart &&
+			                Date_Table[Date] <= PriorMonthEnd
+			            )
+			        ),
+			        0
+			    )
+			
+			RETURN
+			IF(
+			    PM_Value <> 0,
+			    (MTD_Value - PM_Value) / PM_Value,
+			    0
+			)
+			
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: d8cdc9a7-ced0-4693-a7a0-d014f910a6a5
+
+	measure '% PM Fill Rate by Qty' = ```
+			
+			VAR CurrentDate = TODAY() - 1
+			VAR CurrentMonthStart = DATE(YEAR(CurrentDate), MONTH(CurrentDate), 1)
+			VAR DayNumber = DAY(CurrentDate)
+			
+			VAR PriorMonthStart = EDATE(CurrentMonthStart, -1)
+			VAR PriorMonthEnd = DATE(YEAR(PriorMonthStart), MONTH(PriorMonthStart), DayNumber)
+			
+			-- MTD Value for current month
+			VAR MTD_Value =
+			    COALESCE(
+			        CALCULATE(
+			            [Fill rate by Qty],  -- your measure
+			            FILTER(
+			                ALL(Date_Table),
+			                Date_Table[Date] >= CurrentMonthStart &&
+			                Date_Table[Date] <= CurrentDate
+			            ),USERELATIONSHIP(PAN_INDIA_INWARD[PO Projected Month],Date_Table[Date])
+			        ),
+			        0
+			    )
+			
+			-- Prior Month Value
+			VAR PM_Value =
+			    COALESCE(
+			        CALCULATE(
+			            [Fill rate by Qty],  -- your measure
+			            FILTER(
+			                ALL(Date_Table),
+			                Date_Table[Date] >= PriorMonthStart &&
+			                Date_Table[Date] <= PriorMonthEnd
+			            ),USERELATIONSHIP(PAN_INDIA_INWARD[PO Projected Month],Date_Table[Date])
+			        ),
+			        0
+			    )
+			
+			RETURN
+			IF(
+			    PM_Value <> 0,
+			    (MTD_Value - PM_Value) / PM_Value,
+			    0
+			)
+			
+			```
+		lineageTag: fe32f254-f0df-4d13-b579-ab8e91dfa8af
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure '% PY (MTD) Sum of Received Qty' = ```
+			
+			VAR CurrentDate = TODAY() - 1
+			VAR CurrentMonthStart = DATE(YEAR(CurrentDate), MONTH(CurrentDate), 1)
+			
+			-- Prior Year Month Range
+			VAR PriorYearStart = DATE(YEAR(CurrentDate) - 1, MONTH(CurrentDate), 1)
+			VAR PriorYearEnd = DATE(YEAR(CurrentDate) - 1, MONTH(CurrentDate), DAY(CurrentDate))
+			
+			-- Current Month-to-Date Value
+			VAR MTD_Value =
+			    COALESCE(
+			        CALCULATE(
+			            SUM(PAN_INDIA_INWARD[Sum of Recieved Qty]),
+			            FILTER(
+			                ALL(Date_Table),
+			                Date_Table[Date] >= CurrentMonthStart &&
+			                Date_Table[Date] <= CurrentDate
+			            )
+			        ),
+			        0
+			    )
+			
+			-- Prior Year Month-to-Date Value
+			VAR PY_MTD_Value =
+			    COALESCE(
+			        CALCULATE(
+			            SUM(PAN_INDIA_INWARD[Sum of Recieved Qty]),
+			            FILTER(
+			                ALL(Date_Table),
+			                Date_Table[Date] >= PriorYearStart &&
+			                Date_Table[Date] <= PriorYearEnd
+			            )
+			        ),
+			        0
+			    )
+			
+			-- Return % Change vs Prior Year
+			RETURN
+			IF(
+			    PY_MTD_Value <> 0,
+			    (MTD_Value - PY_MTD_Value) / PY_MTD_Value,
+			    0
+			)
+			
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 3a369459-0027-46be-ada4-9f6849003f92
+
+	measure '% PY (MTD) Debit Note Qty' = ```
+			
+			VAR CurrentDate = TODAY() - 1
+			VAR CurrentMonthStart = DATE(YEAR(CurrentDate), MONTH(CurrentDate), 1)
+			
+			-- Prior Year Month Range
+			VAR PriorYearStart = DATE(YEAR(CurrentDate) - 1, MONTH(CurrentDate), 1)
+			VAR PriorYearEnd = DATE(YEAR(CurrentDate) - 1, MONTH(CurrentDate), DAY(CurrentDate))
+			
+			-- Current Month-to-Date Value
+			VAR MTD_Value =
+			    COALESCE(
+			        CALCULATE(
+			            SUM(PAN_INDIA_INWARD[Sum of Rejected Qty]),  -- Debit Note Qty
+			            FILTER(
+			                ALL(Date_Table),
+			                Date_Table[Date] >= CurrentMonthStart &&
+			                Date_Table[Date] <= CurrentDate
+			            )
+			        ),
+			        0
+			    )
+			
+			-- Prior Year Month-to-Date Value
+			VAR PY_MTD_Value =
+			    COALESCE(
+			        CALCULATE(
+			            SUM(PAN_INDIA_INWARD[Sum of Rejected Qty]),  -- Debit Note Qty
+			            FILTER(
+			                ALL(Date_Table),
+			                Date_Table[Date] >= PriorYearStart &&
+			                Date_Table[Date] <= PriorYearEnd
+			            )
+			        ),
+			        0
+			    )
+			
+			-- Return % Change vs Prior Year
+			RETURN
+			IF(
+			    PY_MTD_Value <> 0,
+			    (MTD_Value - PY_MTD_Value) / PY_MTD_Value,
+			    0
+			)
+			
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 9ed9ce19-7ab6-4665-ad9c-42ea8d4b5ab6
+
+	measure '% PY (MTD) Fill Rate by Qty' = ```
+			
+			VAR CurrentDate = TODAY() - 1
+			VAR CurrentMonthStart = DATE(YEAR(CurrentDate), MONTH(CurrentDate), 1)
+			
+			-- Prior Year Month Range
+			VAR PriorYearStart = DATE(YEAR(CurrentDate) - 1, MONTH(CurrentDate), 1)
+			VAR PriorYearEnd = DATE(YEAR(CurrentDate) - 1, MONTH(CurrentDate), DAY(CurrentDate))
+			
+			-- Current Month-to-Date Value
+			VAR MTD_Value =
+			    COALESCE(
+			        CALCULATE(
+			            [Fill rate by Qty],  -- your measure
+			            FILTER(
+			                ALL(Date_Table),
+			                Date_Table[Date] >= CurrentMonthStart &&
+			                Date_Table[Date] <= CurrentDate
+			            )
+			             ,USERELATIONSHIP(PAN_INDIA_INWARD[PO Projected Month],Date_Table[Date])
+			        ),
+			        0
+			    )
+			
+			-- Prior Year Month-to-Date Value
+			VAR PY_MTD_Value =
+			    COALESCE(
+			        CALCULATE(
+			            [Fill rate by Qty],  -- your measure
+			            FILTER(
+			                ALL(Date_Table),
+			                Date_Table[Date] >= PriorYearStart &&
+			                Date_Table[Date] <= PriorYearEnd
+			            )
+			        ),
+			        0
+			    )
+			
+			-- Return % Change vs Prior Year
+			RETURN
+			IF(
+			    PY_MTD_Value <> 0,
+			    (MTD_Value - PY_MTD_Value) / PY_MTD_Value,
+			    0
+			)
+			
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: ab57acbd-0d9c-4ad4-9597-32ff5975b7b9
+
+	measure 'Latest GE date' =
+			
+			Var _Latest = CALCULATE(MAX(PAN_INDIA_INWARD[Gate Entry Date]),REMOVEFILTERS(PAN_INDIA_INWARD))
+			RETURN
+			"Latest Refresh Date : "&_Latest
+		lineageTag: 76cf3c38-f4db-4f59-b054-d0d372980b30
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure '% Change MTD Fill Rate by Qty' = ```
+			
+			VAR CurrentDate = TODAY() - 1
+			VAR CurrentMonthStart = DATE(YEAR(CurrentDate), MONTH(CurrentDate), 1)
+			
+			-- Current Month MTD Fill Rate
+			VAR CurrentMTD =
+			    CALCULATE(
+			        PAN_INDIA_INWARD[Fill rate by Qty],
+			        FILTER(
+			            ALL('Date_Table'),
+			            'Date_Table'[Date] >= CurrentMonthStart &&
+			            'Date_Table'[Date] <= CurrentDate
+			        )
+			    )
+			
+			-- Prior Month MTD Fill Rate
+			VAR PriorMonthDate = EDATE(CurrentDate, -1)
+			VAR PriorMonthStart = DATE(YEAR(PriorMonthDate), MONTH(PriorMonthDate), 1)
+			VAR PriorMonthEnd = EOMONTH(PriorMonthStart, 0)
+			VAR PriorMTD =
+			    CALCULATE(
+			        PAN_INDIA_INWARD[Fill rate by Qty],
+			        FILTER(
+			            ALL('Date_Table'),
+			            'Date_Table'[Date] >= PriorMonthStart &&
+			            'Date_Table'[Date] <= PriorMonthEnd
+			        )
+			    )
+			
+			-- % Change Calculation
+			RETURN
+			IF(
+			    ISBLANK(PriorMTD),
+			    BLANK(),
+			    DIVIDE(CurrentMTD - PriorMTD, PriorMTD)
+			)
+			
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: b467e135-0d8b-4f32-8a5b-8a0538b0aedc
+
+	measure '% Change MTD Invoice Qty' = ```
+			
+			VAR CurrentDate = TODAY() - 1
+			VAR CurrentMonthStart = DATE(YEAR(CurrentDate), MONTH(CurrentDate), 1)
+			
+			-- Current MTD Invoice Qty
+			VAR CurrentMTD =
+			    CALCULATE(
+			        SUM(PAN_INDIA_INWARD[Sum of Recieved Qty]),
+			        FILTER(
+			            ALL('Date_Table'),
+			            'Date_Table'[Date] >= CurrentMonthStart &&
+			            'Date_Table'[Date] <= CurrentDate
+			        )
+			    )
+			
+			-- Prior Month MTD Invoice Qty
+			VAR PriorMonthDate = EDATE(CurrentDate, -1)
+			VAR PriorMonthStart = DATE(YEAR(PriorMonthDate), MONTH(PriorMonthDate), 1)
+			VAR PriorMonthEnd = EOMONTH(PriorMonthStart, 0)
+			VAR PriorMTD =
+			    CALCULATE(
+			        SUM(PAN_INDIA_INWARD[Sum of Recieved Qty]),
+			        FILTER(
+			            ALL('Date_Table'),
+			            'Date_Table'[Date] >= PriorMonthStart &&
+			            'Date_Table'[Date] <=
+			                MIN(
+			                    EOMONTH(PriorMonthStart, 0),
+			                    EDATE(CurrentDate, -1)
+			                )
+			        )
+			    )
+			
+			-- % Change Calculation
+			VAR _Change = DIVIDE(CurrentMTD - PriorMTD, PriorMTD)
+			RETURN
+			IF(ISBLANK(_Change), "", _Change)
+			
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 0c35aee7-06e0-4958-9553-4693d3a3773e
+
+	measure 'Yesterday Inward % Change Qty' = ```
+			
+			VAR _YesterdayDate = TODAY() - 1
+			VAR _DayBeforeYesterday = TODAY() - 2
+			
+			VAR _YesterdayValue =
+			    CALCULATE(
+			        SUM(PAN_INDIA_INWARD[Sum of Recieved Qty]),
+			        FILTER(ALL('Date_Table'), 'Date_Table'[Date] = _YesterdayDate)
+			    )
+			
+			VAR _DayBeforeValue =
+			    CALCULATE(
+			        SUM(PAN_INDIA_INWARD[Sum of Recieved Qty]),
+			        FILTER(ALL('Date_Table'), 'Date_Table'[Date] = _DayBeforeYesterday)
+			    )
+			
+			VAR _PctChange =
+			    IF(
+			        ISBLANK(_YesterdayValue) || ISBLANK(_DayBeforeValue) || _DayBeforeValue = 0,
+			        BLANK(),
+			        (_YesterdayValue - _DayBeforeValue) / _DayBeforeValue
+			    )
+			
+			RETURN
+			   IF(ISBLANK(_PctChange),"",_PctChange)
+			
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 07dac418-5698-49e5-9932-6dd09f14c6c7
+
+	measure 'SLA Breach Count' = CALCULATE(COUNT(PAN_INDIA_INWARD[SLA Breach/NoBreach]), PAN_INDIA_INWARD[SLA Breach/NoBreach]="Breach")
+		lineageTag: de3c5dc4-0e59-4ec3-a82f-3afe9a125d07
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Yesterday Fill Rate % Change Qty' = ```
+			
+			VAR _YesterdayDate = TODAY() - 1
+			VAR _DayBeforeYesterday = TODAY() - 2
+			
+			VAR _YesterdayValue =
+			    CALCULATE(
+			      [Fill rate by Qty],
+			        FILTER(ALL('Date_Table'), 'Date_Table'[Date] = _YesterdayDate)
+			        ,USERELATIONSHIP(PAN_INDIA_INWARD[PO Projected Month],Date_Table[Date])
+			    )
+			
+			VAR _DayBeforeValue =
+			    CALCULATE(
+			        [Fill rate by Qty],
+			        FILTER(ALL('Date_Table'), 'Date_Table'[Date] = _DayBeforeYesterday)
+			        ,USERELATIONSHIP(PAN_INDIA_INWARD[PO Projected Month],Date_Table[Date])
+			    )
+			
+			VAR _PctChange =
+			    IF(
+			        ISBLANK(_YesterdayValue) || ISBLANK(_DayBeforeValue) || _DayBeforeValue = 0,
+			        BLANK(),
+			        (_YesterdayValue - _DayBeforeValue) / _DayBeforeValue
+			    )
+			
+			RETURN
+			   IF(ISBLANK(_PctChange),"",_PctChange)
+			
+			```
+		lineageTag: 33c94aaa-bd2f-4031-b863-02b4f59dc63d
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Yesterday Debit Note Qty % Change' = ```
+			
+			VAR _YesterdayDate = TODAY() - 1
+			VAR _DayBeforeYesterday = TODAY() - 2
+			
+			VAR _YesterdayValue =
+			    CALCULATE(
+			        SUM(PAN_INDIA_INWARD[Sum of Debit Note Qty]),
+			        FILTER(ALL('Date_Table'), 'Date_Table'[Date] = _YesterdayDate)
+			    )
+			
+			VAR _DayBeforeValue =
+			    CALCULATE(
+			        SUM(PAN_INDIA_INWARD[Sum of Debit Note Qty]),
+			        FILTER(ALL('Date_Table'), 'Date_Table'[Date] = _DayBeforeYesterday)
+			    )
+			
+			VAR _PctChange =
+			    IF(
+			        ISBLANK(_YesterdayValue) || ISBLANK(_DayBeforeValue) || _DayBeforeValue = 0,
+			        BLANK(),
+			        (_YesterdayValue - _DayBeforeValue) / _DayBeforeValue
+			    )
+			
+			RETURN
+			   IF(ISBLANK(_PctChange),"",_PctChange)
+			
+			```
+		lineageTag: 406995e5-010f-46a7-bc61-4ea2e2d3f1b9
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'SLA Breach%' = ```
+			
+			Var _Breach = CALCULATE(COUNT(PAN_INDIA_INWARD[SLA Breach/NoBreach]), PAN_INDIA_INWARD[SLA Breach/NoBreach]="Breach")
+			Var _Total = CALCULATE(COUNT(PAN_INDIA_INWARD[SLA Breach/NoBreach]))
+			RETURN 
+			 DIVIDE(_Breach,_Total)
+			```
+		lineageTag: f3cbbd3a-326e-4981-a77b-26ac7424e1ac
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'RTV Tooltip Qty' =
+			
+			VAR _Total = CALCULATE([Total Inward qty], REMOVEFILTERS(PAN_INDIA_INWARD[Party Grouping]),ALLSELECTED(PAN_INDIA_INWARD[Month Year Date], PAN_INDIA_INWARD[Month_Week (GEDate)]))
+			RETURN
+			_Total
+		lineageTag: 38281c68-6e4c-43d5-9e19-7d0a50e39323
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'RTV Tooltip Value' =
+			
+			VAR _Total = CALCULATE([Total Inward value], REMOVEFILTERS(PAN_INDIA_INWARD[Party Grouping]),ALLSELECTED(PAN_INDIA_INWARD[Month Year Date], PAN_INDIA_INWARD[Month_Week (GEDate)]))
+			RETURN
+			_Total
+		lineageTag: 9319eacc-3392-4232-8f8f-6d01c1d9268c
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'PM Sum of Inward Value' = ```
+			
+			VAR CurrentDate = TODAY() - 1
+			VAR CurrentMonthStart = DATE(YEAR(CurrentDate), MONTH(CurrentDate), 1)
+			VAR DayNumber = DAY(CurrentDate)
+			
+			VAR PriorMonthStart = EDATE(CurrentMonthStart, -1)
+			VAR PriorMonthEnd = DATE(YEAR(PriorMonthStart), MONTH(PriorMonthStart), DayNumber)
+			
+			VAR Result =
+			    CALCULATE(
+			        SUM(PAN_INDIA_INWARD[Sum of GST Assessable Value]),
+			        FILTER(
+			            ALL(Date_Table),
+			            Date_Table[Date] >= PriorMonthStart &&
+			            Date_Table[Date] <= PriorMonthEnd
+			        )
+			    )
+			
+			RETURN
+			IF(ISBLANK(Result), "", Result)
+			
+			
+			```
+		formatString: "₹"\ #,0.00;#,0.00\ -"₹";"₹"\ #,0.00
+		lineageTag: 054284a2-cf00-4b82-9c21-426fdaa2eaec
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure '% PM Sum of Received Value' = ```
+			
+			VAR CurrentDate = TODAY() - 1
+			VAR CurrentMonthStart = DATE(YEAR(CurrentDate), MONTH(CurrentDate), 1)
+			VAR DayNumber = DAY(CurrentDate)
+			
+			VAR PriorMonthStart = EDATE(CurrentMonthStart, -1)
+			VAR PriorMonthEnd = DATE(YEAR(PriorMonthStart), MONTH(PriorMonthStart), DayNumber)
+			
+			-- MTD Value for current month
+			VAR MTD_Value =
+			    COALESCE(
+			        CALCULATE(
+			            SUM(PAN_INDIA_INWARD[Sum of GST Assessable Value]),
+			            FILTER(
+			                ALL(Date_Table),
+			                Date_Table[Date] >= CurrentMonthStart &&
+			                Date_Table[Date] <= CurrentDate
+			            )
+			        ),
+			        0
+			    )
+			
+			-- Prior Month Value
+			VAR PM_Value =
+			    COALESCE(
+			        CALCULATE(
+			            SUM(PAN_INDIA_INWARD[Sum of GST Assessable Value]),
+			            FILTER(
+			                ALL(Date_Table),
+			                Date_Table[Date] >= PriorMonthStart &&
+			                Date_Table[Date] <= PriorMonthEnd
+			            )
+			        ),
+			        0
+			    )
+			
+			RETURN
+			IF(
+			    PM_Value <> 0,
+			    (MTD_Value - PM_Value) / PM_Value,
+			    0
+			)
+			
+			```
+		lineageTag: c0dfd918-e8b4-4b12-8548-09ee3ca0da0d
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Yesterday Inward % Change Value' = ```
+			
+			VAR _YesterdayDate = TODAY() - 1
+			VAR _DayBeforeYesterday = TODAY() - 2
+			
+			VAR _YesterdayValue =
+			    CALCULATE(
+			        SUM(PAN_INDIA_INWARD[Sum of GST Assessable Value]),
+			        FILTER(ALL('Date_Table'), 'Date_Table'[Date] = _YesterdayDate)
+			    )
+			
+			VAR _DayBeforeValue =
+			    CALCULATE(
+			        SUM(PAN_INDIA_INWARD[Sum of GST Assessable Value]),
+			        FILTER(ALL('Date_Table'), 'Date_Table'[Date] = _DayBeforeYesterday)
+			    )
+			
+			VAR _PctChange =
+			    IF(
+			        ISBLANK(_YesterdayValue) || ISBLANK(_DayBeforeValue) || _DayBeforeValue = 0,
+			        BLANK(),
+			        (_YesterdayValue - _DayBeforeValue) / _DayBeforeValue
+			    )
+			
+			RETURN
+			   IF(ISBLANK(_PctChange),"",_PctChange)
+			
+			```
+		lineageTag: e43c0437-f042-430e-b4fb-a8467ad08e2c
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'PM Fill Rate by Value' = ```
+			
+			VAR CurrentDate = TODAY() - 1
+			VAR CurrentMonthStart = DATE(YEAR(CurrentDate), MONTH(CurrentDate), 1)
+			VAR DayNumber = DAY(CurrentDate)
+			
+			VAR PriorMonthStart = EDATE(CurrentMonthStart, -1)
+			VAR PriorMonthEnd = DATE(YEAR(PriorMonthStart), MONTH(PriorMonthStart), DayNumber)
+			
+			VAR _Result = 
+			    CALCULATE(
+			        [Fill rate by Value],  
+			        FILTER(
+			            ALL(Date_Table),
+			            Date_Table[Date] >= PriorMonthStart &&
+			            Date_Table[Date] <= PriorMonthEnd
+			        ),USERELATIONSHIP(PAN_INDIA_INWARD[PO Projected Month],Date_Table[Date])
+			    )
+			
+			RETURN
+			IF(ISBLANK(_Result),"",_Result)
+			
+			
+			```
+		lineageTag: 7ec2ce17-5fb4-4375-b196-15b434bcbb53
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure '% PM Fill Rate by Value' = ```
+			
+			VAR CurrentDate = TODAY() - 1
+			VAR CurrentMonthStart = DATE(YEAR(CurrentDate), MONTH(CurrentDate), 1)
+			VAR DayNumber = DAY(CurrentDate)
+			
+			VAR PriorMonthStart = EDATE(CurrentMonthStart, -1)
+			VAR PriorMonthEnd = DATE(YEAR(PriorMonthStart), MONTH(PriorMonthStart), DayNumber)
+			
+			-- MTD Value for current month
+			VAR MTD_Value =
+			    COALESCE(
+			        CALCULATE(
+			            [Fill rate by Value],  -- your measure
+			            FILTER(
+			                ALL(Date_Table),
+			                Date_Table[Date] >= CurrentMonthStart &&
+			                Date_Table[Date] <= CurrentDate
+			            ),USERELATIONSHIP(PAN_INDIA_INWARD[PO Projected Month],Date_Table[Date])
+			        ),
+			        0
+			    )
+			
+			-- Prior Month Value
+			VAR PM_Value =
+			    COALESCE(
+			        CALCULATE(
+			            [Fill rate by Value],  -- your measure
+			            FILTER(
+			                ALL(Date_Table),
+			                Date_Table[Date] >= PriorMonthStart &&
+			                Date_Table[Date] <= PriorMonthEnd
+			            ),USERELATIONSHIP(PAN_INDIA_INWARD[PO Projected Month],Date_Table[Date])
+			        ),
+			        0
+			    )
+			
+			RETURN
+			IF(
+			    PM_Value <> 0,
+			    (MTD_Value - PM_Value) / PM_Value,
+			    0
+			)
+			
+			```
+		lineageTag: 3e73eee7-c311-44e6-9b7d-1378e21ffaf0
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Yesterday Fill Rate % Change Value' = ```
+			
+			VAR _YesterdayDate = TODAY() - 1
+			VAR _DayBeforeYesterday = TODAY() - 2
+			
+			VAR _YesterdayValue =
+			    CALCULATE(
+			      [Fill rate by Value],
+			        FILTER(ALL('Date_Table'), 'Date_Table'[Date] = _YesterdayDate)
+			        ,USERELATIONSHIP(PAN_INDIA_INWARD[PO Projected Month],Date_Table[Date])
+			    )
+			
+			VAR _DayBeforeValue =
+			    CALCULATE(
+			        [Fill rate by Value],
+			        FILTER(ALL('Date_Table'), 'Date_Table'[Date] = _DayBeforeYesterday)
+			        ,USERELATIONSHIP(PAN_INDIA_INWARD[PO Projected Month],Date_Table[Date])
+			    )
+			
+			VAR _PctChange =
+			    IF(
+			        ISBLANK(_YesterdayValue) || ISBLANK(_DayBeforeValue) || _DayBeforeValue = 0,
+			        BLANK(),
+			        (_YesterdayValue - _DayBeforeValue) / _DayBeforeValue
+			    )
+			
+			RETURN
+			   IF(ISBLANK(_PctChange),"",_PctChange)
+			
+			```
+		lineageTag: 83b862bc-3a56-48ef-b8b4-c4bf20a8ff28
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'PM Debit Note Value' = ```
+			
+			VAR CurrentDate = TODAY() - 1
+			VAR CurrentMonthStart = DATE(YEAR(CurrentDate), MONTH(CurrentDate), 1)
+			VAR DayNumber = DAY(CurrentDate)
+			
+			VAR PriorMonthStart = EDATE(CurrentMonthStart, -1)
+			VAR PriorMonthEnd = DATE(YEAR(PriorMonthStart), MONTH(PriorMonthStart), DayNumber)
+			
+			VAR Result =
+			    CALCULATE(
+			        SUM(PAN_INDIA_INWARD[Sum of Debit Note Amount]),  -- Debit Note Qty = Rejected Qty
+			        FILTER(
+			            ALL(Date_Table),
+			            Date_Table[Date] >= PriorMonthStart &&
+			            Date_Table[Date] <= PriorMonthEnd
+			        )
+			    )
+			
+			RETURN
+			IF(ISBLANK(Result), "", Result)
+			
+			```
+		formatString: "₹"\ #,0.00;#,0.00\ -"₹";"₹"\ #,0.00
+		lineageTag: e8d69a4c-81f4-49ef-9049-5b8e3c66cea0
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure '% PM Debit Note Value' = ```
+			
+			VAR CurrentDate = TODAY() - 1
+			VAR CurrentMonthStart = DATE(YEAR(CurrentDate), MONTH(CurrentDate), 1)
+			VAR DayNumber = DAY(CurrentDate)
+			
+			VAR PriorMonthStart = EDATE(CurrentMonthStart, -1)
+			VAR PriorMonthEnd = DATE(YEAR(PriorMonthStart), MONTH(PriorMonthStart), DayNumber)
+			
+			-- MTD Value for current month
+			VAR MTD_Value =
+			    COALESCE(
+			        CALCULATE(
+			            SUM(PAN_INDIA_INWARD[Sum of Debit Note Amount]),  -- Debit Note Qty
+			            FILTER(
+			                ALL(Date_Table),
+			                Date_Table[Date] >= CurrentMonthStart &&
+			                Date_Table[Date] <= CurrentDate
+			            )
+			        ),
+			        0
+			    )
+			
+			-- Prior Month Value
+			VAR PM_Value =
+			    COALESCE(
+			        CALCULATE(
+			            SUM(PAN_INDIA_INWARD[Sum of Debit Note Amount]),  -- Debit Note Qty
+			            FILTER(
+			                ALL(Date_Table),
+			                Date_Table[Date] >= PriorMonthStart &&
+			                Date_Table[Date] <= PriorMonthEnd
+			            )
+			        ),
+			        0
+			    )
+			
+			RETURN
+			IF(
+			    PM_Value <> 0,
+			    (MTD_Value - PM_Value) / PM_Value,
+			    0
+			)
+			
+			
+			```
+		lineageTag: 4dbbaad9-ee88-4666-8b55-e3efd5880864
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Yesterday Debit Note Value % Change' = ```
+			
+			VAR _YesterdayDate = TODAY() - 1
+			VAR _DayBeforeYesterday = TODAY() - 2
+			
+			VAR _YesterdayValue =
+			    CALCULATE(
+			        SUM(PAN_INDIA_INWARD[Sum of Debit Note Amount]),
+			        FILTER(ALL('Date_Table'), 'Date_Table'[Date] = _YesterdayDate)
+			    )
+			
+			VAR _DayBeforeValue =
+			    CALCULATE(
+			        SUM(PAN_INDIA_INWARD[Sum of Debit Note Amount]),
+			        FILTER(ALL('Date_Table'), 'Date_Table'[Date] = _DayBeforeYesterday)
+			    )
+			
+			VAR _PctChange =
+			    IF(
+			        ISBLANK(_YesterdayValue) || ISBLANK(_DayBeforeValue) || _DayBeforeValue = 0,
+			        BLANK(),
+			        (_YesterdayValue - _DayBeforeValue) / _DayBeforeValue
+			    )
+			
+			RETURN
+			   IF(ISBLANK(_PctChange),"",_PctChange)
+			
+			```
+		lineageTag: 5864e31c-f2a4-4ef7-981d-1c663fadcf23
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Monthly Inward Trend Tooltip_Qty' =
+			
+			VAR _Total = CALCULATE([Total Inward qty], ALLSELECTED(PAN_INDIA_INWARD[Inward Type]))
+			RETURN
+			_Total
+		lineageTag: 0e87f022-a468-429f-8beb-ca490ff0d4af
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Monthly Inward Trend Tooltip_Value' =
+			
+			VAR _Total = CALCULATE([Total Inward value], ALLSELECTED(PAN_INDIA_INWARD[Inward Type]))
+			RETURN
+			_Total
+		lineageTag: 290dd8af-9904-4564-8d85-61b55333d2c2
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Inward Type'
+		dataType: string
+		lineageTag: 430980db-ed36-4dd7-a892-efcc2251e1bf
+		summarizeBy: none
+		sourceColumn: Inward Type
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'RTV Flag' = IF(LEFT(PAN_INDIA_INWARD[Inward Type], 3) = "RTV", "Yes", "No")
+		lineageTag: 6129ba96-9c4f-431b-be6e-1d6c24d49315
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Channel_Type = ```
+			
+			IF(
+			    PAN_INDIA_INWARD[RTV Flag] = "Yes",
+			    SWITCH(TRUE(),
+			        SEARCH("Qcom", PAN_INDIA_INWARD[Inward Type], 1, 0) > 0, "Qcom",
+			        SEARCH("Retail", PAN_INDIA_INWARD[Inward Type], 1, 0) > 0, "Retail",
+			        SEARCH("Amazon", PAN_INDIA_INWARD[Inward Type], 1, 0) > 0, "Ecom",
+			        "Other"
+			    ),
+			    "NA"
+			)
+			
+			```
+		lineageTag: 74536025-8662-4748-a797-ea38eee49bc9
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Year' = FORMAT(PAN_INDIA_INWARD[Gate Entry Date],"YYYY-MM")
+		dataType: string
+		lineageTag: 84a3807c-6e32-459e-b7bd-3fd7ce32433e
+		summarizeBy: none
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = Automatic
+
+	column GE_date_new = PAN_INDIA_INWARD[Gate Entry Date]
+		formatString: yyyy-mm
+		lineageTag: 6827f0b3-c287-4db9-9287-899236c30b3f
+		summarizeBy: none
+
+		variation Variation
+			isDefault
+			relationship: 012f03d6-fca2-4072-b503-1099fb417345
+			defaultHierarchy: LocalDateTable_b4d0efbc-a579-4d2e-926f-af7b6a3ac318.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column Region
+		dataType: string
+		lineageTag: b043ef9d-0800-4cc8-8da4-8e4c37b3f25b
+		summarizeBy: none
+		sourceColumn: Region
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'PO No'
+		dataType: string
+		lineageTag: babdda65-c99e-425a-8f6b-2889e4a4ed21
+		summarizeBy: none
+		sourceColumn: PO No
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Gate Entry Date'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: d0c4bcae-b488-4cd7-b3e9-547f1c088206
+		summarizeBy: none
+		sourceColumn: Gate Entry Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Party Name'
+		dataType: string
+		lineageTag: a0a3f28c-98a2-41b3-a323-5338d65cf98d
+		summarizeBy: none
+		sourceColumn: Party Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Item Code'
+		dataType: string
+		lineageTag: 5bd2d80f-4d5d-4e81-93ab-00527c95332f
+		summarizeBy: none
+		sourceColumn: Item Code
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Item Name'
+		dataType: string
+		lineageTag: 4ad8b60f-c529-4712-8163-a2b208049fc0
+		summarizeBy: none
+		sourceColumn: Item Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Group
+		dataType: string
+		lineageTag: 1a1a2ac8-5266-4557-9a93-ccd64897ce86
+		summarizeBy: none
+		sourceColumn: Group
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'PO Rate'
+		dataType: double
+		lineageTag: 22fe0ed3-5366-409b-9a32-5b4ac3b7e6fc
+		summarizeBy: sum
+		sourceColumn: PO Rate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Inward Rate'
+		dataType: double
+		lineageTag: 87d8a87f-67ce-44f9-8f23-5831afde43d5
+		summarizeBy: sum
+		sourceColumn: Inward Rate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'PO Date'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 69256173-fc93-4c70-bbeb-e3c16fc6cb42
+		summarizeBy: none
+		sourceColumn: PO Date
+
+		variation Variation
+			isDefault
+			relationship: 86875e5f-96d2-4d0d-aecb-e35b093180ac
+			defaultHierarchy: LocalDateTable_b98cf393-59e0-47b8-b2b4-d4a020c185f3.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Sum of PO Qty'
+		dataType: int64
+		formatString: 0
+		lineageTag: 0ba61342-e2ee-42a2-8531-1f99b7c98c07
+		summarizeBy: sum
+		sourceColumn: Sum of PO Qty
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Sum of PO Value'
+		dataType: double
+		lineageTag: bcfe66f0-1bfa-4362-8cda-c32b0ef18449
+		summarizeBy: sum
+		sourceColumn: Sum of PO Value
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Sum of Recieved Qty'
+		dataType: int64
+		formatString: 0
+		lineageTag: 58d7cc94-6d14-4af3-988f-bbe6c70268d9
+		summarizeBy: sum
+		sourceColumn: Sum of Recieved Qty
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Sum of Approved Qty'
+		dataType: int64
+		formatString: 0
+		lineageTag: 9a19b751-5923-4207-a52e-a485e1782457
+		summarizeBy: sum
+		sourceColumn: Sum of Approved Qty
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Sum of Rejected Qty'
+		dataType: int64
+		formatString: 0
+		lineageTag: 9d1d8910-ca27-48f3-98c5-efcdebde2f56
+		summarizeBy: sum
+		sourceColumn: Sum of Rejected Qty
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Sum of GST Assessable Value'
+		dataType: double
+		formatString: "₹"\ #,0.00;#,0.00\ -"₹";"₹"\ #,0.00
+		lineageTag: 51384db8-4bac-4736-b1bb-56844072344c
+		summarizeBy: sum
+		sourceColumn: Sum of GST Assessable Value
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	column 'Sum of Debit Note Amount'
+		dataType: double
+		lineageTag: 1fd07a7d-238c-4175-83ee-477220a80d32
+		summarizeBy: sum
+		sourceColumn: Sum of Debit Note Amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Sum of Debit Note Qty'
+		dataType: int64
+		formatString: 0
+		lineageTag: 9364f3fb-3c74-44ab-b127-b942a3cd9cbf
+		summarizeBy: sum
+		sourceColumn: Sum of Debit Note Qty
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Year Date' = FORMAT(PAN_INDIA_INWARD[GE_date_new], "MMM-yyyy")
+		lineageTag: 366b049d-5cf2-4a3d-8413-adb1e0743311
+		summarizeBy: none
+		sortByColumn: 'month number'
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'month number' = MONTH(PAN_INDIA_INWARD[GE_date_new])
+		formatString: 0
+		lineageTag: 8a22cea6-fe15-43c5-82bd-218be4c9e38e
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Short Fulfilment Qty' = ```
+			
+			PAN_INDIA_INWARD[Sum of PO Qty] - 
+			(
+			    PAN_INDIA_INWARD[Sum of Approved Qty] + PAN_INDIA_INWARD[Sum of Rejected Qty]
+			)
+			
+			```
+		formatString: 0
+		lineageTag: fc312f98-7097-4e43-b819-c2e7dead84b2
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Approved Value' =
+			
+			PAN_INDIA_INWARD[PO Rate] * PAN_INDIA_INWARD[Sum of Approved Qty]
+		lineageTag: 57cb9918-6265-404f-8908-922519fcad18
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Rejected Value' =
+			
+			PAN_INDIA_INWARD[PO Rate] * PAN_INDIA_INWARD[Sum of Rejected Qty]
+		lineageTag: 61dcc9f9-eb21-4c91-8ef5-944cdcacba0d
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Short Fulfilment Value' = ```
+			
+			PAN_INDIA_INWARD[Sum of PO Value] - 
+			(
+			    PAN_INDIA_INWARD[Approved Value] + PAN_INDIA_INWARD[Rejected Value]
+			)
+			```
+		lineageTag: c1ea1956-f6f7-4900-818d-367f4d9f9ed0
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Party Grouping'
+		dataType: string
+		lineageTag: a9f6b6cd-f60b-4685-9373-caa7db5f8246
+		summarizeBy: none
+		sourceColumn: Party Grouping
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Year Date_PO date' = FORMAT(PAN_INDIA_INWARD[PO Projected Month], "MMM-yyyy")
+		lineageTag: 5da6226a-739a-441f-94f6-6c10fd8e61e5
+		summarizeBy: none
+		sortByColumn: 'PO Date_MonthNo'
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Inspection Date'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 648278c8-4bc9-4963-9ee0-1157f033a1f8
+		summarizeBy: none
+		sourceColumn: Inspection Date
+
+		variation Variation
+			isDefault
+			relationship: f8075242-b2f8-4a71-976c-38dc7dc1600b
+			defaultHierarchy: LocalDateTable_0fca4a4d-d423-42c0-8c37-afdc71dd00cd.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'SLA Breach/NoBreach' =
+			
+			Var _DateDiff = DATEDIFF(
+			    PAN_INDIA_INWARD[Gate Entry Date]
+			    ,PAN_INDIA_INWARD[Inspection Date]
+			    ,DAY
+			)
+			RETURN
+			IF(_DateDiff>2,"Breach","No Breach")
+		lineageTag: 06b0fff3-559c-49db-afa0-f64a4f38ef60
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'PO Date_MonthNo' = MONTH(PAN_INDIA_INWARD[PO Date])
+		formatString: 0
+		lineageTag: 2c1c0968-c700-4f2c-b558-34a87e0468c9
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month_Week (GEDate)' = ```
+			
+			// FORMAT(PAN_INDIA_INWARD[Gate Entry Date], "MMM-YY")
+			// & " - W" &
+			// INT((DAY(PAN_INDIA_INWARD[Gate Entry Date]) - 1) / 7) + 1
+			VAR _Format = FORMAT(PAN_INDIA_INWARD[Gate Entry Date], "MMM-YY")
+			VAR CurrentDate = PAN_INDIA_INWARD[Gate Entry Date]
+			VAR FYStart =
+			    DATE(
+			        YEAR(CurrentDate) - IF(MONTH(CurrentDate) < 4, 1, 0),
+			        4,
+			        1
+			    )
+			
+			VAR FYStartMonday =
+			    FYStart - WEEKDAY(FYStart, 2) + 1
+			
+			VAR WeekNum =
+			    INT( ( CurrentDate - FYStartMonday ) / 7 ) + 1
+			VAR _Result = IF(WeekNum < 1, 1, WeekNum)
+			RETURN
+			_Format & " - W" & _Result
+			
+			
+			
+			```
+		lineageTag: 5cf2a7c3-69ed-458f-87dc-56af8abe1fa8
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month_Week (PO Projected Date)' = ```
+			
+			// FORMAT(PAN_INDIA_INWARD[PO Projected Month], "MMM-YY")
+			// & " - W" &
+			// INT((DAY(PAN_INDIA_INWARD[PO Projected Month]) - 1) / 7) + 1
+			
+			VAR _Format = FORMAT(PAN_INDIA_INWARD[PO Projected Month], "MMM-YY")
+			VAR CurrentDate = PAN_INDIA_INWARD[PO Projected Month]
+			VAR FYStart =
+			    DATE(
+			        YEAR(CurrentDate) - IF(MONTH(CurrentDate) < 4, 1, 0),
+			        4,
+			        1
+			    )
+			
+			VAR FYStartMonday =
+			    FYStart - WEEKDAY(FYStart, 2) + 1
+			
+			VAR WeekNum =
+			    INT( ( CurrentDate - FYStartMonday ) / 7 ) + 1
+			VAR _Result = IF(WeekNum < 1, 1, WeekNum)
+			RETURN
+			_Format & " - W" & _Result
+			
+			
+			```
+		lineageTag: 36cae55e-d030-4745-bb00-cbebf813c2ac
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Rejection Reason'
+		dataType: string
+		lineageTag: 90ce6a6a-574f-4df4-91f8-b32b64a550b9
+		summarizeBy: none
+		sourceColumn: Rejection Reason
+
+		annotation SummarizationSetBy = Automatic
+
+	column Projection_Month_Year = FORMAT(PAN_INDIA_INWARD[PO Projected Month],"Mmm yyyy")
+		lineageTag: 76a7febc-2a2b-4adb-a108-e12a602bf58b
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'PO Projected Month'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 427583c8-4730-4af2-8cb5-ff29086736fa
+		summarizeBy: none
+		sourceColumn: PO Projected Month
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition PAN_INDIA_INWARD = m
+		mode: import
+		source = ```
+				let
+				    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+				    Inward = Source{[Name="Inward"]}[Content],
+				    #"Pan India Inward_data xlsx" = Inward{[Name="Pan India Inward_data.xlsx"]}[Content],
+				    #"Imported Excel Workbook" = Excel.Workbook(#"Pan India Inward_data xlsx"),
+				    Consolidated_Inward_data_Sheet = #"Imported Excel Workbook"{[Item="Consolidated_Inward_data",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Consolidated_Inward_data_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type3" = Table.TransformColumnTypes(#"Promoted Headers",{{"PO Projected Month", type text}, {"Gate Entry Date", type text}, {"PO Date", type text}, {"Inspection Date", type text}}),
+				    #"Replaced Value" = Table.ReplaceValue(#"Changed Type3","(blank)","",Replacer.ReplaceValue,{"Gate Entry Date","Inspection Date","Inward Rate","PO Date","PO Rate","PO Projected Month"}),
+				    #"Replaced Value1" = Table.ReplaceValue(#"Replaced Value",null,"",Replacer.ReplaceValue,{"PO Projected Month"}),
+				    Custom1 = Table.TransformColumns( #"Replaced Value1", { 
+				{"Gate Entry Date", each if Text.Contains(_, "/") then Date.FromText(_, "en-GB") else if Text.Contains(_, "-") then Date.FromText(_, "en-US") else null, type date},
+				{"Inspection Date", each if Text.Contains(_, "/") then Date.FromText(_, "en-GB") else if Text.Contains(_, "-") then Date.FromText(_, "en-US") else null, type date},
+				{"PO Date", each if Text.Contains(_, "/") then Date.FromText(_, "en-GB") else if Text.Contains(_, "-") then Date.FromText(_, "en-US") else null, type date},
+				{"PO Projected Month", each if Text.Contains(_, "/") then Date.FromText(_, "en-GB") else if Text.Contains(_, "-") then Date.FromText(_, "en-US") else null, type date}
+				 }),
+				    #"Changed Type" = Table.TransformColumnTypes(Custom1,{{"Region", type text}, {"Inward Type", type text}, {"PO No", type text}, {"Party Name", type text}, {"Item Code", type text}, {"Item Name", type text}, {"Group", type text}, {"PO Rate", type number}, {"PO Date", type date}, {"Rejection Reason", type text}, {"Sum of PO Qty", Int64.Type}, {"Sum of PO Value", type number}, {"Sum of Recieved Qty", Int64.Type}, {"Sum of Approved Qty", Int64.Type}, {"Sum of Rejected Qty", Int64.Type}, {"Sum of GST Assessable Value", type number}, {"Sum of Debit Note Amount", type number}, {"Sum of Debit Note Qty", Int64.Type}, {"Inward Rate", type number}, {"Gate Entry Date", type date}, {"Inspection Date", type date}}),
+				    #"Replaced Errors" = Table.ReplaceErrorValues(#"Changed Type", {{"Group", "N/A"},{"Party Grouping", "N/A"}})
+				in
+				    #"Replaced Errors"
+				```
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

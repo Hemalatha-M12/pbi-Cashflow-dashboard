@@ -1,0 +1,415 @@
+table RETAIL_Itemwise_Sales
+	lineageTag: bc58e6c5-93e0-48bc-b13b-8cf7115849cc
+
+	column SALEDATE
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: f7275e5c-8d36-4049-b213-c34ea99fb2f9
+		summarizeBy: none
+		sourceColumn: SALEDATE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column LOC_NUM
+		dataType: string
+		lineageTag: fb7b13f8-b2ae-4e19-b317-25ae159e5922
+		summarizeBy: none
+		sourceColumn: LOC_NUM
+
+		annotation SummarizationSetBy = Automatic
+
+	column LOCATION_NAME
+		dataType: string
+		lineageTag: 3543acf5-47ed-4a1e-8420-4ccb551e3cc8
+		summarizeBy: none
+		sourceColumn: LOCATION_NAME
+
+		annotation SummarizationSetBy = Automatic
+
+	column ITEM
+		dataType: string
+		lineageTag: 41cdf647-88d8-4c71-ad00-f7dbb8671919
+		summarizeBy: none
+		sourceColumn: ITEM
+
+		annotation SummarizationSetBy = Automatic
+
+	column ITEM_DESC_SECONDARY
+		dataType: string
+		lineageTag: 3fbfebe0-96be-4457-a07f-8f577d368f58
+		summarizeBy: none
+		sourceColumn: ITEM_DESC_SECONDARY
+
+		annotation SummarizationSetBy = Automatic
+
+	column SHORT_DESC
+		dataType: string
+		lineageTag: 17236234-69d1-4c48-90ce-3271f5752e6e
+		summarizeBy: none
+		sourceColumn: SHORT_DESC
+
+		annotation SummarizationSetBy = Automatic
+
+	column DIV_NAME
+		dataType: string
+		lineageTag: 54fd408e-c68b-4762-b4fe-852bc7fb9426
+		summarizeBy: none
+		sourceColumn: DIV_NAME
+
+		annotation SummarizationSetBy = Automatic
+
+	column DEPT_NAME
+		dataType: string
+		lineageTag: 8c500871-3e15-4c10-9734-9763a3a1ce47
+		summarizeBy: none
+		sourceColumn: DEPT_NAME
+
+		annotation SummarizationSetBy = Automatic
+
+	column CLASS_NAME
+		dataType: string
+		lineageTag: ef642c7e-af4a-475d-8375-cdbbcb3ecfbb
+		summarizeBy: none
+		sourceColumn: CLASS_NAME
+
+		annotation SummarizationSetBy = Automatic
+
+	column SUB_NAME
+		dataType: string
+		lineageTag: 8445ae24-f36c-47b8-8095-d62f2681595c
+		summarizeBy: none
+		sourceColumn: SUB_NAME
+
+		annotation SummarizationSetBy = Automatic
+
+	column BRAND_DESC
+		dataType: string
+		lineageTag: f0143af7-1900-4660-af7a-6bc715c0bd95
+		summarizeBy: none
+		sourceColumn: BRAND_DESC
+
+		annotation SummarizationSetBy = Automatic
+
+	column SUP_NAME
+		dataType: string
+		lineageTag: 9bcb2134-13f0-4d1e-b5cd-aee5c5abfaa4
+		summarizeBy: none
+		sourceColumn: SUP_NAME
+
+		annotation SummarizationSetBy = Automatic
+
+	column COLOR_DESC
+		dataType: string
+		lineageTag: 7553cfa5-32b3-4ad1-a9a6-9433218bda66
+		summarizeBy: none
+		sourceColumn: COLOR_DESC
+
+		annotation SummarizationSetBy = Automatic
+
+	column SIZE_DESC
+		dataType: string
+		lineageTag: d60fab0f-0842-4786-aaf2-1897e25479f2
+		summarizeBy: none
+		sourceColumn: SIZE_DESC
+
+		annotation SummarizationSetBy = Automatic
+
+	column QTY
+		dataType: int64
+		formatString: 0
+		lineageTag: bd59ae50-a057-49db-980c-2dd19261f6c1
+		summarizeBy: sum
+		sourceColumn: QTY
+
+		annotation SummarizationSetBy = Automatic
+
+	column SALRRP
+		dataType: double
+		lineageTag: b93c3d6f-fd67-4b2c-bfef-fb43329f2594
+		summarizeBy: sum
+		sourceColumn: SALRRP
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column TAX
+		dataType: double
+		lineageTag: d7e53d53-c560-4ec2-b612-f2213e7e9e77
+		summarizeBy: sum
+		sourceColumn: TAX
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column SALNOT
+		dataType: double
+		lineageTag: 0ec3d6a8-f56e-4f8e-adff-7ba2ce7efdc7
+		summarizeBy: sum
+		sourceColumn: SALNOT
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column SALMRP
+		dataType: int64
+		formatString: 0
+		lineageTag: 6621ed00-6343-462e-9c89-1b0188110f6f
+		summarizeBy: sum
+		sourceColumn: SALMRP
+
+		annotation SummarizationSetBy = Automatic
+
+	column Connector_Monthy_target = 'RETAIL_Itemwise_Sales'[MonthYear] & "-" & 'RETAIL_Itemwise_Sales'[LOCATION_NAME]
+		lineageTag: dc83cab5-bd6f-4cba-adf5-4a40a10d23b0
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthYear =
+			FORMAT (
+			    'RETAIL_Itemwise_Sales'[SALEDATE],
+			    "MMM YYYY"
+			)
+		lineageTag: b145c58c-3dd3-4bd4-ae75-072286ebaf97
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Connector_All_region_MDQ% = 'RETAIL_Itemwise_Sales'[WeekYear] & "-" & 'RETAIL_Itemwise_Sales'[LOCATION_NAME]
+		lineageTag: a364d9d6-d057-412b-b887-fb5d8754a726
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column WeekYear =
+			"W"
+			    & FORMAT (
+			        WEEKNUM (
+			            'RETAIL_Itemwise_Sales'[SALEDATE],
+			            2
+			        ),
+			        "00"
+			    ) & " "
+			    & YEAR ( 'RETAIL_Itemwise_Sales'[SALEDATE] )
+		lineageTag: 1dd13b9b-6a62-455c-8a9f-d58309f5b0c3
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column MTD_Target = RELATED ( 'RETAIL_Monthly_Target'[Monthly Target])
+		lineageTag: 65223dcb-e587-46e6-b36d-6f4360a4b3c6
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column KeyCountOccurrence_in_a_Month =
+			CALCULATE (
+			    COUNTROWS ( 'RETAIL_Itemwise_Sales' ),
+			    ALLEXCEPT (
+			        'RETAIL_Itemwise_Sales',
+			        'RETAIL_Itemwise_Sales'[Connector_Monthy_target],
+			        'RETAIL_Itemwise_Sales'[MonthYear]
+			    )
+			)
+		formatString: 0
+		lineageTag: de16ea3a-f09a-428b-b95a-865147088c3d
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column MTD_Target_Calculated_retail =
+			DIVIDE (
+			    'RETAIL_Itemwise_Sales'[MTD_Target],
+			    'RETAIL_Itemwise_Sales'[KeyCountOccurrence_in_a_Month]
+			)
+		lineageTag: 223e2f24-3406-453b-863e-11dbce947abf
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Actual Contribution %' = RELATED ( 'RETAIL_Monthly_Target'[Actual Contribution %] )
+		lineageTag: e736fe50-4d76-4480-9257-a5986091c7ed
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Actual Contribution' = 'RETAIL_Itemwise_Sales'[SALRRP] * 'RETAIL_Itemwise_Sales'[Actual Contribution %]
+		lineageTag: ae1a0a6b-0a21-4cfa-92ae-d04500fb175a
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Daily Sales_count' =
+			CALCULATE (
+			    COUNTROWS ( 'RETAIL_Itemwise_Sales' ),
+			    ALLEXCEPT (
+			        'RETAIL_Itemwise_Sales',
+			        'RETAIL_Itemwise_Sales'[LOCATION_NAME],
+			        'RETAIL_Itemwise_Sales'[SALEDATE]
+			    )
+			)
+		formatString: 0
+		lineageTag: 97d023aa-31db-4589-bd15-378013a360c5
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Net MG' =
+			//(((SUM('GS_RETAIL_Sales - Item wise'[SALRRP]) - [Daily Sales])) * 'GS_RETAIL_Sales - Item wise'[MG % multiplier])
+			DIVIDE (
+			    SUM ( 'RETAIL_Itemwise_Sales'[SALRRP] ),
+			    SUM ( 'RETAIL_Itemwise_Sales'[Daily Sales_count] )
+			) * 'RETAIL_Itemwise_Sales'[MG % multiplier]
+		lineageTag: a4292eef-04db-47d7-8887-75e8285dbe68
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column Area_MG = RELATED ( 'RETAIL_MG Calculations'[AREA] )
+		lineageTag: 52af4b4f-5099-41de-bcba-da2b523baacb
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'MG % multiplier' = 0.32
+		lineageTag: e884c9fb-8a8e-45d8-b9ed-90687a6687c2
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Connector_StoreDatetable = 'RETAIL_Itemwise_Sales'[MonthYear] & "-" & 'RETAIL_Itemwise_Sales'[LOCATION_NAME]
+		lineageTag: 2bf148ee-6027-4a8a-986c-8436f407b0f3
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'MG_Target pr day' = RELATED('RETAIL_MG Calculations'[Target pr day])
+		lineageTag: 8eec16ce-2ef7-4d87-b0ff-026fbf18ad6d
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Target_per_row = DIVIDE('RETAIL_Itemwise_Sales'[MG_Target pr day],'RETAIL_Itemwise_Sales'[Daily Sales_count],0)
+		formatString: 0.00
+		lineageTag: ebb8d606-6396-4586-a893-9a4ce47e7f25
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column MTD_Day = DAY(CALCULATE(MAX(RETAIL_Itemwise_Sales[SALEDATE]), ALL('RETAIL_Itemwise_Sales')))
+		formatString: 0
+		lineageTag: b63ffad1-2deb-4dbd-b547-c9f06ea74a2e
+		summarizeBy: sum
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column MG = 'RETAIL_Itemwise_Sales'[Target_per_row] * DIVIDE('RETAIL_Itemwise_Sales'[MTD_Day],'RETAIL_Itemwise_Sales'[Distinct_Count_Monthly],0)
+		formatString: 0.00
+		lineageTag: 518d590a-229f-4990-a173-baa99170b6c6
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column Distinct_Count_Monthly = ```
+			
+			VAR CurrentMonth = FORMAT('RETAIL_Itemwise_Sales'[SALEDATE], "YYYY-MM")
+			VAR CurrentLocation = 'RETAIL_Itemwise_Sales'[LOCATION_NAME]
+			RETURN 
+			    CALCULATE(
+			        DISTINCTCOUNT('RETAIL_Itemwise_Sales'[SALEDATE]),
+			        FILTER(
+			            'RETAIL_Itemwise_Sales',
+			            FORMAT('RETAIL_Itemwise_Sales'[SALEDATE], "YYYY-MM") = CurrentMonth &&
+			            'RETAIL_Itemwise_Sales'[LOCATION_NAME] = CurrentLocation
+			        )
+			    )
+			```
+		formatString: 0
+		lineageTag: 1c46ba91-4a6a-468b-a649-263ddfb68ecc
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column Running_Ratio = ```
+			DIVIDE (
+			    (RETAIL_Itemwise_Sales[MTD_Day] ),
+			    DAY (
+			        EOMONTH (
+			            [SALEDATE],
+			            0
+			        )
+			    )
+			)
+			
+			```
+		lineageTag: 9e6584ea-bf33-4c8d-848a-4f090f7a67c4
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Running_MTD_Target = RETAIL_Itemwise_Sales[MTD_Target_Calculated_retail] * RETAIL_Itemwise_Sales[Running_Ratio]
+		lineageTag: 1f30d1f8-9953-49c0-bc91-236e3c08cd20
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column EAN_CODE
+		dataType: string
+		lineageTag: 39657413-116c-4f14-ac63-0383834031c0
+		summarizeBy: none
+		sourceColumn: EAN_CODE
+
+		annotation SummarizationSetBy = Automatic
+
+	partition RETAIL_Itemwise_Sales = m
+		mode: import
+		source =
+				let
+				   Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+				    #"Retail Data Structure xlsx" = Source{[Name="Retail Data Structure.xlsx"]}[Content],
+				    #"Imported Excel Workbook" = Excel.Workbook(#"Retail Data Structure xlsx"),
+				    #"Retailitemwise sales" = #"Imported Excel Workbook"{[Item="Itemwise_Sales_Data",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(#"Retailitemwise sales", [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"SALEDATE", type date}, {"LOC_NUM", Int64.Type}, {"LOCATION_NAME", type text}, {"ITEM", type text}, {"EAN_CODE", type text}, {"ITEM_DESC_SECONDARY", type text}, {"SHORT_DESC", type text}, {"DIV_NAME", type text}, {"DEPT_NAME", type text}, {"CLASS_NAME", type text}, {"SUB_NAME", type text}, {"BRAND_DESC", type text}, {"SUP_NAME", type text}, {"COLOR_DESC", type text}, {"SIZE_DESC", type text}, {"QTY", Int64.Type}, {"SALRRP", type number}, {"TAX", type number}, {"SALNOT", type number}, {"SALMRP", Int64.Type}}),
+				    #"Filtered Rows" = Table.SelectRows(#"Changed Type", each [LOCATION_NAME] <> null and [LOCATION_NAME] <> ""),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Filtered Rows",{{"SALEDATE", type date}, {"LOC_NUM", type text}}),
+				    #"Removed Other Columns" = Table.SelectColumns(#"Changed Type1",{"SALEDATE", "LOC_NUM", "LOCATION_NAME", "ITEM", "EAN_CODE", "ITEM_DESC_SECONDARY", "SHORT_DESC", "DIV_NAME", "DEPT_NAME", "CLASS_NAME", "SUB_NAME", "BRAND_DESC", "SUP_NAME", "COLOR_DESC", "SIZE_DESC", "QTY", "SALRRP", "TAX", "SALNOT", "SALMRP"}),
+				    #"Added Custom" = Table.AddColumn(#"Removed Other Columns", "New_EAN", each Text.Remove([EAN_CODE],"#")),
+				    #"Changed Type2" = Table.TransformColumnTypes(#"Added Custom",{{"New_EAN", type text}}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Changed Type2",{"EAN_CODE"}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Removed Columns",{{"New_EAN", "EAN_CODE"}}),
+				    #"Reordered Columns" = Table.ReorderColumns(#"Renamed Columns",{"SALEDATE", "LOC_NUM", "LOCATION_NAME", "ITEM", "EAN_CODE", "ITEM_DESC_SECONDARY", "SHORT_DESC", "DIV_NAME", "DEPT_NAME", "CLASS_NAME", "SUB_NAME", "BRAND_DESC", "SUP_NAME", "COLOR_DESC", "SIZE_DESC", "QTY", "SALRRP", "TAX", "SALNOT", "SALMRP"}),
+				    #"Appended Query" = Table.Combine({#"Reordered Columns", RETAIL_Itemwise_Sales_Reliance}),
+				    #"Trimmed Text" = Table.TransformColumns(#"Appended Query",{{"LOC_NUM", Text.Trim, type text}})
+				in
+				    #"Trimmed Text"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

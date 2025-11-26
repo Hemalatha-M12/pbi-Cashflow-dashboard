@@ -1,0 +1,561 @@
+table 'Ranking Option'
+	lineageTag: 87b4ecfb-a58d-4f1f-a90a-3758a55fe705
+
+	measure 'Ranking Option Value' = SELECTEDVALUE ( 'Ranking Option'[Ranking Option] )
+		formatString: 0
+		lineageTag: e7267e10-8f50-47b3-b892-3cd90d0bc9ec
+
+	measure Ranking_SKU_Category =
+			VAR _SelectedN =
+			    SELECTEDVALUE (
+			        'Ranking Option'[Ranking Option],
+			        5
+			    )
+			VAR _RankingType =
+			    SELECTEDVALUE (
+			        'TopBottom'[Value],
+			        "Top"
+			    )
+			VAR _TopRank =
+			    RANKX (
+			        ALLSELECTED ( Dim_AllProduct_Table[Category] ),
+			        [Total Sales_Qcom],
+			        ,
+			        DESC
+			    )
+			VAR _BottomRank =
+			    RANKX (
+			        ALLSELECTED ( Dim_AllProduct_Table[Category] ),
+			        [Total Sales_Qcom],
+			        ,
+			        ASC
+			    )
+			RETURN
+			    IF (
+			        _RankingType = "Top",
+			        IF (
+			            _TopRank <= _SelectedN,
+			            [Total Sales_Qcom]
+			        ),
+			        IF (
+			            _BottomRank <= _SelectedN,
+			            [Total Sales_Qcom]
+			        )
+			    )
+		formatString: #,0
+		lineageTag: 7915a407-8a92-4dac-b930-7b3c13f8659b
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Ranking_SKU Name' =
+			VAR _SelectedN =
+			    SELECTEDVALUE (
+			        'Ranking Option'[Ranking Option],
+			        5
+			    )
+			VAR _RankingType =
+			    SELECTEDVALUE (
+			        'TopBottom'[Value],
+			        "Top"
+			    )
+			VAR _TopRank =
+			    RANKX (
+			        ALLSELECTED ( Dim_AllProduct_Table[Fixed_Product_Name] ),
+			        [Total Sales_Qcom],
+			        ,
+			        DESC
+			    )
+			VAR _BottomRank =
+			    RANKX (
+			        ALLSELECTED ( Dim_AllProduct_Table[Fixed_Product_Name]),
+			        [Total Sales_Qcom],
+			        ,
+			        ASC
+			    )
+			RETURN
+			    IF (
+			        _RankingType = "Top",
+			        IF (
+			            _TopRank <= _SelectedN,
+			            [Total Sales_Qcom]
+			        ),
+			        IF (
+			            _BottomRank <= _SelectedN,
+			            [Total Sales_Qcom]
+			        )
+			    )
+		formatString: #,0
+		lineageTag: d6654e8a-89dd-43ce-958f-17663520537c
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure Ecom_Top_N_Sales = ```
+			
+			VAR _SelectedN =
+			    SELECTEDVALUE (
+			        'Ranking Option'[Ranking Option],
+			        5
+			    )
+			VAR _TopRank =
+			    RANKX (
+			        ALLSELECTED ( Dim_AllProduct_Table[Fixed_Product_Name] ),
+			        [Ecom_Total Sale],
+			        ,
+			        DESC
+			    )
+			RETURN
+			    IF (
+			        _TopRank <= _SelectedN,
+			        [Ecom_Total Sale]
+			    )
+			
+			```
+		formatString: #,0
+		lineageTag: 9a1ea7a1-ae13-4dca-b771-371d3b33cc9f
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure Ecom_Bottom_N_Sales = ```
+			
+			VAR _SelectedN =
+			    SELECTEDVALUE (
+			        'Ranking Option'[Ranking Option],
+			        5
+			    )
+			VAR _BottomRank =
+			    RANKX (
+			        ALLSELECTED ( 'ECOM_Itemwise_Sales'[Product Title] ),
+			        [Ecom_Total Sale],
+			        ,
+			        ASC
+			    )
+			RETURN
+			    IF (
+			        _BottomRank <= _SelectedN,
+			        [Ecom_Total Sale]
+			    )
+			
+			```
+		formatString: #,0
+		lineageTag: fdaff964-6832-45b1-9771-4eb1ed7c534a
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure Retail_Top_N_Net_MG = ```
+			
+			VAR _SelectedN =
+			    SELECTEDVALUE (
+			        'Ranking Option'[Ranking Option],
+			        5
+			    )
+			VAR _TopRank =
+			    RANKX (
+			        ALLSELECTED ( 'RETAIL_Itemwise_Sales'[LOCATION_NAME] ),
+			        [Retail_Net_MG],
+			        ,
+			        DESC
+			    )
+			RETURN
+			    IF (
+			        _TopRank <= _SelectedN,
+			        [Retail_Net_MG]
+			    )
+			
+			```
+		formatString: #,0
+		lineageTag: 2afd8c7a-cecc-4aa2-be18-c25cfb652065
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure Retail_Top_N_SSF = ```
+			
+			VAR _SelectedN =
+			    SELECTEDVALUE (
+			        'Ranking Option'[Ranking Option],
+			        5
+			    )
+			VAR _TopRank =
+			    RANKX (
+			        ALLSELECTED( 'RETAIL_Itemwise_Sales'[LOCATION_NAME] ),
+			        [Retail_SSF],
+			        ,
+			        DESC
+			    )
+			RETURN
+			    IF (
+			        _TopRank <= _SelectedN,
+			        [Retail_SSF]
+			    )
+			
+			```
+		formatString: #,0
+		lineageTag: 2e511e7f-503f-4ccd-b6d3-ae3da863d5e6
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure Retail_Bottom_Net_MG = ```
+			
+			VAR _SelectedN = 
+			    SELECTEDVALUE('Ranking Option'[Ranking Option], 5)
+			
+			VAR _BottomRank = 
+			    RANKX(
+			        ALLSELECTED('RETAIL_Itemwise_Sales'[LOCATION_NAME]), 
+			        [Retail_Net_MG], 
+			        , 
+			        ASC
+			    )
+			
+			RETURN 
+			    IF(_BottomRank <= _SelectedN, [Retail_Net_MG])
+			
+			```
+		formatString: #,0
+		lineageTag: d86a2710-814d-4b26-acde-3ab8c3c1e4b9
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure Retail_Bottom_N_MOM =
+			
+			VAR _SelectedN =
+			    SELECTEDVALUE (
+			        'Ranking Option'[Ranking Option],
+			        5
+			    )
+			VAR _BottomRank =
+			    RANKX (
+			        ALLSELECTED ( 'RETAIL_Itemwise_Sales'[LOCATION_NAME]),
+			        [Retail_Sales_MoM_Growth %],
+			        ,
+			        ASC
+			    )
+			RETURN
+			    IF (
+			        _BottomRank <= _SelectedN,
+			        [Retail_Sales_MoM_Growth %]
+			    )
+		formatString: 0%;-0%;0%
+		lineageTag: 69515c54-eec3-46aa-995f-86de395c665d
+
+	measure Retail_Bottom_N_YOY =
+			
+			VAR _SelectedN =
+			    SELECTEDVALUE (
+			        'Ranking Option'[Ranking Option],
+			        5
+			    )
+			VAR _BottomRank =
+			    RANKX (
+			        ALLSELECTED ( 'RETAIL_Itemwise_Sales'[LOCATION_NAME]),
+			        [Retail_Sales_YoY_Growth %],
+			        ,
+			        ASC
+			    )
+			RETURN
+			    IF (
+			        _BottomRank <= _SelectedN,
+			        [Retail_Sales_YoY_Growth %]
+			    )
+		formatString: 0%;-0%;0%
+		lineageTag: 026c734e-f2e8-4e26-bbc9-e14d61e6f00a
+
+	measure SummarySales_Top_N = ```
+			
+			VAR _SelectedN =
+			    SELECTEDVALUE (
+			        'Ranking Option'[Ranking Option],
+			        5
+			    )
+			VAR _TopRank =
+			    RANKX (
+			        ALLSELECTED( SummaryTable_frontend[SKU]),
+			        [Summary_TotalSales],
+			        ,
+			        DESC
+			    )
+			RETURN
+			    IF (
+			        _TopRank <= _SelectedN,
+			        [Summary_TotalSales]
+			    )
+			
+			```
+		formatString: #,0
+		lineageTag: a543887c-eb68-4805-b5d8-cdfcab3f15d0
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure SummarySales_Bottom_N = ```
+			
+			VAR _SelectedN = 
+			    SELECTEDVALUE('Ranking Option'[Ranking Option], 5)
+			
+			VAR _BottomRank = 
+			    RANKX(
+			        ALLSELECTED(SummaryTable_frontend[SKU]), 
+			        [Summary_TotalSales], 
+			        , 
+			        ASC
+			    )
+			
+			RETURN 
+			    IF(_BottomRank <= _SelectedN, 
+			    [Summary_TotalSales])
+			
+			```
+		formatString: #,0
+		lineageTag: 182e285a-1748-4ef0-a6fd-754a625691a7
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure Retail_Top_N_Review = ```
+			
+			VAR _SelectedN =
+			    SELECTEDVALUE (
+			        'Ranking Option'[Ranking Option],
+			        5
+			    )
+			VAR _TopRank =
+			    RANKX (
+			        ALLSELECTED( 'RETAIL_Itemwise_Sales'[LOCATION_NAME] ),
+			        [Retail_Reviews],
+			        ,
+			        DESC
+			    )
+			RETURN
+			    IF (
+			        _TopRank <= _SelectedN,
+			        [Retail_Reviews]
+			    )
+			
+			```
+		formatString: 0
+		lineageTag: 1d573279-6f79-4ad2-8ee2-6c96487efe0f
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure Rank_SKU_MTD_Growth%_Qcom = ```
+			
+			//  Var _rank_SKU_MTD_Growth_qcom = RANKX(ALLSELECTED(Dim_AllProduct_Table[Fixed_Product_Name]),[MTD Growth_qcom %],,DESC,Dense)
+			//  RETURN
+			//   IF(_rank_SKU_MTD_Growth_qcom<='Top N Selection'[Top N Selection Value],[MTD Growth_qcom %])
+			
+			
+			VAR _Rank = 
+			    RANKX(
+			        ALLSELECTED(Dim_AllProduct_Table[Fixed_Product_Name]),
+			        [MTD Growth_Qcom %],
+			        ,
+			        DESC,
+			        DENSE
+			    )
+			RETURN
+			    IF(
+			        _Rank <= SELECTEDVALUE('Top N Selection'[Top N Selection]),
+			        [MTD Growth_Qcom %]
+			    )
+			
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 07a15522-511e-46c3-b7e5-3f7ac9f39fe3
+
+	measure Rank_sku_Qty_Qcom = ```
+			
+			 Var _rank_sku_Qty_Qcom = RANKX(ALLSELECTED(Dim_AllProduct_Table[Fixed_Product_Name]),[Quantity Sold],,DESC)
+			 RETURN
+			 IF(_rank_sku_Qty_Qcom<='Top N Selection'[Top N Selection Value],[Quantity Sold])
+			```
+		formatString: #,0
+		lineageTag: 61d3ef3e-b3fd-41b9-88ca-9380f880a4e9
+
+	measure Rank_sku_Sales_Qcom = ```
+			
+			 Var _rank_sku_Sales_Qcom = RANKX(ALLSELECTED(Dim_AllProduct_Table[Fixed_Product_Name]),[Total Sales_Qcom],,DESC)
+			 RETURN
+			 IF(_rank_sku_Sales_Qcom<='Top N Selection'[Top N Selection Value],[Total Sales_Qcom])
+			```
+		formatString: "₹"\ #,0;#,0\ -"₹";"₹"\ #,0
+		lineageTag: 2991dd12-d723-4756-810d-c8967914de81
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure Rank_SKU_Sales_summary = ```
+			
+			 Var _rank_SKU_Sales_summary = RANKX(ALLSELECTED(Dim_AllProduct_Table[Fixed_Product_Name]),[MTD Sales],,DESC)
+			 RETURN
+			 IF(_rank_SKU_Sales_summary<='Top N Selection'[Top N Selection Value],[MTD Sales])
+			
+			```
+		formatString: "₹"\ #,0;#,0\ -"₹";"₹"\ #,0
+		lineageTag: 45bac804-9a79-4036-94ea-88b04b685147
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure Rank_SKU_Qty_summary = ```
+			
+			 Var _rank_SKU_Qty_summary = RANKX(ALLSELECTED(Dim_AllProduct_Table[Fixed_Product_Name]),[MTD Qty],,DESC)
+			 RETURN
+			 IF(_rank_SKU_Qty_summary<='Top N Selection'[Top N Selection Value],[MTD Qty])
+			
+			```
+		formatString: #,0
+		lineageTag: a9542cb6-8475-45aa-a6c4-64bb552c872b
+
+	measure Rank_SKU_MTD_Growth%_summary = ```
+			
+			//  Var _rank_SKU_MTD_Growth_summary = RANKX(ALLSELECTED(Dim_AllProduct_Table[Fixed_Product_Name]),[MTD Growth %],,DESC,Dense)
+			//  RETURN
+			//   IF(_rank_SKU_MTD_Growth_summary<='Top N Selection'[Top N Selection Value],[MTD Growth %])
+			
+			VAR _Rank = 
+			    RANKX(
+			        ALLSELECTED(Dim_AllProduct_Table[Fixed_Product_Name]),
+			        [MTD Growth %],
+			        ,
+			        DESC,
+			        DENSE
+			    )
+			VAR _TopN = SELECTEDVALUE('Top N Selection'[Top N Selection])
+			RETURN
+			    IF(_Rank <= _TopN, [MTD Growth %])
+			
+			
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 6e97f198-c4ba-48d0-9fdd-efb6df5002fe
+
+	measure Rank_shortdesc_Sales_retail = ```
+			
+			 Var _rank_Sales_retail = RANKX(ALLSELECTED(RETAIL_Itemwise_Sales[LOCATION_NAME]),[Retail_Total_Sales],,DESC)
+			 RETURN
+			 IF(_rank_Sales_retail<='Top N Selection'[Top N Selection Value],[Retail_Total_Sales])
+			```
+		formatString: "₹"\ #,0;#,0\ -"₹";"₹"\ #,0
+		lineageTag: 1b56dba2-a489-45bd-9397-022359052a33
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure Rank_shortdesc_qty_retail = ```
+			
+			 Var _rank_qty_retail = RANKX(ALLSELECTED(RETAIL_Itemwise_Sales[LOCATION_NAME]),[Retail_QuantitySold],,DESC)
+			 RETURN
+			 IF(_rank_qty_retail<='Top N Selection'[Top N Selection Value],[Retail_QuantitySold])
+			```
+		formatString: #,0
+		lineageTag: 2cd63170-d13c-4303-a555-ed3ddc10d086
+
+	measure Rank_shortdesc_mtdgrowth_retail = ```
+			
+			//  Var _rank_mtd_retail = RANKX(ALLSELECTED(RETAIL_Itemwise_Sales[LOCATION_NAME]),[MTD Growth %_Retail],,DESC)
+			//  RETURN
+			//  IF(_rank_mtd_retail<='Top N Selection'[Top N Selection Value],[MTD Growth %_Retail])
+			
+			VAR _rank_mtd_retail = 
+			    RANKX(
+			        ALLSELECTED(RETAIL_Itemwise_Sales[LOCATION_NAME]),
+			        [MTD Growth %_Retail],
+			        ,
+			        DESC,
+			        DENSE
+			    )
+			RETURN
+			    IF(
+			        _rank_mtd_retail <= SELECTEDVALUE('Top N Selection'[Top N Selection]),
+			        [MTD Growth %_Retail]
+			    )
+			
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 0f646700-7682-4098-b46c-1edfa7cdcb33
+
+	measure Rank_prdtitle_Sales_ecom = ```
+			
+			 Var _rank_prdtitle_Sales_ecom = RANKX(ALLSELECTED(Dim_AllProduct_Table[Fixed_Product_Name]),[Ecom_Total Sale],,DESC)
+			 RETURN
+			 IF(_rank_prdtitle_Sales_ecom <='Top N Selection'[Top N Selection Value],[Ecom_Total Sale])
+			```
+		formatString: "₹"\ #,0;#,0\ -"₹";"₹"\ #,0
+		lineageTag: 5f4cb819-f925-482c-baf6-2dace77a728c
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure Rank_prdtitle_qty_ecom = ```
+			
+			 Var _rank_prdtitle_qty_ecom = RANKX(ALLSELECTED(Dim_AllProduct_Table[Fixed_Product_Name]),[Ecom_Quantity_Sold],,DESC)
+			 RETURN
+			 IF(_rank_prdtitle_qty_ecom<='Top N Selection'[Top N Selection Value],[Ecom_Quantity_Sold])
+			```
+		formatString: #,0
+		lineageTag: 56a1112d-1374-4705-985f-5acef37d8759
+
+	measure Rank_prdtitle_mtdgrowth_ecom = ```
+			
+			//  Var _rank_prdtitle_mtdgrowth_ecom = RANKX(ALLSELECTED(Dim_AllProduct_Table[Fixed_Product_Name]),[MTD Growth %_ecom],,DESC)
+			//  RETURN
+			//  IF(_rank_prdtitle_mtdgrowth_ecom<='Top N Selection'[Top N Selection Value],[MTD Growth %_ecom])
+			
+			VAR _Rank = 
+			    RANKX(
+			        ALLSELECTED(Dim_AllProduct_Table[Fixed_Product_Name]),
+			        [MTD Growth %_ecom],
+			        ,
+			        DESC,
+			        DENSE
+			    )
+			RETURN
+			    IF(
+			        _Rank <= SELECTEDVALUE('Top N Selection'[Top N Selection]),
+			        [MTD Growth %_ecom]
+			    )
+			
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: f25426eb-ee0f-4049-9ace-8be313484eb7
+
+	measure Retail_Top_N_Sales =
+			
+			VAR _SelectedN =
+			    SELECTEDVALUE (
+			        'Ranking Option'[Ranking Option],
+			        5
+			    )
+			VAR _TopRank =
+			    RANKX (
+			        ALLSELECTED ( Dim_AllProduct_Table[Fixed_Product_Name] ),
+			        [Retail_Total_Sales],
+			        ,
+			        DESC
+			    )
+			RETURN
+			    IF (
+			        _TopRank <= _SelectedN,
+			        [Retail_Total_Sales]
+			    )
+		lineageTag: bb83fe8d-b1b6-48d9-bfc8-431637a44463
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Ranking Option'
+		formatString: 0
+		lineageTag: a6930009-08db-40fa-b7cf-2de8a0384466
+		summarizeBy: none
+		sourceColumn: [Value]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+		annotation SummarizationSetBy = User
+
+	partition 'Ranking Option' = calculated
+		mode: import
+		source =
+				GENERATESERIES (
+				    1,
+				    20,
+				    1
+				)
+
+	annotation PBI_Id = 8e0dc0f510e6478092001b27aeb0106d
+

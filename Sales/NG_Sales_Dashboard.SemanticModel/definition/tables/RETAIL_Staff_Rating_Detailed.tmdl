@@ -1,0 +1,379 @@
+table RETAIL_Staff_Rating_Detailed
+	lineageTag: e9197e61-d44e-45d1-8e56-64de28841087
+
+	measure Rating_value_measure = AVERAGE(RETAIL_Staff_Rating_Detailed[Rating_Value])
+		formatString: 0.0
+		lineageTag: 935d0a6f-97e4-4be3-8ce2-4de5e85eeda6
+
+	measure Average_criteria = AVERAGE(RETAIL_Staff_Rating_Detailed[Criteria])
+		formatString: 0
+		lineageTag: bd32c676-72f6-4ce8-8794-7a497bf1e590
+
+	measure StatusMatch = ```
+			
+			VAR SelectedStatus = SELECTEDVALUE(StatusFilterTable[Status])
+			VAR MaxDate = CALCULATE(MAX(RETAIL_Staff_Rating_Detailed[Date]))
+			VAR PriorDate = MaxDate - 1
+			
+			VAR CurrentValue =
+			    CALCULATE(
+			        MAX(RETAIL_Staff_Rating_Detailed[Rating_Value]),
+			        RETAIL_Staff_Rating_Detailed[Date] = MaxDate
+			    )
+			
+			VAR PriorValue =
+			    CALCULATE(
+			        MAX(RETAIL_Staff_Rating_Detailed[Rating_Value]),
+			        RETAIL_Staff_Rating_Detailed[Date] = PriorDate
+			    )
+			
+			VAR ComputedStatus =
+			    SWITCH(
+			        TRUE(),
+			        ISBLANK(CurrentValue) || ISBLANK(PriorValue), "No Prior Data",
+			        CurrentValue > PriorValue, "Increased",
+			        CurrentValue < PriorValue, "Decreased",
+			        "Remain Constant"
+			    )
+			
+			RETURN
+			    IF(ComputedStatus = SelectedStatus, 1, 0)
+			
+			```
+		lineageTag: d5b2f6f6-a89b-47f5-9ff4-2fe0e9e5c534
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure RatingValue_MTD = ```
+			
+			VAR CurrentDate = TODAY() - 1
+			VAR CurrentMonthStart = DATE(YEAR(CurrentDate), MONTH(CurrentDate), 1)
+			
+			RETURN
+			    CALCULATE(
+			        SUM(RETAIL_Staff_Rating_Detailed[Rating_Value]), 
+			        FILTER(
+			            ALL('Date_Table'),
+			            'Date_Table'[Date] >= CurrentMonthStart &&
+			            'Date_Table'[Date] <= CurrentDate
+			        )
+			    )
+			
+			```
+		lineageTag: 9744d73a-009d-4717-b45b-77725066eff4
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Rating_PM = ```
+			
+			VAR CurrentDate = TODAY() - 1
+			VAR CurrentMonthStart = DATE(YEAR(CurrentDate), MONTH(CurrentDate), 1)
+			VAR DayNumber = DAY(CurrentDate)
+			
+			VAR PriorMonthStart = EDATE(CurrentMonthStart, -1)
+			VAR PriorMonthEnd = DATE(YEAR(PriorMonthStart), MONTH(PriorMonthStart), DayNumber)
+			
+			RETURN
+			    CALCULATE(
+			        SUM(RETAIL_Staff_Rating_Detailed[Rating_Value]), 
+			        FILTER(
+			            ALL('Date_Table'),
+			            'Date_Table'[Date] >= PriorMonthStart &&
+			            'Date_Table'[Date] <= PriorMonthEnd
+			        )
+			    )
+			
+			```
+		lineageTag: 09f4bd8f-dc65-45b6-8a6c-a16ce906a616
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Rating_Difference = ```
+			[RatingValue_MTD] - [Rating_PM]
+			
+			```
+		lineageTag: 9e0d3af7-2760-4173-93ee-ae9a0bf47ce8
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Rating_Trend_Status = ```
+			
+			VAR Diff = MAX(RETAIL_Staff_Rating_Detailed[RatingDifference])
+			RETURN
+			    SWITCH(
+			        TRUE(),
+			        Diff > 0, "Increased",
+			        Diff < 0, "Decreased",
+			        "Remain Constant"
+			    )
+			
+			```
+		lineageTag: 526df58b-3286-4160-8eb7-10db23d53a69
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Rating_Trend_Display = ```
+			
+			VAR SelectedTrend = SELECTEDVALUE(StatusFilterTable[Status])  -- from the slicer
+			VAR ActualTrend = [Rating_Trend_Status]
+			RETURN
+			    IF(SelectedTrend = ActualTrend, [Rating_value_measure])
+			
+			```
+		lineageTag: 3679dfe5-5acc-4839-a32b-0451cc244567
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Staffname_count = DISTINCTCOUNT(RETAIL_Staff_Rating_Detailed[CCA Name])
+		lineageTag: b7c5c724-cdd7-44e9-bbe5-8f59fc58beb6
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Store_count = DISTINCTCOUNT(RETAIL_Staff_Rating_Detailed[Store Name])
+		lineageTag: 46129eb0-3084-41a0-b234-5d4aae4b4574
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Store Name'
+		dataType: string
+		lineageTag: ef55bdc3-4458-4c8a-af99-c8a04e09a0e8
+		summarizeBy: none
+		sourceColumn: Store Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'CCA Name'
+		dataType: string
+		lineageTag: 4e35070e-1c06-4039-9554-009f1075ffea
+		summarizeBy: none
+		sourceColumn: CCA Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 0d0c2ef0-472d-49e5-8deb-974323df5bc1
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Criteria
+		dataType: string
+		lineageTag: c97b66dd-b8a3-4d53-9d1e-032539bf6478
+		summarizeBy: none
+		sourceColumn: Criteria
+
+		annotation SummarizationSetBy = Automatic
+
+	column Rating_Value
+		dataType: double
+		lineageTag: 34e87f26-d163-40d5-8545-16cb500ba5ea
+		summarizeBy: sum
+		sourceColumn: Rating_Value
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Store_CCA_Combined = ```
+			[CCA Name] & " - " & [Store Name]
+			
+			```
+		lineageTag: 9399c737-be64-405b-9972-aaccaef830a3
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column CurrentMonthRating = ```
+			
+			// VAR CurrentYear = YEAR(TODAY())
+			// VAR CurrentMonth = MONTH(TODAY())
+			// VAR CurrentRowStore = [Store Name]
+			// VAR CurrentRowCCA = [CCA Name]
+			// VAR CurrentRowDate = [Date]
+			// VAR NextMonthDate = DATE(YEAR(CurrentRowDate), MONTH(CurrentRowDate) + 1, DAY(CurrentRowDate))
+			// RETURN
+			// IF (
+			//     YEAR([Date]) = CurrentYear && MONTH([Date]) = CurrentMonth,
+			//     [Rating_Value],
+			//     IF (
+			//         DAY(CurrentRowDate) = 1,
+			//         CALCULATE(
+			//             AVERAGE('RETAIL_Staff_Rating_Detailed'[Rating_Value]),
+			//             FILTER(
+			//                 'RETAIL_Staff_Rating_Detailed',
+			//                 'RETAIL_Staff_Rating_Detailed'[Store Name] = CurrentRowStore &&
+			//                 'RETAIL_Staff_Rating_Detailed'[CCA Name] = CurrentRowCCA &&
+			//                 'RETAIL_Staff_Rating_Detailed'[Date] = NextMonthDate
+			//             )
+			//         )
+			//     )
+			// )
+			VAR CurrentRowStore = [Store Name]
+			VAR CurrentRowCCA = [CCA Name]
+			VAR CurrentRowDate = [Date]
+			VAR NextMonthSameDay = DATE(YEAR(EDATE(CurrentRowDate, 1)), MONTH(EDATE(CurrentRowDate, 1)), DAY(CurrentRowDate))
+			
+			RETURN
+			IF (
+			    YEAR(CurrentRowDate) = YEAR(TODAY()) &&
+			    MONTH(CurrentRowDate) = MONTH(TODAY()),
+			     [Rating_Value],
+			    CALCULATE(
+			         AVERAGE('RETAIL_Staff_Rating_Detailed'[Rating_Value]),
+			        FILTER(
+			            'RETAIL_Staff_Rating_Detailed',
+			            'RETAIL_Staff_Rating_Detailed'[Store Name] = CurrentRowStore &&
+			            'RETAIL_Staff_Rating_Detailed'[CCA Name] = CurrentRowCCA &&
+			            'RETAIL_Staff_Rating_Detailed'[Date] = NextMonthSameDay
+			        )
+			    )
+			)
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			```
+		formatString: 0.0
+		lineageTag: 53bc759b-197e-4ab3-b8b1-239793b7f02f
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column PriorMonthRating = ```
+			
+			VAR CurrentDate = TODAY()
+			VAR CurrentYear = YEAR(CurrentDate)
+			VAR CurrentMonth = MONTH(CurrentDate)
+			VAR PriorMonthDate = EOMONTH(CurrentDate, -1)
+			VAR PriorYear = YEAR(PriorMonthDate)
+			VAR PriorMonth = MONTH(PriorMonthDate)
+			VAR CurrentRowStore = [Store Name]
+			VAR CurrentRowCCA = [CCA Name]
+			VAR PriorMonthValueForCurrent =
+			    CALCULATE(
+			        AVERAGE('RETAIL_Staff_Rating_Detailed'[Rating_Value]),
+			        FILTER(
+			            'RETAIL_Staff_Rating_Detailed',
+			            'RETAIL_Staff_Rating_Detailed'[Store Name] = CurrentRowStore &&
+			            'RETAIL_Staff_Rating_Detailed'[CCA Name] = CurrentRowCCA &&
+			            YEAR('RETAIL_Staff_Rating_Detailed'[Date]) = PriorYear &&
+			            MONTH('RETAIL_Staff_Rating_Detailed'[Date]) = PriorMonth
+			        )
+			    )
+			RETURN
+			IF (
+			    YEAR([Date]) = CurrentYear && MONTH([Date]) = CurrentMonth,
+			    PriorMonthValueForCurrent,
+			    IF (
+			        YEAR([Date]) = PriorYear && MONTH([Date]) = PriorMonth,
+			        [Rating_Value],
+			        BLANK()
+			    )
+			)
+			
+			```
+		formatString: 0.0
+		lineageTag: a988c035-e637-4bef-9ce7-8976d5f0e6f0
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column RatingDifference = ```
+			
+			[CurrentMonthRating] - [PriorMonthRating]
+			
+			```
+		formatString: 0.0
+		lineageTag: 25e7fc76-ad34-4be8-9dd8-04b81c09655e
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column Change_Flag = ```
+			
+			IF(RETAIL_Staff_Rating_Detailed[RatingDifference]>0.0001,"Increased",IF(RETAIL_Staff_Rating_Detailed[RatingDifference]<-0.0001,"Decreased","Remain Constant"))
+			//  IF(RETAIL_Staff_Rating_Detailed[RatingDifference]>0,"Increased",IF(RETAIL_Staff_Rating_Detailed[RatingDifference]<0,"Decreased","Remain Constant"))
+			
+			
+			```
+		lineageTag: aabe55cd-d079-4820-aee1-c09231d896b4
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition RETAIL_Staff_Rating_Detailed = m
+		mode: import
+		source =
+				// let
+				//     Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+				//     #"Retail_Staff Rating & MDQ Sheet xlsx" = Source{[Name="Retail_Staff Rating & MDQ Sheet.xlsx"]}[Content],
+				//     #"Imported Excel Workbook" = Excel.Workbook(#"Retail_Staff Rating & MDQ Sheet xlsx"),
+				//     #"Staff Rating_Sheet" = #"Imported Excel Workbook"{[Item="Staff Rating",Kind="Sheet"]}[Data],
+				//     #"Removed Top Rows" = Table.Skip(#"Staff Rating_Sheet",1),
+				//     #"Transposed Table" = Table.Transpose(#"Removed Top Rows"),
+				//     #"Promoted Headers1" = Table.PromoteHeaders(#"Transposed Table", [PromoteAllScalars=true]),
+				//     #"Removed Top Rows1" = Table.Skip(#"Promoted Headers1",1),
+				//     #"Changed Type" = Table.TransformColumnTypes(#"Removed Top Rows1",{{"Store Name", type text}, {"CCA Name", type text}, {"Sales Achievement", Int64.Type}, {"Selling Skills", Int64.Type}, {"Overall Presentation", Int64.Type}, {"Attendance", Int64.Type}, {"Product Knowledge", Int64.Type}, {"Average", Int64.Type}}),
+				//     #"Divided Column" = Table.TransformColumns(#"Changed Type", {{"Average", each _ / 5, type number}}),
+				//     #"Changed Type1" = Table.TransformColumnTypes(#"Divided Column",{{"CCA Name", type text}})
+				// in
+				//     #"Changed Type1"
+				
+				// let
+				//     Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+				//     #"Retail_Staff Rating & MDQ Sheet xlsx" = Source{[Name="Retail_Staff Rating & MDQ Sheet.xlsx"]}[Content],
+				//     #"Imported Excel Workbook" = Excel.Workbook(#"Retail_Staff Rating & MDQ Sheet xlsx"),
+				//     #"Staff Rating_Sheet" = #"Imported Excel Workbook"{[Item="Staff Rating",Kind="Sheet"]}[Data],
+				//     #"Reordered Columns" = Table.ReorderColumns(#"Staff Rating_Sheet",{"Column2", "Column1", "Column3", "Column4", "Column5", "Column6", "Column7", "Column8", "Column9", "Column10", "Column11", "Column12", "Column13", "Column14", "Column15", "Column16", "Column17", "Column18", "Column19", "Column20", "Column21", "Column22", "Column23", "Column24", "Column25", "Column26", "Column27", "Column28", "Column29", "Column30", "Column31", "Column32", "Column33", "Column34", "Column35", "Column36", "Column37", "Column38", "Column39", "Column40", "Column41", "Column42", "Column43", "Column44", "Column45", "Column46", "Column47", "Column48", "Column49", "Column50", "Column51", "Column52", "Column53", "Column54", "Column55", "Column56", "Column57", "Column58", "Column59", "Column60", "Column61", "Column62", "Column63", "Column64", "Column65", "Column66", "Column67", "Column68", "Column69", "Column70", "Column71", "Column72", "Column73", "Column74", "Column75", "Column76", "Column77", "Column78", "Column79", "Column80", "Column81", "Column82", "Column83", "Column84", "Column85", "Column86", "Column87", "Column88", "Column89", "Column90", "Column91", "Column92"}),
+				//     #"Transposed Table" = Table.Transpose(#"Reordered Columns"),
+				//     #"Promoted Headers" = Table.PromoteHeaders(#"Transposed Table", [PromoteAllScalars=true]),
+				//     #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Store Name", type text}, {"CCA Name", type text}, {"Sales Achievement", type any}, {"Selling Skills", type any}, {"Overall Presentation", type any}, {"Attendance", type any}, {"Product Knowledge", type any}, {"Average", type any}})
+				// in
+				//     #"Changed Type"
+				
+				let
+				    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+				    #"Retail_Staff Rating & MDQ Sheet xlsx" = Source{[Name="Retail_Staff Rating & MDQ Sheet.xlsx"]}[Content],
+				    #"Imported Excel Workbook" = Excel.Workbook(#"Retail_Staff Rating & MDQ Sheet xlsx"),
+				    #"Staff_Rating_Sheet" = #"Imported Excel Workbook"{[Item="Staff Rating",Kind="Sheet"]}[Data],
+				    #"Filtered Rows" = Table.SelectRows(#"Staff_Rating_Sheet", each [Column2] <> null and [Column2] <> ""),
+				    #"Removed Columns" = Table.RemoveColumns(#"Filtered Rows",{"Column3"}),
+				    #"Merged Columns" = Table.CombineColumns(Table.TransformColumnTypes(#"Removed Columns", {{"Column1", type text}}, "en-IN"),{"Column1", "Column2"},Combiner.CombineTextByDelimiter(";", QuoteStyle.None),"Merged"),
+				    #"Transposed Table" = Table.Transpose(#"Merged Columns"),
+				    #"Promoted Headers" = Table.PromoteHeaders(#"Transposed Table", [PromoteAllScalars=true]),
+				    #"Unpivoted Other Columns" = Table.UnpivotOtherColumns(#"Promoted Headers", {";Store Name", "Date;CCA Name"}, "Attribute", "Value"),
+				    #"Split Column by Delimiter" = Table.SplitColumn(#"Unpivoted Other Columns", "Attribute", Splitter.SplitTextByDelimiter(";", QuoteStyle.Csv), {"Attribute.1", "Attribute.2"}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Split Column by Delimiter",{{"Attribute.1", type date}, {"Attribute.2", type text}}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Changed Type",{{";Store Name", "Store Name"}, {"Date;CCA Name", "CCA Name"}, {"Attribute.1", "Date"}, {"Attribute.2", "Criteria"}, {"Value", "Ratings"}}),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Renamed Columns",{{"Ratings", type number}}),
+				    #"Added Conditional Column" = Table.AddColumn(#"Changed Type1", "Custom", each if [Criteria] = "Average" then [Ratings]/ 5 else [Ratings], type number),
+				    #"Removed Columns1" = Table.RemoveColumns(#"Added Conditional Column",{"Ratings"}),
+				    #"Renamed Columns1" = Table.RenameColumns(#"Removed Columns1",{{"Custom", "Rating_Value"}}),
+				    #"Changed Type2" = Table.TransformColumnTypes(#"Renamed Columns1",{{"Store Name", type text}, {"CCA Name", type text}, {"Date", type date}, {"Criteria", type text}, {"Rating_Value", type number}})
+				in
+				    #"Changed Type2"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

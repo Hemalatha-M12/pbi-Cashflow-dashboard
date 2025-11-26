@@ -1,0 +1,98 @@
+table FIN_HR_Cost_Overall_For_Overheads_Dashboard
+	lineageTag: 05ae2e30-155d-4f2e-8e7b-46e32fade31e
+
+	column Month-Year
+		dataType: string
+		lineageTag: 51e8a468-8fc6-4f3f-985e-cda845eef90c
+		summarizeBy: none
+		sourceColumn: Month-Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column Category_Grouped
+		dataType: string
+		lineageTag: dab1c753-c8d5-418e-8665-d57c602310e1
+		summarizeBy: none
+		sourceColumn: Category_Grouped
+
+		annotation SummarizationSetBy = Automatic
+
+	column Category
+		dataType: string
+		lineageTag: a6857562-6d00-48c5-8742-9ed8cdd0ab00
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = Automatic
+
+	column Channels
+		dataType: string
+		lineageTag: 6d3363b9-7eff-4763-9696-e414cf2af3f8
+		summarizeBy: none
+		sourceColumn: Channels
+
+		annotation SummarizationSetBy = Automatic
+
+	column Source
+		dataType: string
+		lineageTag: d4abdd92-1735-4f81-9666-6f53465e0e16
+		summarizeBy: none
+		sourceColumn: Source
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Expense Head'
+		dataType: string
+		lineageTag: c4e9f407-d56d-4b7a-93a1-1f1ed0bae4c4
+		summarizeBy: none
+		sourceColumn: Expense Head
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Sub category'
+		dataType: string
+		lineageTag: 74af64a3-9177-4d8d-a88c-0f134c08ab15
+		summarizeBy: none
+		sourceColumn: Sub category
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Monthly Amount'
+		dataType: double
+		lineageTag: 4a4d9a18-5842-4ec2-98da-f7cdcf79fdf8
+		summarizeBy: sum
+		sourceColumn: Monthly Amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition FIN_HR_Cost_Overall_For_Overheads_Dashboard = m
+		mode: import
+		source = ```
+				let
+				    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present_FINANCE", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+				    #"Wages and Salaries xlsx" = Source{[Name="Wages and Salaries.xlsx"]}[Content],
+				    #"Imported Excel Workbook" = Excel.Workbook(#"Wages and Salaries xlsx"),
+				    #"Salaries-Dashboard_Sheet" = #"Imported Excel Workbook"{[Item="HR Cost",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(#"Salaries-Dashboard_Sheet", [PromoteAllScalars=true]),
+				    #"Removed Other Columns" = Table.SelectColumns(#"Promoted Headers",{"Expense Head", "Category", "Channels", "Sub category", "Month", "Total (Rs.)"}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Removed Other Columns",{"Month", "Date"}),
+				    #"Filtered Rows" = Table.SelectRows(#"Renamed Columns", each [Date] <> null and [Date] <> ""),
+				    #"Added Custom2" = Table.AddColumn(#"Filtered Rows", "Category_Grouped", each if [Category] = "Ecom" or [Category] = "Qcom" then "Online" 
+				  else if [Category] = "Retail" then "Retail" 
+				  else [Channels]),
+				    #"Added Custom" = Table.AddColumn(#"Added Custom2", "Source", each "Salaries"),
+				    #"Added Custom1" = Table.AddColumn(#"Added Custom", "Month-Year", each Date.ToText([Date], "MMM-yyyy")),
+				    #"Removed Columns" = Table.RemoveColumns(#"Added Custom1",{"Date"}),
+				    #"Reordered Columns" = Table.ReorderColumns(#"Removed Columns",{"Month-Year", "Category_Grouped", "Category", "Channels", "Source", "Expense Head", "Sub category", "Total (Rs.)"}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Reordered Columns",{{"Month-Year", type text}, {"Category_Grouped", type text}, {"Source", type text}, {"Total (Rs.)", type number}}),
+				    #"Grouped Rows" = Table.Group(#"Changed Type", {"Month-Year", "Category_Grouped", "Category", "Channels", "Source", "Expense Head", "Sub category"}, {{"Monthly Amount", each List.Sum([#"Total (Rs.)"]), type nullable number}})
+				in
+				    #"Grouped Rows"
+				```
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,92 @@
+table Qcom_Param_measure
+	lineageTag: c61e75d6-01c9-4569-9667-416171f2ce64
+
+	measure 'MTD Sales_Qcom for MDQ%' = ```
+			
+			VAR RefDate = TODAY() - 1
+			VAR CurrentMonthStart = DATE(YEAR(RefDate), MONTH(RefDate), 1)
+			
+			RETURN
+			    CALCULATE(
+			        [Total Sales_Qcom],
+			        FILTER(
+			            ALL('Date_Table'),
+			            'Date_Table'[Date] >= CurrentMonthStart &&
+			            'Date_Table'[Date] <= RefDate
+			        )
+			    )
+			
+			```
+		lineageTag: 7099c07f-5769-4f70-bcff-f0e8eac3068a
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Last MTD Sales_Qcom for MDQ %' = ```
+			
+			VAR RefDate = TODAY() - 1
+			VAR DayCount = DAY(RefDate)
+			
+			VAR PriorMonthStart = EOMONTH(RefDate, -2) + 1
+			VAR PriorMonthEnd = PriorMonthStart + DayCount - 1
+			
+			RETURN
+			    CALCULATE(
+			        [Total Sales_Qcom],
+			        FILTER(
+			            ALL('Date_Table'),
+			            'Date_Table'[Date] >= PriorMonthStart &&
+			            'Date_Table'[Date] <= PriorMonthEnd
+			        )
+			    )
+			
+			```
+		lineageTag: 14ae1d72-adb5-4bd6-a9c5-8545e3ef9848
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Qcom_Param_measure
+		lineageTag: 567ff8d0-4c54-4e68-b375-fb9367b7b17c
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'Qcom_Param_measure Order'
+
+		relatedColumnDetails
+			groupByColumn: 'Qcom_Param_measure Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Qcom_Param_measure Fields'
+		isHidden
+		lineageTag: ba8b7c08-8864-44ff-94fd-3bdd2dedb488
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'Qcom_Param_measure Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Qcom_Param_measure Order'
+		isHidden
+		formatString: 0
+		lineageTag: fc1f02fd-fe4f-439e-ab3d-a9f9e8d7a113
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Qcom_Param_measure = calculated
+		mode: import
+		source =
+				{
+				    ("Sales", NAMEOF('Ranking Option'[Rank_sku_Sales_Qcom]), 0),
+				    ("Quantity", NAMEOF('Ranking Option'[Rank_sku_Qty_Qcom]), 1),
+				    ("MTD Growth%", NAMEOF('Ranking Option'[Rank_SKU_MTD_Growth%_Qcom]), 2)
+				}
+
+	annotation PBI_Id = ec0794ae40ce4680a0542f58df40ceca
+

@@ -1,0 +1,57 @@
+model Model
+	culture: en-IN
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: en-IN
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+queryGroup 'Category Ordering'
+
+	annotation PBI_QueryGroupOrder = 0
+
+annotation PBI_QueryOrder = ["Date_Table","QCOM_Sales","ECOM_Sales","RETAIL_Sales","All_City_Region","QCOM_Pricing_Sheet","RETAIL_Store_Dim_Region and Location","Product_Qcom","Product_Retail","Product_Ecom","Dim_AllProduct_Table","MainPath","Subfolder Path where files are present","SharePoint_Data_Extract","FINANCE_SharePoint_Data_Extract","RETAIL_Itemwise_Sales_Reliance","Subfolder Path where files are present_FINANCE","FIN_Sales_Return_Register","FIN_Trade_Discount_Channel_Margin","FIN_Wages_Overall","FIN_HR_Cost_Overall_For_Overheads_Dashboard","FIN_Wages_and_HR_Cost_Overall","FIN_OMF_Other_Overheads_For_Overheads_Dashboard","FIN_OMF_MISC_Report","FIN_COGS_Frieght_Inward","FIN_OMF_Frieght_Outward","FIN_Targets","FIN_Product_Cost_For_COGS_Dashboard","FIN_Product_Cost_PnL","FIN_Sales_B2B_Website_Others","Secondary_Sales_All","BRIDGE_TABLE","FIN_OMF_MISC_Store_Discount","FIN_OMF_MISC_MG For_S_and_D Dashboard","FIN_OMF_MISC_Advertisement For_S_and_D Dashboard","Consolidated_all_tables","FIN_COGS_Wages","FIN_HR_Cost_Overheads_Specific","FIN_HR_Cost_Overheads_Allocated","FIN_AVG_SKU_Product_Cost","FIN_Gross_Primary_Sales","FIN_OMF_Other_Overheads","FIN_Frieght_Inwards_For_COGS_Dashboard","FIN_Wages_For_COGS_Dashboard","FIN_Frieght_Outward_For_S_and_D_Dashboard","FIN_OMF_Other_Overheads_Finance_Cost","FIN_OMF_Other_Overheads_Marketing_Expenses","FIN_OMF_Other_Overheads_Other_Expenses","FIN_OMF_Other_Overheads_Professional_Consultancy_Expenses","FIN_OMF_Other_Overheads_Rent","FIN_OMF_Other_Overheads_Technology_Expenses","FIN_OMF_Other_Overheads_Tour_and_Travel","RETAIL_SKU_Product_Cost_SalesValue","ECOM_SKU_Product_Cost_SalesValue","QCOM_SKU_Product_Cost_SalesValue","Overall_SKU_Product_Cost_SalesValue","Category order","Month Order","FIN_OMF_MISC_Advertisement","B2B_Website_SKU_Product_Cost_SalesValue","Channel sort","Category","Channels","Channel order1","Category sort","All_Online_Spend_Sales","Group Order","Farm_Wastages"]
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_ProTooling = ["CalcGroup","DevMode"]
+
+ref table DateTableTemplate_f5f75ae9-2360-4061-98da-140a86c71da6
+ref table 'Calculation group'
+ref table FIN_Targets
+ref table BRIDGE_TABLE
+ref table Date_Table
+ref table LocalDateTable_9810e13b-52b5-46f4-885c-1ab38182e2dd
+ref table 'Calculation group Fin'
+ref table Consolidated_all_tables
+ref table FIN_HR_Cost_Overall_For_Overheads_Dashboard
+ref table FIN_OMF_Other_Overheads_For_Overheads_Dashboard
+ref table FIN_Product_Cost_For_COGS_Dashboard
+ref table 'FIN_OMF_MISC_MG For_S_and_D Dashboard'
+ref table 'FIN_OMF_MISC_Advertisement For_S_and_D Dashboard'
+ref table FIN_Frieght_Inwards_For_COGS_Dashboard
+ref table LocalDateTable_7e2ea6f6-28d5-4571-abcb-cabbd589eff0
+ref table LocalDateTable_3e7ac865-0d4a-410e-9c2b-9021abe3d996
+ref table LocalDateTable_4f7ada59-854b-4f5d-97d2-368238697138
+ref table FIN_Wages_For_COGS_Dashboard
+ref table FIN_Frieght_Outward_For_S_and_D_Dashboard
+ref table Top_N_Param
+ref table Param_Measure
+ref table Overall_SKU_Product_Cost_SalesValue
+ref table 'Category order'
+ref table 'Month Order'
+ref table COGS_Param_Measure
+ref table 'S & D_Param_Measure'
+ref table FIN_OMF_MISC_Advertisement
+ref table Overheads_Param_Measure
+ref table LocalDateTable_a8d10cbb-1834-43b8-bf31-a14a093e8706
+ref table 'Target Category Order'
+ref table LocalDateTable_efb2eac9-0c79-43aa-9240-9bb408630a08
+ref table LocalDateTable_f92e78d6-274c-4318-b500-e5038d4d89da
+ref table All_Online_Spend_Sales
+ref table LocalDateTable_76837508-6b57-4118-bc87-149aa639fcea
+ref table 'Group Order'
+
+ref cultureInfo en-IN
+

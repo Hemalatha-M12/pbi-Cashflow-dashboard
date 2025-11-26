@@ -1,0 +1,349 @@
+table QCOM_Itemwise_Sales
+	lineageTag: e5421160-fc8a-4094-ac8c-f10a5af96637
+
+	measure 'Total Sales_Qcom' =
+			COALESCE (
+			    SUM ( QCOM_Itemwise_Sales[Sales] ),
+			    0
+			)
+		formatString: "₹"\ #,0;#,0\ -"₹";"₹"\ #,0
+		lineageTag: ef9ea8fe-fec1-417b-b641-3d038be61eea
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure 'Quantity Sold' =
+			COALESCE (
+			    SUM ( QCOM_Itemwise_Sales[Quantity] ),
+			    0
+			)
+		formatString: 0.00
+		lineageTag: 0a26430b-cbec-4fe9-925b-a48148f592f2
+
+	measure Qcom_MTD_Worst_Target =
+			COALESCE (
+			    SUM ( QCOM_Itemwise_Sales[Running_MTD_Target] ),
+			    0
+			)
+		lineageTag: 051f1843-83f2-4460-b5e7-b18fc9dc186d
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Qcom_MTD Ideal Target' = COALESCE(( [Qcom_MTD_Worst_Target] * [Ideal Target Multiplier] ),0)
+		lineageTag: 02a8a2fd-3745-42a0-a00f-34d58384c93c
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'QCom_Measures ' = 0
+		lineageTag: af7ce4e4-de71-4e75-904f-0202795d7b50
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Target = SUM ( QCOM_Itemwise_Sales[Running_MTD_Target] )
+		formatString: "₹"\ #,0;#,0\ -"₹";"₹"\ #,0
+		lineageTag: 61e3e1c7-a960-42a4-a2fb-efdb67a467b7
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure Title = "MTD : Current Month    PM : Prior Month    PY : Prior Year    DB : Day Before"
+		lineageTag: acbbc0b4-d4d4-4159-a24c-961e9dd805eb
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Gauge worst target %' =
+			COALESCE (
+			    DIVIDE (
+			        QCOM_Itemwise_Sales[Total Sales_Qcom],
+			        QCOM_Itemwise_Sales[Qcom_MTD_Worst_Target],
+			        0
+			    ),
+			    0
+			)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: f45985cd-ea0a-4d3f-80f8-493c7967520b
+
+	measure 'Qcom_Gauge ideal target %' =
+			COALESCE (
+			    DIVIDE (
+			        QCOM_Itemwise_Sales[Total Sales_Qcom],
+			        QCOM_Itemwise_Sales[Qcom_MTD Ideal Target],
+			        0
+			    ),
+			    0
+			)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 89ff034c-efea-4b64-96be-e3f7f96de08f
+
+	measure 'New_Qcom_MTD Ideal Target' = QCOM_Itemwise_Sales[Qcom_MTD Ideal Target]*2
+		lineageTag: bfa156eb-d936-4e64-a025-ad1153a68a5d
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure New_Qcom_MTD_Worst_Target = QCOM_Itemwise_Sales[Qcom_MTD_Worst_Target]*2
+		lineageTag: f5144b10-987b-4df3-853b-9cc56c762323
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Sales Date'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: b780ed2d-902f-4ea5-babc-db9857609e0c
+		summarizeBy: none
+		sourceColumn: Sales Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'SKU Name'
+		dataType: string
+		lineageTag: 5e44dc6f-4150-42fc-ac0a-6fc882389a16
+		summarizeBy: none
+		sourceColumn: SKU Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'SKU ID'
+		dataType: string
+		lineageTag: 82b58860-880a-4689-b61f-de987cd187e5
+		summarizeBy: none
+		sourceColumn: SKU ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column City
+		dataType: string
+		lineageTag: 18ed0136-8df2-4c32-93ca-632b198aa0d7
+		summarizeBy: none
+		sourceColumn: City
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Brand Name'
+		dataType: string
+		lineageTag: e6654794-ebf7-45a7-a02a-ec262e41417c
+		summarizeBy: none
+		sourceColumn: Brand Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'SKU Category'
+		dataType: string
+		lineageTag: 3f8defd9-6b3d-49a7-8ee3-69d62639d790
+		summarizeBy: none
+		sourceColumn: SKU Category
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quantity
+		dataType: int64
+		formatString: 0
+		lineageTag: 09a0ca2f-97d7-4f13-b148-aef0bbdf3841
+		summarizeBy: sum
+		sourceColumn: Quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column GMV
+		dataType: int64
+		formatString: 0
+		lineageTag: e636f893-0502-4aba-bbe0-4facf23d7bcd
+		summarizeBy: sum
+		sourceColumn: GMV
+
+		annotation SummarizationSetBy = Automatic
+
+	column Platform
+		dataType: string
+		lineageTag: 0cc982c4-0039-40dd-a809-705594ecdb86
+		summarizeBy: none
+		sourceColumn: Platform
+
+		annotation SummarizationSetBy = Automatic
+
+	column Connector_MTDTarget = QCOM_Itemwise_Sales[MonthYear] & "-" &QCOM_Itemwise_Sales[SKU ID]
+		lineageTag: f615625e-171e-40b3-b0c1-4a885a1288d3
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Sales = QCOM_Itemwise_Sales[Selling Price] * QCOM_Itemwise_Sales[Quantity]
+		formatString: 0
+		lineageTag: eb673616-84a6-4274-b7a3-b722088ab0dd
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Actual Contibution %' = RELATED ( QCOM_Monthly_Target[Actual Contribution %])
+		lineageTag: d0310827-35f9-49c3-9450-1b5520ef94e0
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column MTD_Target = RELATED ( QCOM_Monthly_Target[Monthly Target] )
+		lineageTag: 608c1bfc-569b-455d-a431-5864e4fbcdef
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column KeyCountOccurrence_in_a_Month =
+			CALCULATE (
+			    COUNTROWS ( 'QCOM_Itemwise_Sales' ),
+			    ALLEXCEPT (
+			        'QCOM_Itemwise_Sales',
+			        QCOM_Itemwise_Sales[Connector_MTDTarget],
+			        QCOM_Itemwise_Sales[MonthYear]
+			    )
+			)
+		formatString: 0
+		lineageTag: baac7756-024e-43ee-a356-fcee9ce43023
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthYear =
+			FORMAT (
+			    QCOM_Itemwise_Sales[Sales Date],
+			    "MMM YYYY"
+			)
+		dataType: string
+		lineageTag: fcd9342d-a841-4673-823a-2dc096e8063f
+		summarizeBy: none
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = Automatic
+
+	column MTD_Target_Calculated =
+			DIVIDE (
+			    QCOM_Itemwise_Sales[MTD_Target],
+			    QCOM_Itemwise_Sales[KeyCountOccurrence_in_a_Month]
+			)
+		lineageTag: b1e8dbe6-ed79-4697-bd5c-a8a01ebdc534
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Running_Ratio =
+			DIVIDE (
+			   QCOM_Itemwise_Sales[MTD_Day],
+			    DAY (
+			        EOMONTH (
+			            [Sales Date],
+			            0
+			        )
+			    )
+			)
+		lineageTag: 9d8abdff-2109-40d8-ad88-ca5ab41b21c4
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Running_MTD_Target = QCOM_Itemwise_Sales[MTD_Target_Calculated] * QCOM_Itemwise_Sales[Running_Ratio]
+		lineageTag: e01cbd32-1a0e-4b4c-9807-b2f2352b7869
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Actual Contribution' = QCOM_Itemwise_Sales[Sales] * QCOM_Itemwise_Sales[Actual Contibution %]
+		lineageTag: a3dad042-0df8-481c-88cc-7f0b2635fe63
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Regions
+		dataType: string
+		lineageTag: 53fdafc9-504b-4194-8b7b-228314642250
+		summarizeBy: none
+		sourceColumn: Regions
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Product Name' = ```
+			SUBSTITUTE(SUBSTITUTE(QCOM_Itemwise_Sales[SKU Name], "Nurturing Green - ", ""), "Nurturing Green " , "")
+			
+			```
+		lineageTag: 11d00cd5-df85-46dd-ac39-fb84fd80871d
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Selling Price'
+		dataType: int64
+		formatString: 0
+		lineageTag: 4e73897d-ee5a-4e71-b290-05a71936eb76
+		summarizeBy: sum
+		sourceColumn: Selling Price
+
+		annotation SummarizationSetBy = Automatic
+
+	column MTD_Day = DAY(CALCULATE(MAX(QCOM_Itemwise_Sales[Sales Date]), ALL('QCOM_Itemwise_Sales')))
+		formatString: 0
+		lineageTag: 578bf5f8-51d5-499f-9ba1-3be696cd81d4
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column NPD_Flag = RELATED(Qcom_NPD_Listings[Listing])
+		lineageTag: c020a055-4066-44fa-b9d3-f97b79fc0bad
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'prd name' = RELATED(Dim_AllProduct_Table[Fixed_Product_Name])
+		lineageTag: fcf6a17f-b0bc-40e8-b39f-fc54e4b900b4
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Price_Connector
+		dataType: string
+		lineageTag: 45582313-ea2f-4de1-b221-45ef52bf0fed
+		summarizeBy: none
+		sourceColumn: Price_Connector
+
+		annotation SummarizationSetBy = Automatic
+
+	partition QCOM_Itemwise_Sales = m
+		mode: import
+		source =
+				let
+				    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+				    #"Qcom Data Structure xlsx" = Source{[Name="Qcom Data Structure.xlsx"]}[Content],
+				    #"Imported Excel Workbook" = Excel.Workbook(#"Qcom Data Structure xlsx"),
+				    #"Itemwise_sales_data_Sheet" = #"Imported Excel Workbook"{[Item="Itemwise_sales_data",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(#"Itemwise_sales_data_Sheet", [PromoteAllScalars=true]),
+				    #"Removed Other Columns" = Table.SelectColumns(#"Promoted Headers",{"Sales Date", "SKU Name", "SKU ID", "City", "Brand Name", "SKU Category", "Quantity", "GMV", "Platform"}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Removed Other Columns",{{"Sales Date", type date}, {"SKU Name", type text}, {"SKU ID", type text}, {"City", type text}, {"Brand Name", type text}, {"SKU Category", type text}, {"Quantity", Int64.Type}, {"GMV", Int64.Type}, {"Platform", type text}}),
+				    #"Filtered Rows" = Table.SelectRows(#"Changed Type", each [Sales Date] <> null and [Sales Date] <> ""),
+				    #"Uppercased Text" = Table.TransformColumns(#"Filtered Rows",{{"SKU ID", Text.Upper, type text}}),
+				    #"Added Custom" = Table.AddColumn(#"Uppercased Text", "Month-Year", each Date.ToText([Sales Date], "MMM-yyyy")),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Added Custom",{{"Month-Year", type text}}),
+				    #"Added Custom1" = Table.AddColumn(#"Changed Type1", "Price_Connector", each [#"Month-Year"]&"-"&[SKU ID]),
+				    #"Changed Type2" = Table.TransformColumnTypes(#"Added Custom1",{{"Price_Connector", type text}}),
+				    #"Merged Queries" = Table.NestedJoin(#"Changed Type2", {"Price_Connector"}, QCOM_Pricing_Sheet, {"Price_Connector"}, "QCOM_Pricing_Sheet", JoinKind.LeftOuter),
+				    #"Expanded QCOM_Pricing_Sheet1" = Table.ExpandTableColumn(#"Merged Queries", "QCOM_Pricing_Sheet", {"Recommended Selling Price"}, {"QCOM_Pricing_Sheet.Recommended Selling Price"}),
+				    #"Renamed Columns1" = Table.RenameColumns(#"Expanded QCOM_Pricing_Sheet1",{{"QCOM_Pricing_Sheet.Recommended Selling Price", "Selling Price"}}),
+				    #"Uppercased Text1" = Table.TransformColumns(#"Renamed Columns1",{{"City", Text.Upper, type text}}),
+				    #"Trimmed Text" = Table.TransformColumns(#"Uppercased Text1",{{"City", Text.Trim, type text}}),
+				    #"Merged Queries1" = Table.NestedJoin(#"Trimmed Text", {"City"}, All_City_Region, {"Cities"}, "QCOM_City_Region", JoinKind.LeftOuter),
+				    #"Expanded QCOM_City_Region" = Table.ExpandTableColumn(#"Merged Queries1", "QCOM_City_Region", {"Regions"}, {"Regions"}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Expanded QCOM_City_Region",{"Month-Year"})
+				in
+				    #"Removed Columns"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

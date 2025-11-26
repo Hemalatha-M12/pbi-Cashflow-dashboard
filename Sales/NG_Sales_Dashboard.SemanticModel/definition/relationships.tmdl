@@ -1,0 +1,248 @@
+relationship e88ce1aa-f8ef-5fe9-c86a-86d048fcc6c9
+	fromColumn: QCOM_Itemwise_Sales.City
+	toColumn: All_City_Region.Cities
+
+relationship 80b9bfb4-1f38-dffc-dbbb-c1e7898bd467
+	fromColumn: QCOM_Itemwise_Sales.'Sales Date'
+	toColumn: Date_Table.Date
+
+relationship 19f0c9a3-231a-2cc3-5e7b-6f3b70a3de9c
+	fromColumn: RETAIL_Itemwise_Sales.SALEDATE
+	toColumn: Date_Table.Date
+
+relationship 711fc7f0-bf42-a3f7-3b2a-35539aea455b
+	fromColumn: ECOM_Itemwise_Sales.Date
+	toColumn: Date_Table.Date
+
+relationship 2377d359-719e-2a77-a6c2-3fc2be1fef70
+	fromColumn: All_Online_Spends_Sales.Date/Month
+	toColumn: Date_Table.Date
+
+relationship 784c5101-cf15-e4f1-9ff6-ab3dc0ea55c8
+	crossFilteringBehavior: bothDirections
+	fromColumn: RETAIL_Itemwise_Sales.LOC_NUM
+	toColumn: 'RETAIL_Store_Dim_Region and Location'.LOC_NUM
+
+relationship 70a4dc48-dff8-6f70-1a46-10f8437005b8
+	crossFilteringBehavior: bothDirections
+	fromColumn: 'RETAIL_Store_Dim_Region and Location'.City
+	toColumn: All_City_Region.Cities
+
+relationship d6f599a1-8bc6-dce3-bde8-444016dcbc6d
+	fromColumn: RETAIL_Itemwise_Sales.LOCATION_NAME
+	toColumn: 'RETAIL_MG Calculations'.'Store Name'
+
+relationship 940d26a8-ffae-35ad-45de-c1776c8a0852
+	fromColumn: RETAIL_Itemwise_Sales.Connector_Monthy_target
+	toColumn: RETAIL_Monthly_Target.Connector_Monthy_target
+
+relationship 27932bb9-3f03-55f0-4137-462f98232750
+	fromColumn: Overall_RTV.Date
+	toColumn: Date_Table.Date
+
+relationship debf417e-b666-4b91-b28e-886670132113
+	joinOnDateBehavior: datePartOnly
+	fromColumn: QCOM_Visibility_SellersApp.Date
+	toColumn: LocalDateTable_beaa3ea0-a9bd-42be-89c6-f39a04950469.Date
+
+relationship 99baaeef-7363-5ce4-426d-094c4fa7f73b
+	fromColumn: QCOM_Visibility_SellersApp.NewDateColumn
+	toColumn: Date_Table.Date
+
+relationship b3e018f8-c8db-2fe8-81fa-b12f0e759fd0
+	fromColumn: QCOM_Availability_Replication_SellersApp.NewDateColumn
+	toColumn: Date_Table.Date
+
+relationship b6fd7f31-9851-2196-5a91-3a1de590e509
+	fromColumn: QCOM_Itemwise_Sales.Connector_MTDTarget
+	toColumn: QCOM_Monthly_Target.Connector_Item_Sales
+
+relationship 6a1b1c6b-8a60-48b4-a094-7a2f6c8ce69a
+	joinOnDateBehavior: datePartOnly
+	fromColumn: QCOM_Availability_Replication_SellersApp.date
+	toColumn: LocalDateTable_b7341ae7-c54d-498f-b935-cf9bf718e74a.Date
+
+relationship 7f01c892-ddad-1adc-7834-a0b85b8a1e7a
+	fromColumn: QCOM_Availability_Replication_SellersApp.'Group City'
+	toColumn: City_Group_Ranking.'Group City'
+
+relationship 85b276a3-72dc-4144-aa83-8e5eba13ae3a
+	joinOnDateBehavior: datePartOnly
+	fromColumn: SharePoint_Data_Extract.'Date accessed'
+	toColumn: LocalDateTable_ca66420d-5129-45f4-94ef-41ee0ab66c1e.Date
+
+relationship 2297fe42-6d44-4171-9533-60569ad40388
+	joinOnDateBehavior: datePartOnly
+	fromColumn: SharePoint_Data_Extract.'Date modified'
+	toColumn: LocalDateTable_82744927-932d-441a-ac1e-e8c574712baa.Date
+
+relationship 5be2f57c-2f63-418c-89fe-ba1a452fad4f
+	joinOnDateBehavior: datePartOnly
+	fromColumn: SharePoint_Data_Extract.'Date created'
+	toColumn: LocalDateTable_a2c900e9-7f10-43b2-b632-cffb07f23e71.Date
+
+relationship 5eb7e392-4dca-423d-ba1f-b15ac762aa06
+	joinOnDateBehavior: datePartOnly
+	fromColumn: RETAIL_HomeCenter_Actual_MDQ.Date
+	toColumn: LocalDateTable_0dc1534f-2323-4311-a40b-edea5589b580.Date
+
+relationship 4d16adf8-d4c2-4410-81b8-e78104999bd3
+	joinOnDateBehavior: datePartOnly
+	fromColumn: RETAIL_ShoppersStop_Actual_MDQ.Date
+	toColumn: LocalDateTable_a96f2558-4f24-4ad3-aade-2d553a3cc24c.Date
+
+relationship AutoDetected_d9365ae3-72c2-4348-88a5-d2998476ced8
+	fromColumn: RETAIL_HomeCenter_Actual_MDQ.Store_Code
+	toColumn: 'RETAIL_MG Calculations'.'Store Code'
+
+relationship AutoDetected_9341edaa-5221-46b1-b6bf-bbc2d11d8775
+	fromColumn: RETAIL_reference_MDQ.Store_Code
+	toColumn: 'RETAIL_MG Calculations'.'Store Code'
+
+relationship AutoDetected_af70d809-012e-43f1-a2d0-32d8e0b6b38f
+	fromColumn: RETAIL_Actual_MDQ.Store_Code
+	toColumn: 'RETAIL_MG Calculations'.'Store Code'
+
+relationship AutoDetected_7087ca09-1561-4950-bd2b-04c9f6ccb763
+	fromColumn: RETAIL_Actual_MDQ.'Store Name'
+	toColumn: 'RETAIL_Store_Dim_Region and Location'.Location
+
+relationship 8f52fb5b-a4ec-b5bf-af8f-df2a2b60904d
+	fromColumn: RETAIL_Actual_MDQ.Date
+	toColumn: Date_Table.Date
+
+relationship AutoDetected_79312a72-7138-41ec-844c-5b657de639ee
+	fromColumn: Dim_AllProduct_Table.Product_ID
+	toColumn: Product_Qcom.Product_ID
+
+relationship e9aa66db-7e95-9eec-89db-eb5c0de551ec
+	fromColumn: QCOM_Itemwise_Sales.'SKU ID'
+	toColumn: Dim_AllProduct_Table.Product_ID
+
+relationship b13489bb-eda2-e738-ca22-277afc63bae1
+	fromColumn: RETAIL_Itemwise_Sales.LOC_NUM
+	toColumn: RETAIL_Staff_Average.Store_Number
+
+relationship 0b3e3d43-c46e-458a-afa4-551fc767abc2
+	joinOnDateBehavior: datePartOnly
+	fromColumn: QCOM_PO_SellersApp.'Expiration Date'
+	toColumn: LocalDateTable_8a8c9ad4-e627-49e0-a181-3af2df55651d.Date
+
+relationship b67f94cd-802b-4073-aff8-e061934da48a
+	joinOnDateBehavior: datePartOnly
+	fromColumn: RETAIL_RTV_HomeCentre.Date
+	toColumn: LocalDateTable_a062f25b-2ced-4201-9e2c-ea01c56f4c0a.Date
+
+relationship 13d95cea-c30e-40ab-84d5-cc4e8bfc9659
+	joinOnDateBehavior: datePartOnly
+	fromColumn: RETAIL_RTV_ShoppersStop.Date
+	toColumn: LocalDateTable_cc73c4fc-fc07-4ad8-a710-1593c6c4801b.Date
+
+relationship 08c69c4f-5ad2-4170-b896-1fe6a98cb6c9
+	joinOnDateBehavior: datePartOnly
+	fromColumn: RETAIL_Monthly_Target.Date_Month_Year
+	toColumn: LocalDateTable_6e0a3200-7037-4eef-aa24-ecdb7ca156c7.Date
+
+relationship 13207abe-a96e-6252-bfef-b3d8f6e11012
+	fromColumn: SummaryTable_frontend.Date
+	toColumn: Date_Table.Date
+
+relationship 5bfd53b0-684c-8f7e-e4b2-0e4f42c3f594
+	fromColumn: SummaryTable_frontend.SKU
+	toColumn: Dim_AllProduct_Table.Product_ID
+
+relationship 2c9f3345-de71-a383-0f42-7b8de773e3fb
+	fromColumn: ECOM_Itemwise_Sales.Connector_EcomMonthly
+	toColumn: 'ECOM_Monthly Target'.Connector_EcomMonthly
+
+relationship de3fc8b2-4381-4055-a419-fab4226f5da2
+	joinOnDateBehavior: datePartOnly
+	fromColumn: QCOM_PO_SellersApp.'Original Expiration Date'
+	toColumn: LocalDateTable_b54df1bf-acba-4cb3-bfc0-573ca8ff8f7d.Date
+
+relationship c2f80fe6-51e2-4ac9-89f1-ff539723199c
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Qcom_NPD_Listings.'Date (Month Year (MM/DD/YYYY))'
+	toColumn: LocalDateTable_2c9d8b6e-5508-435c-bb99-fe1f76226161.Date
+
+relationship bd06c0e4-9624-e238-4480-a09e56ffae3c
+	fromColumn: QCOM_Itemwise_Sales.Connector_MTDTarget
+	toColumn: Qcom_NPD_Listings.Connector_NPD
+
+relationship cf56fd5d-e37f-c9ad-f117-d2c20ecf2f84
+	fromColumn: ECOM_Itemwise_Sales.ASIN
+	toColumn: Dim_AllProduct_Table.Product_ID
+
+relationship 8490e883-2ef1-427f-8a1a-23ac733b3533
+	joinOnDateBehavior: datePartOnly
+	fromColumn: RETAIL_Itemwise_Sales_Reliance.SALEDATE
+	toColumn: LocalDateTable_23fd88b6-e0d1-435c-94c3-92688b9c8fc8.Date
+
+relationship AutoDetected_49636027-59dd-4bdd-b904-c0db0f48b8ec
+	fromColumn: RETAIL_Itemwise_Sales_Reliance.LOC_NUM
+	toColumn: 'RETAIL_Store_Dim_Region and Location'.LOC_NUM
+
+relationship 67c95ffa-6ab1-5014-dec9-854b5f323585
+	fromColumn: RETAIL_Checklist_Analysis.Date
+	toColumn: Date_Table.Date
+
+relationship 9de1c365-4354-d440-743c-0d0dee16081f
+	fromColumn: QCOM_Availability_Replication_SellersApp.Extracted_ProductID
+	toColumn: Dim_AllProduct_Table.Product_ID
+
+relationship b0f9c3ee-eb71-82f5-756f-595d90b5e495
+	fromColumn: QCOM_Visibility_SellersApp.Extracted_ProductID
+	toColumn: Dim_AllProduct_Table.Product_ID
+
+relationship ccef4d51-28b5-4ab2-8b08-76ed201f2195
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Temp.ORIG_APPROVAL_DATE
+	toColumn: LocalDateTable_067b8a56-68a9-4eaf-ba8b-69aa61d7269c.Date
+
+relationship AutoDetected_44a3e018-047a-4309-b73c-38a017ef97b8
+	fromColumn: RETAIL_reference_MDQ.'Store short name'
+	toColumn: RETAIL_Staff_Average.'Store Short Name'
+
+relationship 6dbc4bc3-839b-3692-866c-4269be564c91
+	fromColumn: RETAIL_PO.LOC_NAME
+	toColumn: 'RETAIL_Store_Dim_Region and Location'.Location
+
+relationship 28e457f5-fe75-5646-541d-c8da23b01c94
+	fromColumn: RETAIL_Staff_Rating_Detailed.Date
+	toColumn: Date_Table.Date
+
+relationship f26dc46b-75fd-30a1-8b6e-632d9f3bd954
+	fromColumn: QCOM_PO_SellersApp.'Initiation Date'
+	toColumn: Date_Table.Date
+
+relationship 7159de9b-5427-d39c-9f3b-4ea14ab2e2f1
+	fromColumn: RETAIL_Itemwise_Sales.EAN_CODE
+	toColumn: Dim_AllProduct_Table.Product_ID
+
+relationship f63854a8-00fb-24bd-c0b2-3b5eb4965822
+	fromColumn: RETAIL_Staff_Rating_Detailed.'Store Name'
+	toColumn: 'RETAIL_Store_Dim_Region and Location'.Location_Short
+
+relationship e18b82e9-7f0b-6c9c-5bd0-aa15491678c8
+	fromColumn: RETAIL_Checklist_Analysis.'Store Name'
+	toColumn: 'RETAIL_Store_Dim_Region and Location'.Location_Short
+
+relationship 2cfbfaa5-1fea-4302-93d3-eabfb36c460e
+	joinOnDateBehavior: datePartOnly
+	fromColumn: RETAIL_PO.ORIG_APPROVAL_DATE
+	toColumn: LocalDateTable_7651545c-0f92-48db-89f4-2ac7a1537388.Date
+
+relationship 7930e321-6626-4928-b81f-61216203a1e4
+	fromColumn: QCOM_Itemwise_Sales.Price_Connector
+	toColumn: QCOM_Pricing_Sheet.Price_Connector
+
+relationship 551c2d24-a273-488e-9bce-30b5fed79a25
+	joinOnDateBehavior: datePartOnly
+	fromColumn: SharePoint_Data_Extract_Availability.date
+	toColumn: LocalDateTable_d5525a55-a6b2-43e8-9a50-68f16a50ada9.Date
+
+relationship 5367af37-83de-4e96-b230-380056ddd1ca
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Max_Date_Summary_Table.'Max Date'
+	toColumn: LocalDateTable_cf57d4e1-6679-4bef-a90e-9626399d13a4.Date
+

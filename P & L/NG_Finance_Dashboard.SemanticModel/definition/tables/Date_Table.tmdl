@@ -1,0 +1,165 @@
+table Date_Table
+	lineageTag: 197c456d-f772-4e69-bda1-a5c5e4513c33
+
+	column Month-Year
+		dataType: dateTime
+		formatString: dd-mm-yyyy
+		lineageTag: 1b0c88de-93a6-4305-82d0-5c93210d3edc
+		summarizeBy: none
+		sourceColumn: Month-Year
+
+		variation Variation
+			isDefault
+			relationship: a989d185-d60e-40c8-aee0-33e69d16ab06
+			defaultHierarchy: LocalDateTable_9810e13b-52b5-46f4-885c-1ab38182e2dd.'Date Hierarchy'
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column 'month & year flag' =
+			
+			Var _max = MAX(Date_Table[Month-Year])
+			RETURN
+			IF('Date_Table'[Month-Year]>=DATE(2025,01,01) && 'Date_Table'[Month-Year]<=_max,1,0)
+		formatString: 0
+		lineageTag: 2a106c2e-cee5-451a-bf38-b56ed5c384b5
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column year = YEAR('Date_Table'[Month-Year])
+		formatString: 0
+		lineageTag: 9f31acb0-64d5-4a91-b2db-e4aa8a42cc57
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column month = FORMAT('Date_Table'[Month-Year],"Mmm")
+		lineageTag: e76dc513-c2db-4b03-8f53-68df7d2f31f7
+		summarizeBy: none
+		sortByColumn: 'Month No'
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month No' = MONTH('Date_Table'[Month-Year])
+		formatString: 0
+		lineageTag: 435314e8-55e0-4727-b311-d3fdb9975dea
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Quater No' = QUARTER('Date_Table'[Month-Year])
+		formatString: 0
+		lineageTag: 0a52a0cd-30df-42df-8188-838a7718f973
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quater = "Q"&'Date_Table'[Quater No]
+		lineageTag: 76a9d776-978a-4570-87e1-0842ce6ac98b
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month-Quater = 'Date_Table'[month]&"-"&'Date_Table'[Quater]
+		lineageTag: 6b6af9ff-6c83-42f0-8946-af5d544b1ddb
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Next3MonthsFlag =
+			
+			Var _CurrentDate = TODAY()
+			Var _NextMonth = DATE(YEAR(_CurrentDate),MONTH(_CurrentDate)+1,1)
+			Var _after3months = DATE(YEAR(_CurrentDate),MONTH(_CurrentDate)+3,1)
+			RETURN
+			IF(Date_Table[Month-Year]>=_NextMonth && Date_Table[Month-Year]<=_after3months,1,0)
+		formatString: 0
+		lineageTag: 8a635076-ade9-474a-bea2-67ab736f489f
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column FinQtrNo = if(QUARTER(Date_Table[Month-Year])>=2,QUARTER(Date_Table[Month-Year])-1,QUARTER(Date_Table[Month-Year])+3)
+		formatString: 0
+		lineageTag: 0714d423-d179-437c-98e1-4fe5a7288dd0
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column FinQtr = "Q"& if(QUARTER(Date_Table[Month-Year])>=2,QUARTER(Date_Table[Month-Year])-1,QUARTER(Date_Table[Month-Year])+3)
+		lineageTag: 98fe696e-ab67-43b2-9463-a1b22b7e08ca
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column FinYear = IF(MONTH(Date_Table[Month-Year])>=4,YEAR(Date_Table[Month-Year])+1,YEAR(Date_Table[Month-Year]))
+		formatString: 0
+		lineageTag: 2e047cfc-c834-4f0f-8484-af8e69111e11
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column FinYear-Qtr = Date_Table[FinYear]&"- "&Date_Table[FinQtr]
+		lineageTag: 2d3124bc-d1a2-4bb6-922e-04aceafba679
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'CurrentMonth Flag' =
+			
+			IF('Date_Table'[Month-Year]>=DATE(2025,01,01) && 'Date_Table'[Month-Year]<=TODAY(),1,0)
+		formatString: 0
+		lineageTag: c139a3f3-350d-405e-8c4c-1ecd03af8db0
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Date_Table = m
+		mode: import
+		source =
+				let
+				    // Define the start date
+				    StartDate = #date(2024, 4, 1),
+				
+				    // Get today's date
+				    Today = Date.From(DateTime.FixedLocalNow()),
+				
+				    // Calculate the end date as the last day of the month 3 months from now
+				    EndDate = Date.EndOfMonth(Date.AddMonths(Today, 3)),
+				
+				    // Generate list of first days of each month from StartDate to EndDate
+				    MonthStartList = List.Dates(
+				        StartDate,
+				        Duration.Days(EndDate - StartDate) + 1,
+				        #duration(1, 0, 0, 0)
+				    ),
+				
+				    // Convert to table
+				    DateTable = Table.FromList(MonthStartList, Splitter.SplitByNothing(), {"Date"}),
+				
+				    // Keep only the first day of each month
+				    AddMonthStart = Table.AddColumn(DateTable, "Month Start", each #date(Date.Year([Date]), Date.Month([Date]), 1), type date),
+				    RemoveDuplicates = Table.Distinct(Table.SelectColumns(AddMonthStart, {"Month Start"})),
+				
+				    // Add Month-Year in format "MMM-yyyy"
+				    AddMonthYear = Table.AddColumn(RemoveDuplicates, "Month-Year", each Date.ToText([Month Start], "MMM-yyyy"), type text),
+				
+				    // Select only Month-Year column if desired
+				    FinalTable = Table.SelectColumns(AddMonthYear, {"Month-Year"})
+				in
+				    FinalTable
+
+	changedProperty = Name
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

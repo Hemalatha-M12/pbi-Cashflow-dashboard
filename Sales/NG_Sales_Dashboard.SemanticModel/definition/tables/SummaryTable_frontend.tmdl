@@ -1,0 +1,297 @@
+table SummaryTable_frontend
+	lineageTag: ed2aee37-1646-4c9c-8f1e-3f172e22c3f2
+
+	measure TopN_SKUs = ```
+			
+			VAR SelectedN = SELECTEDVALUE('Top N Selection'[Top N Selection], 5)
+			RETURN
+			CALCULATE(
+			    SUM(SummaryTable_frontend[Sales]),
+			    TOPN(SelectedN, SummaryTable_frontend, SummaryTable_frontend[Sales], DESC)
+			)
+			
+			```
+		lineageTag: 69e1dfc5-09aa-4705-8eaa-2456df2575d2
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure BottomN_SKUs = ```
+			
+			VAR SelectedN = SELECTEDVALUE('Top N Selection'[Top N Selection], 5)
+			RETURN
+			CALCULATE(
+			    SUM(SummaryTable_frontend[Sales]),
+			    TOPN(SelectedN, SummaryTable_frontend, SummaryTable_frontend[Sales], ASC)
+			)
+			
+			```
+		lineageTag: cd64d469-347a-4cdd-99a4-4767d425af7a
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure TopN_Flag = ```
+			
+			VAR SelectedN = SELECTEDVALUE('Top N Selection'[Top N Selection], 5)
+			RETURN 
+			IF([SKU_Rank_Top] <= SelectedN, 1, 0)
+			
+			```
+		lineageTag: b81741e1-1232-46c6-bff1-3856c441cbc7
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure BottomN_Flag = ```
+			
+			VAR SelectedN = SELECTEDVALUE('Top N Selection'[Top N Selection], 5)
+			RETURN 
+			IF([SKU_Rank_Bottom] <= SelectedN, 1, 0)
+			
+			```
+		lineageTag: 282545b4-35ef-4c2c-bd7e-109b17a513ac
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure SKU_Rank_Top = ```
+			
+			RANKX(
+			    ALL(Dim_AllProduct_Table[Fixed_Product_Name]),  // Rank within SKUs
+			    CALCULATE(SUM(SummaryTable_frontend[Sales])), 
+			    , 
+			    DESC, 
+			    DENSE
+			)
+			
+			```
+		lineageTag: 21f1d1b3-8fd6-4b93-86c3-8641345e87fe
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure SKU_Rank_Bottom = ```
+			
+			RANKX(
+			    ALL(SummaryTable_frontend[SKU]),  // Rank within SKUs
+			    CALCULATE(SUM(SummaryTable_frontend[Sales])), 
+			    , 
+			    ASC, 
+			    DENSE
+			)
+			
+			```
+		lineageTag: 2315eb2b-7bc5-47f7-8b57-ee7f2ccaaed1
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Sales_Summary' = SUM(SummaryTable_frontend[Sales])
+		lineageTag: 1f1678d6-e25c-43a7-b459-130eb9f0bd77
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Qty_Summary' = SUM(SummaryTable_frontend[Quantity])
+		formatString: #,0
+		lineageTag: 5d029c44-3568-435e-a05e-7b3cfafbef02
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Total Sales_for_tooltip' = ```
+			
+			VAR TodayDate = TODAY()
+			VAR Yesterday = TodayDate - 1
+			VAR StartOfMonth1 = DATE(YEAR(Yesterday), MONTH(Yesterday), 1)
+			
+			RETURN
+			    CALCULATE(
+			        SUM(QCOM_Itemwise_Sales[Sales]),
+			        FILTER(
+			            'Date_Table',
+			            'Date_Table'[Date] >= StartOfMonth1 &&
+			            'Date_Table'[Date] <= Yesterday
+			        )
+			    )
+			    +
+			    CALCULATE(
+			        SUM(ECOM_Itemwise_Sales[Ordered Revenue]),
+			        FILTER(
+			            'Date_Table',
+			            'Date_Table'[Date] >= StartOfMonth1 &&
+			            'Date_Table'[Date] <= Yesterday
+			        )
+			    )
+			    +
+			    CALCULATE(
+			        SUM(RETAIL_Itemwise_Sales[SALRRP]),
+			        FILTER(
+			            'Date_Table',
+			            'Date_Table'[Date] >= StartOfMonth1 &&
+			            'Date_Table'[Date] <= Yesterday
+			        )
+			    )
+			
+			```
+		formatString: "₹"\ #,0;#,0\ -"₹";"₹"\ #,0
+		lineageTag: f0580314-e7af-4190-86ee-a79235268774
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure Totalsales2 = ```
+			
+			VAR TodayDate = TODAY()
+			VAR Yesterday = TodayDate - 1
+			VAR StartOfMonth1 = DATE(YEAR(Yesterday), MONTH(Yesterday), 1)
+			RETURN
+			    CALCULATE(
+			        SUM(SummaryTable_frontend[Total Sales_new1]),  -- Aggregating the Total Sales_new column
+			        FILTER(
+			            'Date_Table',
+			            'Date_Table'[Date] >= StartOfMonth1 &&
+			            'Date_Table'[Date] <= Yesterday
+			        )
+			    )
+			
+			```
+		lineageTag: 039d3909-cc81-4d81-b900-5d8ec1bf2471
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Date
+		formatString: Long Date
+		lineageTag: 3c66196d-6e14-4623-b5f7-f9587f92ac97
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column SKU
+		lineageTag: 4ba13279-b231-47b9-a78b-7e38911286de
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [SKU]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Sales
+		lineageTag: d5da89ed-17ac-4b6e-924b-3d668f3499e4
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Sales]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Contribution
+		lineageTag: dc0c91f3-f487-4528-8e9a-a49549551935
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Contribution]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Channel
+		lineageTag: cfa68648-56a8-4156-954b-2a7d55867416
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Channel]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Platform
+		lineageTag: db1812bf-5883-45d6-90d3-b2fa474f3540
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Platform]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Monthly Target'
+		formatString: 0.00000
+		lineageTag: a9c3a7b7-6d42-4607-80e7-8e4331673806
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Monthly Target]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quantity
+		formatString: 0
+		lineageTag: 6acf2101-75ca-46d8-a560-03b93f56dee7
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Quantity]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Total Sales_new1' = ```
+			
+			SUM(QCOM_Itemwise_Sales[Sales]) + 
+			SUM(ECOM_Itemwise_Sales[Ordered Revenue]) + 
+			SUM(RETAIL_Itemwise_Sales[SALRRP])
+			
+			```
+		lineageTag: 1edb81be-8701-4e04-8c24-af32ef5ff4a0
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition SummaryTable_frontend = calculated
+		mode: import
+		source = ```
+				
+				UNION(
+				    // QCOM Data
+				    SELECTCOLUMNS(
+				        QCOM_Itemwise_Sales,  
+				        "Date", [Sales Date],
+				        "SKU", [SKU ID],
+				        "Sales", [Sales],  
+				        "Contribution", QCOM_Itemwise_Sales[Actual Contibution %],
+				        "Channel", "QCom",
+				        "Monthly Target", QCOM_Itemwise_Sales[Running_MTD_Target],
+				        "Platform", [Platform],
+				        "Quantity", QCOM_Itemwise_Sales[Quantity]
+				    ),
+				
+				    // ECOM Data
+				    SELECTCOLUMNS(
+				        NATURALLEFTOUTERJOIN(
+				            'ECOM_Itemwise_Sales',
+				            'ECOM_Monthly Target'
+				        ),
+				        "Date", 'ECOM_Itemwise_Sales'[Date],
+				        "SKU", 'ECOM_Itemwise_Sales'[ASIN],
+				        "Sales", 'ECOM_Itemwise_Sales'[Ordered Revenue],  
+				        "Contribution", 'ECOM_Itemwise_Sales'[Actual Contibution %],
+				        "Channel", "ECom",
+				        "Monthly Target", 'ECOM_Itemwise_Sales'[Running_MTD_Target],
+				        "Platform", "Amz",
+				        "Quantity", 'ECOM_Itemwise_Sales'[Ordered Units]
+				    ),
+				
+				    // RETAIL Data
+				    SELECTCOLUMNS(
+				        NATURALLEFTOUTERJOIN(
+				            'RETAIL_Itemwise_Sales',
+				            'RETAIL_MG Calculations'
+				        ),
+				        "Date", 'RETAIL_Itemwise_Sales'[SALEDATE],
+				        "SKU", 'RETAIL_Itemwise_Sales'[EAN_CODE],
+				        "Sales", 'RETAIL_Itemwise_Sales'[SALRRP],  
+				        "Contribution", 'RETAIL_Itemwise_Sales'[Actual Contribution %],
+				        "Channel", "Retail",
+				        "Monthly Target", 'RETAIL_Itemwise_Sales'[Running_MTD_Target],
+				        "Platform", "",
+				        "Quantity", 'RETAIL_Itemwise_Sales'[QTY]
+				    )
+				)
+				
+				
+				```
+
+	annotation PBI_Id = affccb0528294b9b83d922cfd1f492a1
+

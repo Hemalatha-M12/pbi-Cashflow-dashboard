@@ -1,0 +1,202 @@
+table RETAIL_Itemwise_Sales_Reliance
+	lineageTag: baeac359-5a24-4ea1-9b0e-61e001c1cb13
+
+	column SALEDATE
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 8d894fe5-c987-4904-ae9b-193303247501
+		summarizeBy: none
+		sourceColumn: SALEDATE
+
+		variation Variation
+			isDefault
+			relationship: 8490e883-2ef1-427f-8a1a-23ac733b3533
+			defaultHierarchy: LocalDateTable_23fd88b6-e0d1-435c-94c3-92688b9c8fc8.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column LOC_NUM
+		dataType: string
+		lineageTag: c90d525f-7a7e-42de-9fad-8b35385da8b6
+		summarizeBy: none
+		sourceColumn: LOC_NUM
+
+		annotation SummarizationSetBy = Automatic
+
+	column LOCATION_NAME
+		dataType: string
+		lineageTag: c01ab2db-adfe-40d6-a20c-9e7b5eadb7ff
+		summarizeBy: none
+		sourceColumn: LOCATION_NAME
+
+		annotation SummarizationSetBy = Automatic
+
+	column ITEM
+		dataType: string
+		lineageTag: fb3d1643-e8ef-43dc-a790-e06090f3fc70
+		summarizeBy: none
+		sourceColumn: ITEM
+
+		annotation SummarizationSetBy = Automatic
+
+	column EAN_CODE
+		dataType: string
+		lineageTag: 9d93d7fe-3815-4f5e-a2ad-ef61e7475e60
+		summarizeBy: none
+		sourceColumn: EAN_CODE
+
+		annotation SummarizationSetBy = Automatic
+
+	column ITEM_DESC_SECONDARY
+		dataType: string
+		lineageTag: cda52e00-a366-4b42-9dac-0c44bb52f16c
+		summarizeBy: none
+		sourceColumn: ITEM_DESC_SECONDARY
+
+		annotation SummarizationSetBy = Automatic
+
+	column SHORT_DESC
+		dataType: string
+		lineageTag: 25742585-3619-4d9e-beb7-cc16d98ee93f
+		summarizeBy: none
+		sourceColumn: SHORT_DESC
+
+		annotation SummarizationSetBy = Automatic
+
+	column DIV_NAME
+		dataType: string
+		lineageTag: d9868b8c-eb89-439c-9bd1-c25e0baa0b69
+		summarizeBy: none
+		sourceColumn: DIV_NAME
+
+		annotation SummarizationSetBy = Automatic
+
+	column DEPT_NAME
+		dataType: string
+		lineageTag: 43281075-f1cc-4763-b517-0c18448e3ab9
+		summarizeBy: none
+		sourceColumn: DEPT_NAME
+
+		annotation SummarizationSetBy = Automatic
+
+	column CLASS_NAME
+		dataType: string
+		lineageTag: a399e807-0cd2-47ed-8018-77c15455d698
+		summarizeBy: none
+		sourceColumn: CLASS_NAME
+
+		annotation SummarizationSetBy = Automatic
+
+	column SUB_NAME
+		dataType: string
+		lineageTag: c71e4128-c148-42ca-abc4-a0088a0c0eb6
+		summarizeBy: none
+		sourceColumn: SUB_NAME
+
+		annotation SummarizationSetBy = Automatic
+
+	column BRAND_DESC
+		dataType: string
+		lineageTag: 3363a414-a15a-442a-9d2b-72217b0a26e3
+		summarizeBy: none
+		sourceColumn: BRAND_DESC
+
+		annotation SummarizationSetBy = Automatic
+
+	column SUP_NAME
+		dataType: string
+		lineageTag: 8be9dd88-8432-4329-b534-9d227adcbf09
+		summarizeBy: none
+		sourceColumn: SUP_NAME
+
+		annotation SummarizationSetBy = Automatic
+
+	column COLOR_DESC
+		dataType: string
+		lineageTag: 44055899-aafa-4ab1-96e0-68e5d96ac932
+		summarizeBy: none
+		sourceColumn: COLOR_DESC
+
+		annotation SummarizationSetBy = Automatic
+
+	column SIZE_DESC
+		dataType: string
+		lineageTag: a578a001-1d2d-477e-a31c-60d7ca3c3584
+		summarizeBy: none
+		sourceColumn: SIZE_DESC
+
+		annotation SummarizationSetBy = Automatic
+
+	column QTY
+		dataType: int64
+		formatString: 0
+		lineageTag: d7db5377-3a57-4525-a675-3dfffc726a65
+		summarizeBy: sum
+		sourceColumn: QTY
+
+		annotation SummarizationSetBy = Automatic
+
+	column SALRRP
+		dataType: double
+		lineageTag: 7297fcce-65c4-48f7-bcaa-de84e5f7eaf7
+		summarizeBy: sum
+		sourceColumn: SALRRP
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column TAX
+		dataType: double
+		lineageTag: edbd71f4-dfbc-4e7e-97a6-50961cbfd162
+		summarizeBy: sum
+		sourceColumn: TAX
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column SALNOT
+		dataType: double
+		lineageTag: 59681b95-bdc8-47b4-940c-123575262aa7
+		summarizeBy: sum
+		sourceColumn: SALNOT
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column SALMRP
+		dataType: int64
+		formatString: 0
+		lineageTag: dcc8de30-c563-48a3-a551-da5e01e5a4c5
+		summarizeBy: sum
+		sourceColumn: SALMRP
+
+		annotation SummarizationSetBy = Automatic
+
+	partition RETAIL_Itemwise_Sales_Reliance = m
+		mode: import
+		source =
+				let
+				    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+				    #"Retail Data Structure xlsx" = Source{[Name="Retail Data Structure.xlsx"]}[Content],
+				    #"Imported Excel Workbook" = Excel.Workbook(#"Retail Data Structure xlsx"),
+				    Reliance_Itemwise_Sales_Data_Sheet = #"Imported Excel Workbook"{[Item="Reliance_Itemwise_Sales_Data",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Reliance_Itemwise_Sales_Data_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"SALEDATE", type date}, {"EAN_CODE", type text}, {"QTY", Int64.Type}, {"SALRRP", type number}, {"SALMRP", Int64.Type}, {"TAX", type number}, {"SALNOT", type number}}),
+				    #"Merged Queries" = Table.NestedJoin(#"Changed Type", {"LOCATION_NAME"}, #"RETAIL_Store_Dim_Region and Location", {"Location_Short"}, "RETAIL_Store_Dim_Region and Location", JoinKind.LeftOuter),
+				    #"Expanded RETAIL_Store_Dim_Region and Location" = Table.ExpandTableColumn(#"Merged Queries", "RETAIL_Store_Dim_Region and Location", {"LOC_NUM"}, {"RETAIL_Store_Dim_Region and Location.LOC_NUM"}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Expanded RETAIL_Store_Dim_Region and Location",{"LOC_NUM"}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Removed Columns",{{"RETAIL_Store_Dim_Region and Location.LOC_NUM", "LOC_NUM"}}),
+				    #"Reordered Columns" = Table.ReorderColumns(#"Renamed Columns",{"SALEDATE", "LOC_NUM", "LOCATION_NAME", "ITEM", "EAN_CODE", "ITEM_DESC_SECONDARY", "SHORT_DESC", "DIV_NAME", "DEPT_NAME", "CLASS_NAME", "SUB_NAME", "BRAND_DESC", "SUP_NAME", "COLOR_DESC", "SIZE_DESC", "QTY", "SALRRP", "TAX", "SALNOT", "SALMRP"}),
+				    #"Filtered Rows" = Table.SelectRows(#"Reordered Columns", each [SALEDATE] <> null and [SALEDATE] <> "")
+				in
+				    #"Filtered Rows"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,26 @@
+table Top_N_Param
+	lineageTag: 9bfe8fea-f2fb-4beb-9b90-0fd7aa4b7702
+
+	measure 'Top_N_Param Value' = SELECTEDVALUE('Top_N_Param'[Top_N_Param], 5)
+		formatString: 0
+		lineageTag: 2913f9dd-a28c-4912-9831-f158c1ad309f
+
+	column Top_N_Param
+		formatString: 0
+		lineageTag: f0aedbcb-93b0-465a-ae19-11ba69b2da20
+		summarizeBy: none
+		sourceColumn: [Value]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+		annotation SummarizationSetBy = User
+
+	partition Top_N_Param = calculated
+		mode: import
+		source = GENERATESERIES(0, 100, 1)
+
+	annotation PBI_Id = 316e6c47b498451287627bcae0803f42
+

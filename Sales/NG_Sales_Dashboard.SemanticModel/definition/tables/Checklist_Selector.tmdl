@@ -1,0 +1,49 @@
+table Checklist_Selector
+	lineageTag: ee99c57b-1f60-4dbe-9b91-487b0bc6fd64
+
+	column Checklist_Selector
+		lineageTag: d8de7b8e-a071-4d84-8ecd-4d35a34c521f
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'Checklist_Selector Order'
+
+		relatedColumnDetails
+			groupByColumn: 'Checklist_Selector Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Checklist_Selector Fields'
+		isHidden
+		lineageTag: dc0d0a83-2ead-4c2c-b163-f981d8b0db39
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'Checklist_Selector Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Checklist_Selector Order'
+		isHidden
+		formatString: 0
+		lineageTag: 0b499b4c-0b94-4df8-b10f-77da2dfcf7f3
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Checklist_Selector = calculated
+		mode: import
+		source =
+				{
+				    ("Region", NAMEOF('RETAIL_Checklist_Analysis'[Region]), 0),
+				    ("Store Name", NAMEOF('RETAIL_Checklist_Analysis'[Store Name]), 1),
+				    ("Attribute", NAMEOF('RETAIL_Checklist_Analysis'[Attribute]), 2)
+				}
+
+	annotation PBI_Id = 305d1e0bd5ec4221b501f7409e158c5f
+

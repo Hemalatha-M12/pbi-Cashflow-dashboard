@@ -1,0 +1,2021 @@
+table _Measures
+	lineageTag: 8004fc0d-f550-4776-aa20-f87ae9b706d8
+
+	measure 'Ecom_Total Sale' =
+			COALESCE (
+			    SUM ( 'ECOM_Itemwise_Sales'[Ordered Revenue] ),
+			    0
+			)
+		formatString: "₹"\ #,0;#,0\ -"₹";"₹"\ #,0
+		displayFolder: ECom
+		lineageTag: 3577c791-6a0b-4306-bb27-f5e2bc32975d
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure 'Ecom_MTD Worst Target' =
+			COALESCE (
+			    SUM ( 'ECOM_Itemwise_Sales'[Running_MTD_Target] ),
+			    0
+			)
+		formatString: 0%;-0%;0%
+		displayFolder: ECom
+		lineageTag: 2123c182-5422-4fa7-b2c9-1ed46baf3a2f
+
+	measure 'Ecom_MTD Ideal Target' = COALESCE( ( [Ecom_MTD Worst Target] * [Ideal Target Multiplier]),0)
+		formatString: 0%;-0%;0%
+		displayFolder: ECom
+		lineageTag: 8d12981f-43c6-4bfc-bf7f-5a8c9b3103e6
+
+	measure 'Ecom_Gauge Ideal %' = ```
+			COALESCE (
+			    DIVIDE (
+			        [Ecom_Total Sale],
+			        [Ecom_MTD Ideal Target],
+			        0
+			    ), 
+			    0
+			)
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: ECom
+		lineageTag: 2cfbe8d3-972f-42d6-bc2e-3153f448e171
+
+	measure Ecom_Total_MTD_Target =
+			COALESCE (
+			    SUM ( 'ECOM_Itemwise_Sales'[Running_MTD_Target] ),
+			    0
+			)
+		formatString: #,0
+		displayFolder: ECom
+		lineageTag: c7e238b7-eb6b-45af-a6ad-deeb6150bc58
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Ecom_Gauge worst %' =
+			COALESCE (
+			    DIVIDE (
+			        [Ecom_Total Sale],
+			        [Ecom_Total_MTD_Target],
+			        0
+			    ),
+			    0
+			)
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: ECom
+		lineageTag: 72be1020-e17f-4aca-add2-fbf49fb97312
+
+	measure Ecom_Contribution% =
+			COALESCE (
+			    DIVIDE (
+			        SUM ( 'ECOM_Itemwise_Sales'[Actual Contribution] ),
+			        SUM ( 'ECOM_Itemwise_Sales'[Ordered Revenue] ),
+			        0
+			    ),
+			    0
+			)
+		formatString: 0%;-0%;0%
+		displayFolder: ECom
+		lineageTag: 24455098-8802-4a87-8f74-49f3ae358e65
+
+	measure Ecom_Quantity_Sold =
+			COALESCE (
+			    SUM ( 'ECOM_Itemwise_Sales'[Ordered Units] ),
+			    0
+			)
+		formatString: #,0
+		displayFolder: ECom
+		lineageTag: 6addeba2-612a-4685-b58e-7f0f2d03fda8
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure Ecom_Contribution_Margin_% =
+			DIVIDE (
+			    SUM ( 'ECOM_Itemwise_Sales'[Ordered Revenue] )
+			        - SUM ( 'ECOM_Itemwise_Sales'[Shipped COGS] ),
+			    SUM ( 'ECOM_Itemwise_Sales'[Ordered Revenue] ),
+			    0
+			)
+		formatString: 0%;-0%;0%
+		displayFolder: ECom
+		lineageTag: 580d78ab-d246-4ee9-b2c0-2f4990b4a573
+
+	measure Retail_Avg_Sales = ```
+			COALESCE (
+			    AVERAGE ( 'RETAIL_Itemwise_Sales'[SALRRP] ), 
+			    0
+			)
+			```
+		formatString: #,0
+		displayFolder: GS_Retail
+		lineageTag: a251c307-d180-487f-a426-cd6f920dbff0
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure Retail_Contribution% =
+			COALESCE (
+			    DIVIDE (
+			        SUM ( 'RETAIL_Itemwise_Sales'[Actual Contribution] ),
+			        SUM ( 'RETAIL_Itemwise_Sales'[SALRRP] ),
+			        0
+			    ),
+			    0
+			)
+		formatString: 0%;-0%;0%
+		displayFolder: GS_Retail
+		lineageTag: 873af012-0d9b-4204-b574-ebe1971856f9
+
+	measure 'Retail_Gauge Ideal %' =
+			COALESCE (
+			    DIVIDE (
+			        [Retail_Total_Sales],
+			        [Retail_MTD Ideal Target],0),0
+			)
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: GS_Retail
+		lineageTag: 639077a1-bc81-470a-ab5c-43c3f59f3d62
+
+	measure 'Retail_Gauge worst %' =
+			COALESCE (
+			    DIVIDE (
+			        SUM(RETAIL_Itemwise_Sales[SALRRP]),
+			        SUM(RETAIL_Itemwise_Sales[Running_MTD_Target]),
+			        0
+			    ),
+			    0
+			)
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: GS_Retail
+		lineageTag: cee3b9b9-9d3e-4a12-b193-d25852b1c72e
+
+	measure 'Retail_MTD Ideal Target' = COALESCE(( [Retail_MTD Worst Target] * [Ideal Target Multiplier] ),0)
+		formatString: #,0
+		displayFolder: GS_Retail
+		lineageTag: bd16bcb2-aa36-4f9e-9a8c-48a4c4202e2b
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Retail_MTD Worst Target' = COALESCE(SUM ( 'RETAIL_Itemwise_Sales'[Running_MTD_Target] ),0)
+		formatString: #,0
+		displayFolder: GS_Retail
+		lineageTag: 5c52fe6a-8bad-4f26-aa1a-b0177498f3d0
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure Retail_Net_MG = ```
+			COALESCE(SUM ( 'RETAIL_Itemwise_Sales'[SALRRP] ) - ( SUM ( 'RETAIL_Itemwise_Sales'[MG] ) * [Retail_NetMG Multiplier] ),0)
+			
+			```
+		formatString: "₹"\ #,0;#,0\ -"₹";"₹"\ #,0
+		displayFolder: GS_Retail
+		lineageTag: b4762d3e-f997-4bca-b087-073187a41cd2
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure Retail_QuantitySold =
+			COALESCE (
+			    SUM ( 'RETAIL_Itemwise_Sales'[QTY] ),
+			    0
+			)
+		formatString: #,0
+		displayFolder: GS_Retail
+		lineageTag: d77c8cca-9470-42fd-96de-c17eaf56a5a8
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Retail_Sales_MoM_Growth %' = ```
+			
+			VAR CurrentMonthSales = 
+			    CALCULATE(SUM('RETAIL_Itemwise_Sales'[SALRRP]), 
+			        'Date_Table'[Date] >= EOMONTH(TODAY(), -1) + 1 && 
+			        'Date_Table'[Date] <= EOMONTH(TODAY(), 0)
+			    )
+			
+			VAR PreviousMonthSales = 
+			    CALCULATE(SUM('RETAIL_Itemwise_Sales'[SALRRP]), 
+			        'Date_Table'[Date] >= EOMONTH(TODAY(), -2) + 1 && 
+			        'Date_Table'[Date] <= EOMONTH(TODAY(), -1)
+			    )
+			
+			RETURN DIVIDE(CurrentMonthSales - PreviousMonthSales, PreviousMonthSales)
+			
+			```
+		displayFolder: GS_Retail
+		lineageTag: 26064e8f-df0a-4a93-9d44-e284bca7f1b2
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Retail_Sales_YoY_Growth %' = ```
+			
+			VAR CurrentYearSales = 
+			    CALCULATE(
+			        SUM('RETAIL_Itemwise_Sales'[SALRRP]), 
+			        FILTER(
+			            ALL('Date_Table'),
+			            YEAR('Date_Table'[Date]) = YEAR(TODAY()) &&
+			            MONTH('Date_Table'[Date]) = MONTH(TODAY())
+			        )
+			    )
+			
+			VAR PreviousYearSales = 
+			    CALCULATE(
+			        SUM('RETAIL_Itemwise_Sales'[SALRRP]), 
+			        FILTER(
+			            ALL('Date_Table'),
+			            YEAR('Date_Table'[Date]) = YEAR(TODAY()) - 1 &&
+			            MONTH('Date_Table'[Date]) = MONTH(TODAY())
+			        )
+			    )
+			
+			RETURN 
+			    DIVIDE(CurrentYearSales - PreviousYearSales, PreviousYearSales, 0)
+			
+			```
+		formatString: 0%;-0%;0%
+		displayFolder: GS_Retail
+		lineageTag: c3e887d1-978d-4101-bddd-9988faf0e121
+
+	measure Retail_SSF =
+			COALESCE (
+			    DIVIDE (
+			        SUM ( 'RETAIL_Itemwise_Sales'[SALRRP] ),
+			        SUM ( 'RETAIL_Itemwise_Sales'[Area_MG] ),
+			        0
+			    ),
+			    0
+			)
+		formatString: #,0
+		displayFolder: GS_Retail
+		lineageTag: 49324b3a-e901-4b45-a0d1-1a48e2631fc1
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Retail_Store Count' = DISTINCTCOUNT ('RETAIL_Store_Dim_Region and Location'[Location])
+		formatString: #,0
+		displayFolder: GS_Retail
+		lineageTag: 5ca3e5ad-17e1-46cf-9dc0-b082abbc2b52
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure Retail_Total_MTD_Target =
+			COALESCE (
+			    SUM ( 'RETAIL_Itemwise_Sales'[Running_MTD_Target] ),
+			    0
+			)
+		formatString: #,0
+		displayFolder: GS_Retail
+		lineageTag: 2c4e516f-ab72-4e61-8230-daeb4b5046cb
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure Retail_Total_Sales =
+			COALESCE (
+			    SUM ( 'RETAIL_Itemwise_Sales'[SALRRP] ),
+			    0
+			)
+		formatString: "₹"\ #,0;#,0\ -"₹";"₹"\ #,0
+		displayFolder: GS_Retail
+		lineageTag: ef9afb68-e673-4403-b4a7-bb5cb7d68a20
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure 'Ideal Target Multiplier' = 1.5
+		formatString: 0
+		lineageTag: 27c10fef-bcd3-4379-8d6b-a2aa4d555167
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Avg Sales Value' =
+			COALESCE (
+			    DIVIDE (
+			        SUM ( QCOM_Itemwise_Sales[Sales] ),
+			        SUM ( QCOM_Itemwise_Sales[Quantity] ),
+			        0
+			    ),
+			    0
+			)
+		formatString: "₹"\ #,0;#,0\ -"₹";"₹"\ #,0
+		displayFolder: Qcom
+		lineageTag: 7c4b6a81-c724-4cd8-b5a6-f312c32174cd
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure 'Contribution %' = ```
+			
+			COALESCE (
+			    DIVIDE (
+			        SUM ( 'QCOM_Itemwise_Sales'[Actual Contribution] ),
+			        SUM ( 'QCOM_Itemwise_Sales'[Sales] ),
+			        0
+			    ),
+			    0
+			)
+			 
+			```
+		formatString: 0%;-0%;0%
+		displayFolder: Qcom
+		lineageTag: 0135c44e-cfee-467f-ae3e-e39fa9ee8dce
+
+	measure 'Fill Rate%' = ```
+			
+			// COALESCE(DIVIDE(CALCULATE(SUM(QCOM_PO_SellersApp[GRN Quantity]),QCOM_PO_SellersApp[Status] IN {"completed","Expired With GRN"}),CALCULATE(SUM(QCOM_PO_SellersApp[Quantity]),QCOM_PO_SellersApp[Status] IN {"completed","Expired With GRN"})),0)
+			
+			COALESCE(DIVIDE(
+			    CALCULATE(SUM(QCOM_PO_SellersApp[GRN Quantity]),QCOM_PO_SellersApp[Status] IN {"completed","Expired With GRN"},QCOM_PO_SellersApp[GRN Quantity]>0),
+			    CALCULATE(SUM(QCOM_PO_SellersApp[Quantity]),QCOM_PO_SellersApp[Status] IN {"completed","Expired With GRN"},QCOM_PO_SellersApp[GRN Quantity]>0)),0)
+			 
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Qcom
+		lineageTag: 9eefa55a-49c1-4c8d-a55c-9509a4914036
+
+	measure 'MTD Target Calculated' = SUM ( QCOM_Monthly_Target[Monthly Target])
+		formatString: #,0
+		displayFolder: Qcom
+		lineageTag: 44f6f2ee-bce4-4d35-b3c2-65e81fcd3046
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Total Actual Contribution %' = SUM ( QCOM_Monthly_Target[Actual Contribution %] )
+		formatString: #,0
+		displayFolder: Qcom
+		lineageTag: 8b88c2b7-41e1-4349-9097-c2f9df3aac83
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Total MTD Target' =
+			CALCULATE (
+			    SUM ( QCOM_Monthly_Target[Monthly Target] ),
+			    RELATEDTABLE ( QCOM_Itemwise_Sales ),
+			    RELATEDTABLE ( Date_Table )
+			)
+		formatString: #,0
+		displayFolder: Qcom
+		lineageTag: 8200cd45-1654-4412-895a-1dc444841c22
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Retail_NetMG Multiplier' = 0.32
+		formatString: 0
+		displayFolder: GS_Retail
+		lineageTag: 7881320e-92fc-4f3b-8378-33274fc02937
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure Ecom_Total_Organic_Sales = ```
+			COALESCE(CALCULATE(SUM(All_Online_Spends_Sales[Organic Sales]), 
+			FILTER(All_Online_Spends_Sales, All_Online_Spends_Sales[Channel] = "Amz")),0)
+			
+			```
+		formatString: #,0
+		displayFolder: ECom
+		lineageTag: 9ec34197-79e8-4438-b0a4-4de9dce5d43b
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure Ecom_Total_Ad_Sales = ```
+			COALESCE(CALCULATE(SUM(All_Online_Spends_Sales[Ad Sales]), FILTER(All_Online_Spends_Sales, All_Online_Spends_Sales[Channel] = "Amz")),0)
+			
+			```
+		formatString: #,0
+		displayFolder: ECom
+		lineageTag: 7ff08f97-9992-443f-89ae-cb42e033c895
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure Ecom_Total_Ad_Spend = ```
+			COALESCE( CALCULATE(SUM(All_Online_Spends_Sales[Ad Spend]), FILTER(All_Online_Spends_Sales,All_Online_Spends_Sales[Channel] = "Amz")),0)
+			
+			```
+		formatString: #,0
+		displayFolder: ECom
+		lineageTag: cce8e165-0497-4674-b9da-33c5ff80b832
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Ecom_Ad_Sales %' = ```
+			
+			VAR Ad_Sales_Amz = 
+			    CALCULATE(
+			        SUM(All_Online_Spends_Sales[Ad Sales]), 
+			        FILTER(All_Online_Spends_Sales, All_Online_Spends_Sales[Channel] = "Amz")
+			    )
+			
+			VAR Total_Sales_Amz = 
+			    CALCULATE(
+			        SUM(All_Online_Spends_Sales[Total Sales]), 
+			        FILTER(All_Online_Spends_Sales, All_Online_Spends_Sales[Channel] = "Amz")
+			    )
+			
+			RETURN 
+			    DIVIDE(COALESCE(Ad_Sales_Amz, 0), COALESCE(Total_Sales_Amz, 0), 0)
+			
+			```
+		formatString: 0%;-0%;0%
+		displayFolder: ECom
+		lineageTag: b61b3caf-4f46-48b7-a897-b82c163c562b
+
+	measure Ecom_ACoS = ```
+			
+			VAR Ad_Spend_Amz = 
+			    CALCULATE(
+			        SUM(All_Online_Spends_Sales[Ad Spend]), 
+			        FILTER(All_Online_Spends_Sales, All_Online_Spends_Sales[Channel] = "Amz")
+			    )
+			
+			VAR Ad_Sales_Amz = 
+			    CALCULATE(
+			        SUM(All_Online_Spends_Sales[Ad Sales]), 
+			        FILTER(All_Online_Spends_Sales, All_Online_Spends_Sales[Channel] = "Amz")
+			    )
+			
+			RETURN 
+			    DIVIDE(COALESCE(Ad_Spend_Amz, 0), COALESCE(Ad_Sales_Amz, 0), 0)
+			
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: ECom
+		lineageTag: 8dc641e4-8135-47c9-b019-626622b8f10e
+
+	measure Ecom_TACoS = ```
+			
+			VAR Ad_Spend_Amz = 
+			    CALCULATE(
+			        SUM(All_Online_Spends_Sales[Ad Spend]), 
+			        FILTER(All_Online_Spends_Sales, All_Online_Spends_Sales[Channel] = "Amz")
+			    )
+			
+			VAR Total_Sales_Amz = 
+			    CALCULATE(
+			        SUM(All_Online_Spends_Sales[Total Sales]), 
+			        FILTER(All_Online_Spends_Sales, All_Online_Spends_Sales[Channel] = "Amz")
+			    )
+			
+			RETURN 
+			    DIVIDE(
+			        COALESCE(Ad_Spend_Amz, 0), 
+			        COALESCE(Total_Sales_Amz, 0), 
+			        0
+			    )
+			
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: ECom
+		lineageTag: a9e713c3-d964-47f8-b98d-b7af38d1e61a
+
+	measure 'Ecom_Return_Rate %' = ```
+			
+			VAR TotalOrders = SUM('ECOM_Itemwise_Sales'[Ordered Units])
+			VAR TotalReturns = SUM('ECOM_Itemwise_Sales'[Customer Returns])
+			RETURN 
+			IF(TotalOrders > 0, DIVIDE(TotalReturns, TotalOrders, 0), 0)
+			
+			```
+		formatString: 0%;-0%;0%
+		displayFolder: ECom
+		lineageTag: 2a2d3a88-1477-4e41-9e57-00ce06a64611
+
+	measure Ecom_Return_Rate_Over_Time = ```
+			
+			VAR TotalOrders = SUM('ECOM_Itemwise_Sales'[Ordered Units])
+			VAR TotalReturns = SUM('ECOM_Itemwise_Sales'[Customer Returns])
+			RETURN 
+			IF(TotalOrders > 0, DIVIDE(TotalReturns, TotalOrders, 0), 0)
+			
+			```
+		formatString: 0%;-0%;0%
+		displayFolder: ECom
+		lineageTag: a5c4b0d5-d005-4319-8a6e-5e9d4437b900
+
+	measure Summary_TotalSales = COALESCE(SUM(SummaryTable_frontend[Sales]),0)
+		formatString: "₹"\ #,0;#,0\ -"₹";"₹"\ #,0
+		displayFolder: Summary
+		lineageTag: ad1cc377-2a96-4231-a800-b600f8034aec
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure Summary_Prior_TotalSales_MTD = ```
+			
+			VAR Selection = SELECTEDVALUE('View By'[View By], "Daily") -- Default to Daily if nothing is selected
+			VAR CurrentDate = TODAY()
+			VAR PriorMonthStart = DATE(YEAR(CurrentDate), MONTH(CurrentDate) - 1, 1)  -- 1st of last month
+			VAR PriorMonthEnd = EOMONTH(CurrentDate, -1) -- End of last month
+			
+			RETURN 
+			    SWITCH(
+			        Selection,
+			        
+			        -- Prior Daily MTD (From 1st of Last Month to Today’s Day)
+			        "Daily", 
+			        CALCULATE(
+			            SUM(SummaryTable_frontend[Sales]),
+			            FILTER(
+			                ALL(Date_Table),
+			                Date_Table[Date] >= PriorMonthStart &&
+			                Date_Table[Date] <= PriorMonthStart + DAY(CurrentDate) - 1
+			            )
+			        ),
+			
+			        -- Prior Weekly MTD (Grouped by Weeks in the Prior Month)
+			        "Weekly", 
+			        CALCULATE(
+			            SUM(SummaryTable_frontend[Sales]),
+			            FILTER(
+			                ALL(Date_Table),
+			                Date_Table[Date] >= PriorMonthStart &&
+			                Date_Table[Date] <= PriorMonthEnd &&
+			                WEEKNUM(Date_Table[Date]) = WEEKNUM(CurrentDate, 2) - 4 -- Adjusting to same week last month
+			            )
+			        ),
+			
+			        -- Prior Monthly Sales (Full MTD)
+			        "Monthly", 
+			        CALCULATE(
+			            SUM(SummaryTable_frontend[Sales]),
+			            FILTER(
+			                ALL(Date_Table),
+			                Date_Table[Date] >= PriorMonthStart &&
+			                Date_Table[Date] <= PriorMonthEnd
+			            )
+			        ),
+			
+			        BLANK() -- If no selection is made
+			    )
+			
+			```
+		formatString: "₹"\ #,0;#,0\ -"₹";"₹"\ #,0
+		displayFolder: Summary
+		lineageTag: 8e8802d5-e213-469c-a360-a6d8c4d4de36
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure 'Total Target' = ```
+			COALESCE(SUM(SummaryTable_frontend[Monthly Target]),0)
+			
+			```
+		formatString: "₹"\ #,0;#,0\ -"₹";"₹"\ #,0
+		lineageTag: e1ef0345-2297-4f1b-beda-340ea1468456
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure 'Summary_Contribution Margin %' = ```
+			DIVIDE(
+			    SUM(SummaryTable_frontend[Contribution]), 
+			    SUM(SummaryTable_frontend[Sales]), 
+			    0
+			)
+			```
+		formatString: 0%;-0%;0%
+		displayFolder: Summary
+		lineageTag: 6069aa45-683c-4671-9b2c-47958165c80a
+
+	measure Cumulative_NPD_Sales =
+			
+			VAR SelectedDate = MIN(Date_Table[Date])
+			RETURN
+			    CALCULATE(
+			        SUM(QCOM_Itemwise_Sales[Sales])
+			    , REMOVEFILTERS(Date_Table)
+			         ,QCOM_Itemwise_Sales[Sales Date] >= SelectedDate
+			    )
+		displayFolder: Qcom
+		lineageTag: 92400412-5bfd-4415-8985-58360b1786e8
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Dominant Platform' =
+			
+			VAR ZeptoSales = CALCULATE([Total Sales_Qcom], QCOM_Itemwise_Sales[Platform] = "Zepto")
+			VAR BlinkitSales = CALCULATE([Total Sales_Qcom], QCOM_Itemwise_Sales[Platform] = "Blinkit")
+			RETURN
+			    IF(
+			        ZeptoSales > BlinkitSales,
+			        "#390268",
+			        "#F0C544"
+			    )
+		displayFolder: Qcom
+		lineageTag: 12b21858-b613-41be-a9e6-ab9abf9996ce
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Summary_CurrentMonth_Total_Sales_MTD = ```
+			
+			VAR CurrentDate = TODAY() - 1
+			VAR CurrentMonthStart = DATE(YEAR(CurrentDate), MONTH(CurrentDate), 1)
+			 
+			RETURN
+			    CALCULATE(
+			        SUM(SummaryTable_frontend[Sales]),
+			        Date_Table[Date] >= CurrentMonthStart && Date_Table[Date] <= CurrentDate
+			    )
+			```
+		formatString: "₹"\ #,0;#,0\ -"₹";"₹"\ #,0
+		displayFolder: Summary
+		lineageTag: 04df06da-99e2-4c2c-bf46-3742980070f7
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure Summary_PriorMonth_Sales_MTD = ```
+			
+			VAR Yesterday = TODAY() - 1
+			VAR DayNumber = DAY(Yesterday)
+			VAR FirstDayOfPriorMonth = DATE(YEAR(Yesterday), MONTH(Yesterday) - 1, 1)
+			VAR TargetDate = DATE(YEAR(Yesterday), MONTH(Yesterday) - 1, DayNumber)
+			 
+			RETURN 
+			CALCULATE(
+			    SUM(SummaryTable_frontend[Sales]),
+			    Date_Table[Date] >= FirstDayOfPriorMonth && 
+			    Date_Table[Date] <= TargetDate
+			)
+			
+			```
+		formatString: "₹"\ #,0;#,0\ -"₹";"₹"\ #,0
+		displayFolder: Summary
+		lineageTag: 2977784f-c95a-4bfc-b274-da3de6f3b29c
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure Summary_Total_Target_MTD = ```
+			
+			VAR CurrentDate = TODAY() - 1
+			VAR CurrentMonthStart = DATE(YEAR(CurrentDate), MONTH(CurrentDate), 1)
+			 
+			RETURN
+			    CALCULATE(
+			        SUM(SummaryTable_frontend[Monthly Target]),
+			        Date_Table[Date] >= CurrentMonthStart && Date_Table[Date] <= CurrentDate
+			    )
+			
+			```
+		formatString: "₹"\ #,0;#,0\ -"₹";"₹"\ #,0
+		displayFolder: Summary
+		lineageTag: cd5a3c21-f27e-458e-9f25-89ca1cb8d90e
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure Summary_Current_TotalSales = ```
+			
+			VAR Selection = SELECTEDVALUE('View By'[View By], "Daily") -- Default to Daily if nothing is selected
+			
+			VAR CurrentMonthStart = DATE(YEAR(TODAY()), MONTH(TODAY()), 1)  -- First day of current month
+			VAR CurrentWeekStart = TODAY() - WEEKDAY(TODAY(), 2) + 1  -- Monday of current week
+			
+			RETURN 
+			    SWITCH(
+			        Selection,
+			        
+			        -- **Daily Sales MTD** (Cumulative from 1st of Month to each day)
+			        "Daily", 
+			        CALCULATE(
+			            SUM(SummaryTable_frontend[Sales]),
+			            FILTER(
+			                ALL(Date_Table),
+			                Date_Table[Date] >= CurrentMonthStart &&
+			                Date_Table[Date] <= TODAY()
+			            )
+			        ),
+			
+			        -- **Weekly Sales MTD** (Cumulative for each week, restarting weekly)
+			        "Weekly", 
+			        CALCULATE(
+			            SUM(SummaryTable_frontend[Sales]),
+			            FILTER(
+			                ALL(Date_Table),
+			                Date_Table[Date] >= CurrentMonthStart &&
+			                Date_Table[Date] <= TODAY()
+			            )
+			        ),
+			
+			        -- **Monthly Sales (Full MTD)**
+			        "Monthly", 
+			        CALCULATE(
+			            SUM(SummaryTable_frontend[Sales]),
+			            DATESMTD(Date_Table[Date])
+			        ),
+			
+			        BLANK() -- If no selection is made
+			    )
+			
+			```
+		formatString: "₹"\ #,0;#,0\ -"₹";"₹"\ #,0
+		displayFolder: Summary
+		lineageTag: c85574f2-e97e-40e6-bc7b-80e1a1349ff7
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure QCom_ACoS = ```
+			
+			VAR Ad_Spend = 
+			    CALCULATE(
+			        SUM(All_Online_Spends_Sales[Ad Spend]), 
+			        All_Online_Spends_Sales[Channel] IN {"Blinkit", "Zepto", "Instamart"}
+			    )
+			
+			VAR Ad_Sales = 
+			    CALCULATE(
+			        SUM(All_Online_Spends_Sales[Ad Sales]), 
+			        All_Online_Spends_Sales[Channel] IN {"Blinkit", "Zepto", "Instamart"}
+			    )
+			
+			RETURN 
+			    DIVIDE(COALESCE(Ad_Spend, 0), COALESCE(Ad_Sales, 0), 0)
+			
+			```
+		formatString: 0%;-0%;0%
+		displayFolder: Qcom
+		lineageTag: 12ef6116-4775-4b08-a547-7a6e125b8c6f
+
+	measure QCom_TACoS = ```
+			
+			VAR QCom_Ad_Spend = 
+			    CALCULATE(
+			        SUM(All_Online_Spends_Sales[Ad Spend]), 
+			        All_Online_Spends_Sales[Channel] IN {"Blinkit", "Zepto", "Instamart"}
+			    )
+			
+			VAR QCom_Total_Sales = 
+			    CALCULATE(
+			        SUM(All_Online_Spends_Sales[Total Sales]), 
+			        All_Online_Spends_Sales[Channel] IN {"Blinkit", "Zepto", "Instamart"}
+			    )
+			
+			RETURN 
+			    DIVIDE(
+			        COALESCE(QCom_Ad_Spend, 0), 
+			        COALESCE(QCom_Total_Sales, 0), 
+			        0
+			    )
+			
+			```
+		formatString: 0%;-0%;0%
+		displayFolder: Qcom
+		lineageTag: 5ffbc160-31e3-4075-a878-d457cc085932
+
+	measure Retail_Reviews = ```
+			
+			VAR Store_Location = 
+			    LOOKUPVALUE(
+			        'RETAIL_Store_Dim_Region and Location'[Location_Short], 
+			        'RETAIL_Store_Dim_Region and Location'[Location], 
+			        SELECTEDVALUE('RETAIL_Itemwise_Sales'[LOCATION_NAME])
+			    )
+			RETURN 
+			    CALCULATE(
+			        AVERAGE('RETAIL_Staff_Average'[Average Rating]),
+			        'RETAIL_Staff_Average'[Store Short Name] = Store_Location
+			    )
+			
+			```
+		displayFolder: GS_Retail
+		lineageTag: e63af695-b696-4c67-bef0-fc8e44b3e74b
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Occurances = COUNTROWS(QCOM_Visibility_SellersApp)
+		displayFolder: Qcom
+		lineageTag: 7d31adfd-96a9-4693-adbe-0b5dc4b98fb7
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Summary_TotalSales_Yesterday = ```
+			
+			VAR YesterdayDate = TODAY() - 1
+			RETURN
+			    CALCULATE(
+			        COALESCE(SUM(SummaryTable_frontend[Sales]), 0),
+			        SummaryTable_frontend[Date] = YesterdayDate
+			    )
+			
+			```
+		formatString: "₹"\ #,0.00;#,0.00\ -"₹";"₹"\ #,0.00
+		displayFolder: Summary
+		lineageTag: 34447809-8479-4950-9bd8-36fa9e37f7cc
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure Summary_TotalSales_PM_Yesterday = ```
+			
+			VAR YesterdayDate = TODAY() - 1
+			VAR PriorMonthDate = DATE(YEAR(YesterdayDate), MONTH(YesterdayDate) - 1, DAY(YesterdayDate))
+			VAR ValidPriorMonthDate =
+			    IF(
+			        PriorMonthDate > EOMONTH(YesterdayDate, -1),
+			        EOMONTH(YesterdayDate, -1),
+			        PriorMonthDate
+			    )
+			 
+			RETURN
+			    CALCULATE(
+			        COALESCE(SUM(SummaryTable_frontend[Sales]), 0),
+			        SummaryTable_frontend[Date] = ValidPriorMonthDate
+			    )
+			 
+			
+			```
+		formatString: "₹"\ #,0.00;#,0.00\ -"₹";"₹"\ #,0.00
+		displayFolder: Summary
+		lineageTag: ce19f30b-0e6b-47e8-853d-7891c612377d
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure Summary_TotalSales_PM%_Yesterday = COALESCE(DIVIDE([Summary_TotalSales_Yesterday] - [Summary_TotalSales_PM_Yesterday],[Summary_TotalSales_PM_Yesterday],0),0)
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: Summary
+		lineageTag: 6b815102-1dde-4c67-af1f-12a6cca5b529
+
+	measure Summary_TotalSales_PY_Yesterday = ```
+			
+			VAR YesterdayDate = TODAY() - 1
+			VAR PriorYearDate = DATE(YEAR(YesterdayDate) - 1, MONTH(YesterdayDate), DAY(YesterdayDate))
+			VAR ValidPriorYearDate =
+			    IF(
+			        PriorYearDate > EOMONTH(PriorYearDate, 0),
+			        EOMONTH(PriorYearDate, 0),
+			        PriorYearDate
+			    )
+			 
+			RETURN
+			    CALCULATE(
+			        COALESCE(SUM(SummaryTable_frontend[Sales]), 0),
+			        SummaryTable_frontend[Date] = ValidPriorYearDate
+			    )
+			```
+		formatString: "₹"\ #,0.00;#,0.00\ -"₹";"₹"\ #,0.00
+		displayFolder: Summary
+		lineageTag: bafee576-a1c0-4d05-a892-ab2989a160f9
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure Summary_TotalSales_PY%_Yesterday = COALESCE(DIVIDE([Summary_TotalSales_Yesterday] - [Summary_TotalSales_PY_Yesterday],[Summary_TotalSales_PY_Yesterday],0),0)
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: Summary
+		lineageTag: a2966e1b-3257-4aab-a2a3-171abbfcb036
+
+	measure Summary_TotalSales_WTD = ```
+			
+			VAR CurrentDate = TODAY() - 1
+			VAR StartOfWeek = CurrentDate - WEEKDAY(CurrentDate, 2) + 1
+			 
+			RETURN
+			    CALCULATE(
+			        COALESCE(SUM(SummaryTable_frontend[Sales]), 0),
+			        SummaryTable_frontend[Date] >= StartOfWeek &&
+			        SummaryTable_frontend[Date] <= CurrentDate
+			    )
+			
+			```
+		formatString: "₹"\ #,0.00;#,0.00\ -"₹";"₹"\ #,0.00
+		displayFolder: Summary
+		lineageTag: ce07f546-7788-4ad2-bc18-2af5db828362
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure Summary_TotalSales_PM_WTD = ```
+			
+			VAR TodayDate = TODAY() - 1
+			VAR StartOfWeek = TodayDate - WEEKDAY(TodayDate, 2) + 1
+			VAR PriorMonthStart = DATE(YEAR(StartOfWeek), MONTH(StartOfWeek) - 1, DAY(StartOfWeek))
+			VAR PriorMonthToday = DATE(YEAR(TodayDate), MONTH(TodayDate) - 1, DAY(TodayDate))
+			 
+			VAR ValidPriorMonthStart =
+			    IF(
+			        PriorMonthStart > EOMONTH(StartOfWeek, -1),
+			        EOMONTH(StartOfWeek, -1),
+			        PriorMonthStart
+			    )
+			 
+			VAR ValidPriorMonthToday =
+			    IF(
+			        PriorMonthToday > EOMONTH(TodayDate, -1),
+			        EOMONTH(TodayDate, -1),
+			        PriorMonthToday
+			    )
+			 
+			RETURN
+			    CALCULATE(
+			        COALESCE(SUM(SummaryTable_frontend[Sales]), 0),
+			        SummaryTable_frontend[Date] >= ValidPriorMonthStart &&
+			        SummaryTable_frontend[Date] <= ValidPriorMonthToday
+			    )
+			
+			```
+		formatString: "₹"\ #,0.00;#,0.00\ -"₹";"₹"\ #,0.00
+		displayFolder: Summary
+		lineageTag: 69c470da-cfc3-4f8b-b550-3fc105396a64
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure Summary_TotalSales_PM%_WTD = COALESCE(DIVIDE([Summary_TotalSales_WTD] - [Summary_TotalSales_PM_WTD],[Summary_TotalSales_PM_WTD],0),0)
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: Summary
+		lineageTag: 129a8437-3327-4228-b890-3bd32eb079ac
+
+	measure Summary_TotalSales_PY_WTD = ```
+			
+			VAR TodayDate = TODAY() - 1
+			VAR StartOfWeek = TodayDate - WEEKDAY(TodayDate, 2) + 1
+			VAR PriorYearStart = DATE(YEAR(StartOfWeek) - 1, MONTH(StartOfWeek), DAY(StartOfWeek))
+			VAR PriorYearToday = DATE(YEAR(TodayDate) - 1, MONTH(TodayDate), DAY(TodayDate))
+			 
+			VAR ValidPriorYearStart =
+			    IF(
+			        PriorYearStart > EOMONTH(PriorYearStart, 0),
+			        EOMONTH(PriorYearStart, 0),
+			        PriorYearStart
+			    )
+			 
+			VAR ValidPriorYearToday =
+			    IF(
+			        PriorYearToday > EOMONTH(PriorYearToday, 0),
+			        EOMONTH(PriorYearToday, 0),
+			        PriorYearToday
+			    )
+			 
+			RETURN
+			    CALCULATE(
+			        COALESCE(SUM(SummaryTable_frontend[Sales]), 0),
+			        SummaryTable_frontend[Date] >= ValidPriorYearStart &&
+			        SummaryTable_frontend[Date] <= ValidPriorYearToday
+			    )
+			 
+			
+			```
+		formatString: "₹"\ #,0.00;#,0.00\ -"₹";"₹"\ #,0.00
+		displayFolder: Summary
+		lineageTag: 9ddbc491-21e4-4ca5-b968-65a0b734104e
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure Summary_TotalSales_PY%_WTD = COALESCE(DIVIDE([Summary_TotalSales_WTD] - [Summary_TotalSales_PY_WTD],[Summary_TotalSales_PY_WTD],0),0)
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: Summary
+		lineageTag: 14ad2d3a-4f6f-428f-ab14-82ed1f86bcf4
+
+	measure Summary_TotalSales_YTD = ```
+			
+			VAR CurrentDate = TODAY() - 1
+			VAR CurrentYear = YEAR(CurrentDate)
+			VAR StartOfFinancialYear =
+			    DATE(
+			        IF(MONTH(CurrentDate) >= 4, CurrentYear, CurrentYear - 1),
+			        4,
+			        1
+			    )
+			 
+			RETURN
+			    CALCULATE(
+			        COALESCE(SUM(SummaryTable_frontend[Sales]), 0),
+			        SummaryTable_frontend[Date] >= StartOfFinancialYear &&
+			        SummaryTable_frontend[Date] <= CurrentDate
+			    )
+			```
+		displayFolder: Summary
+		lineageTag: ef5b2112-3dd1-4545-8767-56607d8145a6
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Summary_TotalSales_PM_YTD = ```
+			
+			VAR TodayDate = TODAY()
+			VAR StartOfYear_2 = DATE(YEAR(TodayDate), 1, 1)
+			VAR PriorMonthToday = DATE(YEAR(TodayDate), MONTH(TodayDate) - 1, DAY(TodayDate))
+			VAR PriorMonthStart = DATE(YEAR(StartOfYear_2), MONTH(StartOfYear_2) - 1, DAY(StartOfYear_2))
+			
+			VAR ValidPriorMonthStart = 
+			    IF(
+			        PriorMonthStart > EOMONTH(StartOfYear_2, -1), 
+			        EOMONTH(StartOfYear_2, -1), 
+			        PriorMonthStart
+			    )
+			VAR ValidPriorMonthToday = 
+			    IF(
+			        PriorMonthToday > EOMONTH(PriorMonthToday, 0), 
+			        EOMONTH(PriorMonthToday, 0), 
+			        PriorMonthToday
+			    )
+			
+			RETURN
+			    CALCULATE(
+			        COALESCE(SUM(SummaryTable_frontend[Sales]), 0),
+			        SummaryTable_frontend[Date] >= ValidPriorMonthStart &&
+			        SummaryTable_frontend[Date] <= ValidPriorMonthToday
+			    )
+			
+			```
+		formatString: "₹"\ #,0.00;#,0.00\ -"₹";"₹"\ #,0.00
+		displayFolder: Summary
+		lineageTag: 15985b51-b3fd-4bb7-9226-6321b0278063
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure Summary_TotalSales_PY_YTD = ```
+			
+			VAR TodayDate = TODAY() - 1
+			VAR CurrentYear = YEAR(TodayDate)
+			VAR CurrentMonth = MONTH(TodayDate)
+			VAR CurrentDay = DAY(TodayDate)
+			 
+			VAR StartOfFinancialYear_Current =
+			    DATE(
+			        IF(CurrentMonth >= 4, CurrentYear, CurrentYear - 1),
+			        4,
+			        1
+			    )
+			 
+			VAR PriorYearDate =
+			    DATE(
+			        YEAR(StartOfFinancialYear_Current) - 1,
+			        CurrentMonth,
+			        CurrentDay
+			    )
+			 
+			VAR ValidPriorYearDate =
+			    IF(
+			        DAY(PriorYearDate) <> CurrentDay,
+			        EOMONTH(PriorYearDate, 0),
+			        PriorYearDate
+			    )
+			 
+			VAR StartOfFinancialYear_Prior =
+			    DATE(YEAR(StartOfFinancialYear_Current) - 1, 4, 1)
+			 
+			RETURN
+			    CALCULATE(
+			        COALESCE(SUM(SummaryTable_frontend[Sales]), 0),
+			        SummaryTable_frontend[Date] >= StartOfFinancialYear_Prior &&
+			        SummaryTable_frontend[Date] <= ValidPriorYearDate
+			    )
+			
+			```
+		formatString: "₹"\ #,0.00;#,0.00\ -"₹";"₹"\ #,0.00
+		displayFolder: Summary
+		lineageTag: 5d88cdd7-abe9-48fb-8a42-a75180eaed3d
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure Summary_TotalSales_PM%_YTD = COALESCE(DIVIDE([Summary_TotalSales_YTD] - [Summary_TotalSales_PM_YTD],[Summary_TotalSales_PM_YTD],0),0)
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: Summary
+		lineageTag: 3487399d-2ccb-43d5-89bd-0bf0037ab35a
+
+	measure Summary_TotalSales_PY%_YTD = COALESCE(DIVIDE([Summary_TotalSales_YTD] - [Summary_TotalSales_PY_YTD],[Summary_TotalSales_PY_YTD],0),0)
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: Summary
+		lineageTag: 2245fbef-a402-4eb3-913b-bfc4063ea413
+
+	measure Zero = 0
+		lineageTag: 29c8ceb4-676d-4cda-9c1d-c87c7e80d5f8
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Summary_TotalSales_without_COALESCE = SUM(SummaryTable_frontend[Sales])
+		formatString: "₹"\ #,0;#,0\ -"₹";"₹"\ #,0
+		displayFolder: Summary
+		lineageTag: d4b9932c-393d-4f9a-b0e1-c1216f5c5609
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure Retail_Total_Sales_without_COALESCE = SUM ('RETAIL_Itemwise_Sales'[SALRRP])
+		displayFolder: GS_Retail
+		lineageTag: 7ff297fd-f289-424a-aee1-3cced7a9d608
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Qcom_Total_Ad_Sales = COALESCE(CALCULATE(SUM(All_Online_Spends_Sales[Ad Sales]), FILTER(All_Online_Spends_Sales, All_Online_Spends_Sales[Channel] = "Blinkit")),0)
+		displayFolder: Qcom
+		lineageTag: ccab2137-b8d6-4f27-be24-c09ec3146998
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Qcom_Total_Ad_Spend = COALESCE( CALCULATE(SUM(All_Online_Spends_Sales[Ad Spend]), FILTER(All_Online_Spends_Sales,All_Online_Spends_Sales[Channel] = "Blinkit")),0)
+		displayFolder: Qcom
+		lineageTag: 2909b11d-7983-4e39-9456-88e62560ad6c
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Qcom_Total_Organic_Sales = ```
+			COALESCE(CALCULATE(SUM(All_Online_Spends_Sales[Organic Sales]), 
+			FILTER(All_Online_Spends_Sales, All_Online_Spends_Sales[Channel] = "Blinkit")),0)
+			```
+		displayFolder: Qcom
+		lineageTag: df4497fa-a9f4-4427-83ff-5d0128f05aca
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Qcom_Ad_Sales %' = ```
+			
+			VAR Ad_Sales_Qcom = 
+			    CALCULATE(
+			        SUM(All_Online_Spends_Sales[Ad Sales]), 
+			        All_Online_Spends_Sales[Channel] IN {"Blinkit", "Zepto", "Instamart"}
+			    )
+			
+			VAR Total_Sales_Qcom = 
+			    CALCULATE(
+			        SUM(All_Online_Spends_Sales[Total Sales]), 
+			        All_Online_Spends_Sales[Channel] IN {"Blinkit", "Zepto", "Instamart"}
+			    )
+			
+			RETURN 
+			    DIVIDE(COALESCE(Ad_Sales_Qcom, 0), COALESCE(Total_Sales_Qcom, 0), 0)
+			
+			```
+		formatString: 0%;-0%;0%
+		displayFolder: Qcom
+		lineageTag: ab1689ad-634c-462d-82e9-b928d961ab60
+
+	measure 'MTD Sales_Qcom' = ```
+			
+			//  TOTALMTD([Total Sales_Qcom],QCOM_Itemwise_Sales[Sales Date])
+			VAR CurrentDate = TODAY() - 1
+			 
+			RETURN
+			    CALCULATE(
+			        TOTALMTD([Total Sales_Qcom], QCOM_Itemwise_Sales[Sales Date]),
+			        QCOM_Itemwise_Sales[Sales Date] <= CurrentDate
+			    )
+			```
+		displayFolder: Qcom
+		lineageTag: 159426fc-e77b-4c35-925c-f9f4afb48c12
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Last MTD Sales_qcom' = ```
+			
+			// CALCULATE(
+			//     [MTD Sales_Qcom],
+			//     PARALLELPERIOD(QCOM_Itemwise_Sales[Sales Date],-1,MONTH))
+			
+			VAR CurrentDate = TODAY()   
+			VAR DayNumber = DAY(CurrentDate)
+			 
+			VAR PriorMonthStart = EOMONTH(CurrentDate, -2) + 1  
+			VAR PriorMonthEnd =
+			    MIN(
+			        PriorMonthStart + DayNumber - 2,   
+			        EOMONTH(PriorMonthStart, 0)
+			    )
+			 
+			RETURN
+			    CALCULATE(
+			        [MTD Sales_Qcom],
+			        FILTER(
+			            ALL('Date_Table'),
+			            'Date_Table'[Date] >= PriorMonthStart &&
+			            'Date_Table'[Date] <= PriorMonthEnd
+			        )
+			    )
+			```
+		displayFolder: Qcom
+		lineageTag: 338736d6-88a6-478e-8fc4-75b493eee8ae
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'MTD Growth_qcom %' = ```
+			
+			// IF(
+			//     ISBLANK([Last MTD Sales_qcom]) || [Last MTD Sales_qcom] = 0, 
+			//     0, 
+			//     ([MTD Sales_Qcom] - [Last MTD Sales_qcom]) / [Last MTD Sales_qcom] 
+			// )
+			
+			
+			// VAR CurrentMTD = 
+			//     CALCULATE(
+			//         [MTD Sales_Qcom],
+			//         ALL('Date_Table'[Date])  -- Ignores slicers but allows MTD logic in [MTD Sales_Qcom]
+			//     )
+			// VAR LastMTD = 
+			//     CALCULATE(
+			//         [Last MTD Sales_qcom],
+			//         ALL('Date_Table'[Date])
+			//     )
+			// RETURN
+			// IF(
+			//     ISBLANK(LastMTD) || LastMTD = 0,
+			//     0,
+			//     (CurrentMTD - LastMTD) / LastMTD
+			// )
+			
+			VAR CurrentMTD = [MTD Sales_Qcom for MDQ%]
+			VAR LastMTD = [Last MTD Sales_Qcom for MDQ %]
+			
+			RETURN
+			    IF(
+			        ISBLANK(LastMTD) || LastMTD = 0,
+			        0,
+			        DIVIDE(CurrentMTD - LastMTD, LastMTD)
+			    )
+			
+			```
+		displayFolder: Qcom
+		lineageTag: 96123e1e-7827-40dc-be2d-6bd328f69ee2
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'MTD Sales' = ```
+			
+			//  TOTALMTD([Total Sales_Summary], SummaryTable_frontend[Date])
+			
+			// VAR CurrentDate = TODAY() - 1
+			// VAR CurrentMonthStart = DATE(YEAR(CurrentDate), MONTH(CurrentDate), 1)
+			 
+			// RETURN
+			//     CALCULATE(
+			//         [Total Sales_Summary],   -- Your base measure
+			//         FILTER(
+			//             ALL('Date_Table'),    -- remove any current filter on dates
+			//             'Date_Table'[Date] >= CurrentMonthStart &&
+			//             'Date_Table'[Date] <= CurrentDate
+			//         )
+			//     )
+			
+			VAR CurrentDate = TODAY() - 1
+			VAR CurrentMonthStart = DATE(YEAR(CurrentDate), MONTH(CurrentDate), 1)
+			
+			RETURN
+			    CALCULATE(
+			        [Total Sales_Summary],
+			        FILTER(
+			            ALL('Date_Table'),
+			            'Date_Table'[Date] >= CurrentMonthStart &&
+			            'Date_Table'[Date] <= CurrentDate
+			        )
+			    )
+			
+			```
+		displayFolder: Summary
+		lineageTag: 6c383e0f-7157-4a2d-b6b2-0d81f9508027
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Last MTD Sales' = ```
+			
+			// CALCULATE(
+			//     [MTD Sales],
+			//     PARALLELPERIOD(SummaryTable_frontend[Date],-1,MONTH))
+			
+			// VAR CurrentDate = TODAY()   -- or MAX('Date_Table'[Date]) inside visuals
+			// VAR DayNumber = DAY(CurrentDate)
+			 
+			// VAR PriorMonthStart = EOMONTH(CurrentDate, -2) + 1   -- 1st of previous month
+			// VAR PriorMonthEnd =
+			//     MIN(
+			//         PriorMonthStart + DayNumber - 2,   -- <-- notice DayNumber - 2
+			//         EOMONTH(PriorMonthStart, 0)
+			//     )
+			 
+			// RETURN
+			//     CALCULATE(
+			//         [Total Sales_Summary],   -- your base measure
+			//         FILTER(
+			//             ALL('Date_Table'),
+			//             'Date_Table'[Date] >= PriorMonthStart &&
+			//             'Date_Table'[Date] <= PriorMonthEnd
+			//         )
+			//     )
+			
+			
+			VAR CurrentDate = TODAY() - 1
+			VAR DayNumber = DAY(CurrentDate)   -- how many days to include
+			
+			VAR PriorMonthStart = EOMONTH(CurrentDate, -2) + 1   -- 1st of last month
+			VAR PriorMonthEnd = 
+			    MIN(
+			        PriorMonthStart + DayNumber - 1,             -- same number of days
+			        EOMONTH(PriorMonthStart, 0)                  -- cap at end of month
+			    )
+			
+			RETURN
+			    CALCULATE(
+			        [Total Sales_Summary],
+			        FILTER(
+			            ALL('Date_Table'),
+			            'Date_Table'[Date] >= PriorMonthStart &&
+			            'Date_Table'[Date] <= PriorMonthEnd
+			        )
+			    )
+			
+			```
+		displayFolder: Summary
+		lineageTag: 2a24a762-56ca-4822-9e16-4845538c1e2b
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'MTD Growth %' = ```
+			
+			// IF(
+			//     ISBLANK([Last MTD Sales]) || [Last MTD Sales] = 0, 
+			//     0, 
+			//     ([MTD Sales] - [Last MTD Sales]) / [Last MTD Sales] 
+			// )
+			VAR LastMTD = [Last MTD Sales]
+			RETURN
+			    IF(
+			        ISBLANK(LastMTD) || LastMTD = 0, 
+			        0, 
+			        DIVIDE([MTD Sales] - LastMTD, LastMTD)
+			    )
+			
+			
+			
+			```
+		displayFolder: Summary
+		lineageTag: 9efa90a0-c271-4f72-9bbc-b5cfdb5e4cd8
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'MTD Sales_Retail' = ```
+			
+			// TOTALMTD([Retail_Total_Sales],RETAIL_Itemwise_Sales[SALEDATE])
+			VAR CurrentDate = TODAY() - 1
+			 
+			RETURN
+			    CALCULATE(
+			        TOTALMTD([Retail_Total_Sales], RETAIL_Itemwise_Sales[SALEDATE]),
+			        RETAIL_Itemwise_Sales[SALEDATE] <= CurrentDate
+			    )
+			```
+		displayFolder: GS_Retail
+		lineageTag: 6426cb6d-a562-4308-890a-bdae66fc9443
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Last Month MTD Sales_Retail' = ```
+			
+			// CALCULATE([MTD Sales_Retail]
+			// ,PARALLELPERIOD(RETAIL_Itemwise_Sales[SALEDATE],-1,MONTH))
+			
+			VAR CurrentDate = TODAY()   
+			VAR DayNumber = DAY(CurrentDate)
+			 
+			VAR PriorMonthStart = EOMONTH(CurrentDate, -2) + 1  
+			VAR PriorMonthEnd =
+			    MIN(
+			        PriorMonthStart + DayNumber - 2,   
+			        EOMONTH(PriorMonthStart, 0)
+			    )
+			 
+			RETURN
+			    CALCULATE(
+			        [MTD Sales_Retail],
+			        FILTER(
+			            ALL('Date_Table'),
+			            'Date_Table'[Date] >= PriorMonthStart &&
+			            'Date_Table'[Date] <= PriorMonthEnd
+			        )
+			    )
+			```
+		displayFolder: GS_Retail
+		lineageTag: e62dfeac-3f83-43e7-888d-6e4bef9a36d7
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'MTD Growth %_Retail' = ```
+			
+			// IF(
+			//     ISBLANK([Last Month MTD Sales_Retail]) || [Last Month MTD Sales_Retail] = 0, 
+			//     0, 
+			//     ([MTD Sales_Retail] - [Last Month MTD Sales_Retail]) / [Last Month MTD Sales_Retail] 
+			// )
+			
+			// VAR CurrentMTD = 
+			//     CALCULATE([MTD Sales_Retail], ALL('Date_Table'[Date]))
+			
+			// VAR LastMTD = 
+			//     CALCULATE([Last Month MTD Sales_Retail], ALL('Date_Table'[Date]))
+			
+			// RETURN
+			// IF(
+			//     ISBLANK(LastMTD) || LastMTD = 0,
+			//     0,
+			//     (CurrentMTD - LastMTD) / LastMTD
+			// )
+			
+			VAR CurrentMTD = [MTD Sales_Retail for MDQ %]
+			VAR LastMTD = [Last Month MTD Sales_Retail for MDQ %]
+			
+			RETURN
+			IF(
+			    ISBLANK(LastMTD) || LastMTD = 0,
+			    0,
+			    DIVIDE(CurrentMTD - LastMTD, LastMTD)
+			)
+			
+			
+			```
+		displayFolder: GS_Retail
+		lineageTag: 5c35201e-5e4f-434e-b17b-40550d5e911c
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'MTD Sales_ecom' = ```
+			
+			//  TOTALMTD([Ecom_Total Sale], ECOM_Itemwise_Sales[Date])
+			VAR CurrentDate = TODAY() - 1
+			 
+			RETURN
+			    CALCULATE(
+			        TOTALMTD([Ecom_Total Sale], ECOM_Itemwise_Sales[Date]),
+			        ECOM_Itemwise_Sales[Date] <= CurrentDate
+			    )
+			```
+		displayFolder: ECom
+		lineageTag: 4759d86a-a18b-4908-93f0-b87a1fe5efae
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Last MTD Sales_ecom' = ```
+			
+			// CALCULATE(
+			//     [MTD Sales_ecom],
+			//     PARALLELPERIOD(ECOM_Itemwise_Sales[Date],-1,MONTH))
+			VAR CurrentDate = TODAY()   -- or MAX('Date_Table'[Date]) inside visuals
+			VAR DayNumber = DAY(CurrentDate)
+			 
+			VAR PriorMonthStart = EOMONTH(CurrentDate, -2) + 1   -- 1st of previous month
+			VAR PriorMonthEnd =
+			    MIN(
+			        PriorMonthStart + DayNumber - 2,   -- <-- notice DayNumber - 2
+			        EOMONTH(PriorMonthStart, 0)
+			    )
+			 
+			RETURN
+			    CALCULATE(
+			        [MTD Sales_ecom],   -- your base measure
+			        FILTER(
+			            ALL('Date_Table'),
+			            'Date_Table'[Date] >= PriorMonthStart &&
+			            'Date_Table'[Date] <= PriorMonthEnd
+			        )
+			    )
+			```
+		displayFolder: ECom
+		lineageTag: e65a9dba-0af5-4787-b76d-b0a063406589
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'MTD Growth %_ecom' = ```
+			
+			// IF(
+			//     ISBLANK([Last MTD Sales_ecom]) || [Last MTD Sales_ecom] = 0, 
+			//     0, 
+			//     ([MTD Sales_ecom] - [Last MTD Sales_ecom]) / [Last MTD Sales_ecom] 
+			// )
+			// VAR CurrentMTD = 
+			//     CALCULATE([MTD Sales_ecom], ALL(Date_Table[Date]))
+			
+			// VAR LastMTD = 
+			//     CALCULATE([Last MTD Sales_ecom], ALL(Date_Table[Date]))
+			
+			// RETURN
+			// IF(
+			//     ISBLANK(LastMTD) || LastMTD = 0,
+			//     0,
+			//     (CurrentMTD - LastMTD) / LastMTD
+			// )
+			
+			VAR CurrentMTD = [MTD Sales_ecom for MDQ %]
+			VAR LastMTD = [Last MTD Sales_ecom for MDQ %]
+			
+			RETURN
+			IF(
+			    ISBLANK(LastMTD) || LastMTD = 0,
+			    0,
+			    DIVIDE(CurrentMTD - LastMTD, LastMTD)
+			)
+			
+			```
+		displayFolder: ECom
+		lineageTag: 20e90b8f-dc9e-470a-b123-65a073540f94
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Weighted Average' =
+			
+			Var ValueWeight = SUMX(QCOM_Visibility_SellersApp, QCOM_Visibility_SellersApp[Position] * COUNTROWS(QCOM_Visibility_SellersApp))
+			Var TotlWeight = SUMX(QCOM_Visibility_SellersApp, COUNTROWS(QCOM_Visibility_SellersApp))
+			RETURN DIVIDE(ValueWeight,TotlWeight)
+		formatString: 0
+		displayFolder: Qcom
+		lineageTag: a0072885-6b6d-4b9f-9a8f-b73b51af478a
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Contribution % 2' = ```
+			
+			DIVIDE(
+			    SUM('QCOM_Itemwise_Sales'[Actual Contribution]),
+			    CALCULATE(
+			        SUM('QCOM_Itemwise_Sales'[Sales]),
+			        ALLSELECTED('QCOM_Itemwise_Sales')
+			    )
+			)
+			
+			
+			 
+			```
+		displayFolder: Qcom
+		lineageTag: 2203ebe4-dd37-4236-bfed-05bd437b8aad
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Retail_Current_MTD_Till_Yesterday = ```
+			
+			VAR TodayDate = TODAY()
+			VAR Yesterday = TodayDate - 1
+			VAR MonthStart = DATE(YEAR(Yesterday), MONTH(Yesterday), 1)
+			RETURN
+			CALCULATE(
+			    SUM(RETAIL_Itemwise_Sales[SALRRP]), 
+			    FILTER(
+			        ALL(Date_Table),
+			        Date_Table[Date] >= MonthStart &&
+			        Date_Table[Date] <= Yesterday
+			    )
+			)
+			
+			```
+		displayFolder: GS_Retail
+		lineageTag: f00716ba-f42e-4ee3-bbc2-04070d108052
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Retail_Prior_MTD_Sales_Fixed = ```
+			
+			VAR CurrentMonthStart = DATE(YEAR(TODAY()), MONTH(TODAY()), 1)  //April-1-2025
+			VAR PriorMonthStart = EDATE(CurrentMonthStart, -1)              //March 1, 2025
+			VAR CurrentDate = TODAY()                                       // April 21, 2025
+			VAR PriorMonth = EDATE(CurrentDate, -1) - 1                    //March 20, 2025
+			
+			
+			RETURN
+			CALCULATE(
+			    SUM(RETAIL_Itemwise_Sales[SALRRP]), 
+			    FILTER(
+			        ALL(Date_Table),
+			        Date_Table[Date] >= PriorMonthStart &&
+			        Date_Table[Date] <= PriorMonth
+			    )
+			)
+			
+			```
+		displayFolder: GS_Retail
+		lineageTag: f0e03df2-9648-43d5-a9d8-7461d5d18185
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Retail_MTD_Percent_Change = ```
+			
+			DIVIDE(
+			    [Retail_Current_MTD_Till_Yesterday] - [Retail_Prior_MTD_Sales_Fixed], 
+			    [Retail_Prior_MTD_Sales_Fixed], 
+			    0
+			)
+			
+			```
+		displayFolder: GS_Retail
+		lineageTag: 416a31bd-62de-4ef4-a6d1-fa94900381c9
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Retail_YTD_Sales = ```
+			
+			VAR CurrentDate = TODAY() - 1 
+			VAR CurrentYear = YEAR(CurrentDate)
+			VAR StartOfFinancialYear =
+			    DATE(
+			        IF(MONTH(CurrentDate) >= 4, CurrentYear, CurrentYear - 1),
+			        4,
+			        1
+			    )
+			
+			RETURN
+			CALCULATE(
+			    SUM(RETAIL_Itemwise_Sales[SALRRP]),
+			    FILTER(
+			        ALL('Date_Table'),
+			        'Date_Table'[Date] >= StartOfFinancialYear &&
+			        'Date_Table'[Date] <= CurrentDate
+			    )
+			)
+			
+			
+			```
+		displayFolder: GS_Retail
+		lineageTag: dff45527-e22d-44eb-a7ba-2a713aff5a4f
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Retail_Prior_YTD_Sales = ```
+			
+			VAR CurrentDate = TODAY() - 1
+			VAR PriorYear = YEAR(CurrentDate) - 1
+			
+			VAR StartOfPriorFinancialYear = DATE(PriorYear, 4, 1)
+			VAR EndOfPriorYTD = DATE(PriorYear, MONTH(CurrentDate), DAY(CurrentDate))
+			
+			RETURN
+			CALCULATE(
+			    SUM(RETAIL_Itemwise_Sales[SALRRP]),
+			    FILTER(
+			        ALL('Date_Table'),
+			        'Date_Table'[Date] >= StartOfPriorFinancialYear &&
+			        'Date_Table'[Date] <= EndOfPriorYTD
+			    )
+			)
+			
+			
+			
+			
+			```
+		displayFolder: GS_Retail
+		lineageTag: 35dbedd3-de3e-46cb-86de-23747b114e9a
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Retail_YTD_Percent_Change = ```
+			
+			DIVIDE(
+			    [Retail_YTD_Sales] - [Retail_Prior_YTD_Sales],
+			    [Retail_Prior_YTD_Sales],
+			    0
+			)
+			
+			
+			```
+		displayFolder: GS_Retail
+		lineageTag: bf74bfd3-d45b-48d4-8699-19d4db7efdb1
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'New ideal_MTD_Target' = [Retail_MTD Ideal Target]*2
+		displayFolder: GS_Retail
+		lineageTag: 25a884ae-24f9-471a-9f42-80236ca2f587
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'New_Retail_MTD Worst Target' = [Retail_MTD Worst Target]*2
+		displayFolder: GS_Retail
+		lineageTag: 25a9dd58-b127-4747-87f4-e9adfabb7625
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'New_Ecom_MTD Worst Target' = [Ecom_MTD Worst Target]*2
+		displayFolder: ECom
+		lineageTag: bc8da87a-1338-4524-968a-4f6df7bbe3e2
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'New_Ecom_MTD Ideal Target' = [Ecom_MTD Ideal Target]*2
+		displayFolder: ECom
+		lineageTag: 4600d8d8-9862-4a33-9e6b-f357862d3fc8
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Retail_Monthly_Growth% Comparison' = ```
+			
+			VAR TodayDate = TODAY()
+			VAR Yesterday = TodayDate - 1
+			 
+			-- Start of current month
+			VAR CurrentMonthStart = DATE(YEAR(Yesterday), MONTH(Yesterday), 1)
+			 
+			-- Selected month offset from the parameter table
+			VAR SelectedOffset = SELECTEDVALUE(MonthNum[MonthNum], 1)
+			 
+			-- Start and end of offset month based on selection
+			VAR PriorMonthStart = EDATE(CurrentMonthStart, -SelectedOffset)
+			VAR PriorMonthEnd = EDATE(Yesterday, -SelectedOffset)
+			 
+			-- Current MTD: from 1st to yesterday
+			VAR CurrentMTD =
+			    CALCULATE(
+			        SUM(RETAIL_Itemwise_Sales[SALRRP]),
+			        FILTER(
+			            ALL(Date_Table),
+			            Date_Table[Date] >= CurrentMonthStart &&
+			            Date_Table[Date] <= Yesterday
+			        )
+			    )
+			 
+			-- Prior MTD: from same offset month 1st to same day
+			VAR PriorMTD =
+			    CALCULATE(
+			        SUM(RETAIL_Itemwise_Sales[SALRRP]),
+			        FILTER(
+			            ALL(Date_Table),
+			            Date_Table[Date] >= PriorMonthStart &&
+			            Date_Table[Date] <= PriorMonthEnd
+			        )
+			    )
+			 
+			-- Return Growth %
+			RETURN
+			DIVIDE(CurrentMTD - PriorMTD, PriorMTD, 0)
+			 
+			```
+		lineageTag: f52da9c6-950b-4dd6-b599-960213d7ac73
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'MTD Qty' = ```
+			VAR CurrentDate = TODAY() - 1
+			VAR CurrentMonthStart = DATE(YEAR(CurrentDate), MONTH(CurrentDate), 1)
+			 
+			RETURN
+			    CALCULATE(
+			        [Total Qty_Summary],   -- Your base measure
+			        FILTER(
+			            ALL('Date_Table'),    -- remove any current filter on dates
+			            'Date_Table'[Date] >= CurrentMonthStart &&
+			            'Date_Table'[Date] <= CurrentDate
+			        )
+			    )
+			```
+		displayFolder: Summary
+		lineageTag: fd8f16b2-e542-44d8-b7ec-e224b9623311
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Qcom_TotalSales_Yesterday =
+			
+			VAR YesterdayDate = TODAY() - 1
+			RETURN
+			    CALCULATE(
+			        COALESCE(SUM(QCOM_Itemwise_Sales[Sales]), 0),
+			        Date_Table[Date] = YesterdayDate
+			    )
+		displayFolder: Qcom
+		lineageTag: 0bc71f9c-f9a1-4ec2-82db-3ce1af2a4824
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Qcom_TotalSales_PM_Yesterday = ```
+			
+			VAR YesterdayDate = TODAY() - 1
+			VAR PriorMonthDate = DATE(YEAR(YesterdayDate), MONTH(YesterdayDate) - 1, DAY(YesterdayDate))
+			VAR ValidPriorMonthDate =
+			    IF(
+			        PriorMonthDate > EOMONTH(YesterdayDate, -1),
+			        EOMONTH(YesterdayDate, -1),
+			        PriorMonthDate
+			    )
+			 
+			RETURN
+			    CALCULATE(
+			        COALESCE(SUM(QCOM_Itemwise_Sales[Sales]), 0),
+			        Date_Table[Date] = ValidPriorMonthDate
+			    )
+			 
+			```
+		displayFolder: Qcom
+		lineageTag: 78049afc-99ab-4a9c-b580-0bf137f19520
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Qcom_TotalSales_PM%_Yesterday = COALESCE(DIVIDE([Qcom_TotalSales_Yesterday] - [Qcom_TotalSales_PM_Yesterday],[Qcom_TotalSales_PM_Yesterday],0),0)
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: Qcom
+		lineageTag: 19e94a82-1124-4aa0-850f-9a37f88f5b23
+
+	measure Qcom_TotalSales_PY_Yesterday = ```
+			
+			VAR YesterdayDate = TODAY() - 1
+			VAR PriorYearDate = DATE(YEAR(YesterdayDate) - 1, MONTH(YesterdayDate), DAY(YesterdayDate))
+			VAR ValidPriorYearDate =
+			    IF(
+			        PriorYearDate > EOMONTH(PriorYearDate, 0),
+			        EOMONTH(PriorYearDate, 0),
+			        PriorYearDate
+			    )
+			 
+			RETURN
+			    CALCULATE(
+			        COALESCE(SUM(QCOM_Itemwise_Sales[Sales]), 0),
+			        Date_Table[Date] = ValidPriorYearDate
+			    )
+			```
+		displayFolder: Qcom
+		lineageTag: 90030e50-bc4b-4de9-8e8a-a16cd59c42d4
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Qcom_TotalSales_PY%_Yesterday = COALESCE(DIVIDE([Qcom_TotalSales_Yesterday] - [Qcom_TotalSales_PY_Yesterday],[Qcom_TotalSales_PY_Yesterday],0),0)
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Qcom
+		lineageTag: 7d4b5a3b-3c52-4d89-9c83-20554bf52ae8
+
+	measure Retail_TotalSales_Yesterday = ```
+			
+			VAR YesterdayDate = TODAY() - 1
+			RETURN
+			    CALCULATE(
+			        COALESCE(SUM(RETAIL_Itemwise_Sales[SALRRP]), 0),
+			        Date_Table[Date] = YesterdayDate
+			    )
+			
+			```
+		formatString: #,0.00
+		displayFolder: GS_Retail
+		lineageTag: 78d42c4b-d8ee-482f-ba09-ce4013fe5045
+
+	measure Retail_TotalSales_PM_Yesterday = ```
+			
+			VAR YesterdayDate = TODAY() - 1
+			VAR PriorMonthDate = DATE(YEAR(YesterdayDate), MONTH(YesterdayDate) - 1, DAY(YesterdayDate))
+			VAR ValidPriorMonthDate =
+			    IF(
+			        PriorMonthDate > EOMONTH(YesterdayDate, -1),
+			        EOMONTH(YesterdayDate, -1),
+			        PriorMonthDate
+			    )
+			 
+			RETURN
+			    CALCULATE(
+			        COALESCE(SUM(RETAIL_Itemwise_Sales[SALRRP]), 0),
+			        Date_Table[Date] = ValidPriorMonthDate
+			    )
+			 
+			```
+		displayFolder: GS_Retail
+		lineageTag: 3679d0ea-bd22-471c-936c-97a0c8b840b0
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Retail_TotalSales_PM%_Yesterday = COALESCE(DIVIDE([Retail_TotalSales_Yesterday] - [Retail_TotalSales_PM_Yesterday],[Retail_TotalSales_PM_Yesterday],0),0)
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: GS_Retail
+		lineageTag: a2d2a0f5-2d34-4761-8e5c-9fa9bee389d3
+
+	measure Retail_TotalSales_PY_Yesterday = ```
+			
+			VAR YesterdayDate = TODAY() - 1
+			VAR PriorYearDate = DATE(YEAR(YesterdayDate) - 1, MONTH(YesterdayDate), DAY(YesterdayDate))
+			VAR ValidPriorYearDate =
+			    IF(
+			        PriorYearDate > EOMONTH(PriorYearDate, 0),
+			        EOMONTH(PriorYearDate, 0),
+			        PriorYearDate
+			    )
+			 
+			RETURN
+			    CALCULATE(
+			        COALESCE(SUM(RETAIL_Itemwise_Sales[SALRRP]), 0),
+			        Date_Table[Date] = ValidPriorYearDate
+			    )
+			```
+		displayFolder: GS_Retail
+		lineageTag: b55d9635-4252-4487-93ef-d39631f3ca6d
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Retail_TotalSales_PY%_Yesterday = COALESCE(DIVIDE([Retail_TotalSales_Yesterday] - [Retail_TotalSales_PY_Yesterday],[Retail_TotalSales_PY_Yesterday],0),0)
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: GS_Retail
+		lineageTag: 91104639-ede4-43fb-82f0-2d9c48443247
+
+	measure Ecom_TotalSales_DaybeforeYesterday =
+			
+			VAR DaybeforeYesterdayDate = TODAY() - 2
+			RETURN
+			    CALCULATE(
+			        COALESCE(SUM(ECOM_Itemwise_Sales[Ordered Revenue]), 0),
+			        Date_Table[Date] = DaybeforeYesterdayDate
+			    )
+		displayFolder: ECom
+		lineageTag: d32dcd8a-6aad-4b56-826f-4bad5fc4b4b6
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Ecom_TotalSales_PM_DaybeforeYesterday = ```
+			
+			VAR DaybeforeYesterdayDate = TODAY() - 2
+			VAR PriorMonthDate = DATE(YEAR(DaybeforeYesterdayDate), MONTH(DaybeforeYesterdayDate) - 1, DAY(DaybeforeYesterdayDate))
+			VAR ValidPriorMonthDate =
+			    IF(
+			        PriorMonthDate > EOMONTH(DaybeforeYesterdayDate, -1),
+			        EOMONTH(DaybeforeYesterdayDate, -1),
+			        PriorMonthDate
+			    )
+			 
+			RETURN
+			    CALCULATE(
+			        COALESCE(SUM(ECOM_Itemwise_Sales[Ordered Revenue]), 0),
+			        Date_Table[Date] = ValidPriorMonthDate
+			    )
+			```
+		displayFolder: ECom
+		lineageTag: f09c5e4b-14e9-4557-af4b-3bd3bfaba734
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Ecom_TotalSales_PM%_Yesterday = COALESCE(DIVIDE([Ecom_TotalSales_DaybeforeYesterday] - [Ecom_TotalSales_PM_DaybeforeYesterday],[Ecom_TotalSales_PM_DaybeforeYesterday],0),0)
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: ECom
+		lineageTag: 38648cd6-f279-4b32-9c29-aa285fe34add
+
+	measure Ecom_TotalSales_PY_DaybeforeYesterday = ```
+			
+			VAR DaybeforeYesterdayDate = TODAY() - 2
+			VAR PriorYearDate = DATE(YEAR(DaybeforeYesterdayDate) - 1, MONTH(DaybeforeYesterdayDate), DAY(DaybeforeYesterdayDate))
+			VAR ValidPriorYearDate =
+			    IF(
+			        PriorYearDate > EOMONTH(PriorYearDate, 0),
+			        EOMONTH(PriorYearDate, 0),
+			        PriorYearDate
+			    )
+			 
+			RETURN
+			    CALCULATE(
+			        COALESCE(SUM(ECOM_Itemwise_Sales[Ordered Revenue]), 0),
+			        Date_Table[Date] = ValidPriorYearDate
+			    )
+			```
+		displayFolder: ECom
+		lineageTag: 35a16913-8e4b-4e08-aedc-5d55e32e4201
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Ecom_TotalSales_PY%_DaybeforeYesterday = COALESCE(DIVIDE([Ecom_TotalSales_DaybeforeYesterday] - [Ecom_TotalSales_PY_DaybeforeYesterday],[Ecom_TotalSales_PY_DaybeforeYesterday],0),0)
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: ECom
+		lineageTag: 19612e9a-aaa4-4632-a4ba-293009798a23
+
+	measure Ecom_TotalReturns = SUM('ECOM_Itemwise_Sales'[Customer Returns])
+		displayFolder: ECom
+		lineageTag: 4a5d565a-7ada-49ba-b7d2-53f52164a835
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Qcom_TotalSales_DaybeforeYesterday =
+			
+			VAR DaybeforeYesterdayDate = TODAY() - 2
+			RETURN
+			    CALCULATE(
+			        COALESCE(SUM(QCOM_Itemwise_Sales[Sales]), 0),
+			        Date_Table[Date] = DaybeforeYesterdayDate
+			    )
+		formatString: "₹"\ #,0;#,0\ -"₹";"₹"\ #,0
+		displayFolder: Qcom
+		lineageTag: 68804a79-10e0-4b9e-8a59-bc36840951a4
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure Qcom_TotalSales_DB% = COALESCE(DIVIDE([Qcom_TotalSales_Yesterday] - [Qcom_TotalSales_DaybeforeYesterday],[Qcom_TotalSales_DaybeforeYesterday],0),0)
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: Qcom
+		lineageTag: 2cbbb4e7-185e-4c26-b507-b45e90e55ba2
+
+	measure Retail_TotalSales_DaybeforeYesterday =
+			
+			VAR DaybeforeYesterdayDate = TODAY() - 2
+			RETURN
+			    CALCULATE(
+			        COALESCE(SUM(RETAIL_Itemwise_Sales[SALRRP]), 0),
+			        Date_Table[Date] = DaybeforeYesterdayDate
+			    )
+		formatString: "₹"\ #,0;#,0\ -"₹";"₹"\ #,0
+		displayFolder: GS_Retail
+		lineageTag: b55e0053-893a-47f3-af11-4e1bf20ada78
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure Retail_TotalSales_DB% = COALESCE(DIVIDE([Retail_TotalSales_Yesterday] - [Retail_TotalSales_DaybeforeYesterday],[Retail_TotalSales_DaybeforeYesterday],0),0)
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: GS_Retail
+		lineageTag: 202cde5b-baf8-4b38-be6a-223c66e625a6
+
+	measure Ecom_TotalSales_2DaybeforeYesterday =
+			
+			VAR twoDaybeforeYesterdayDate = TODAY() - 3
+			RETURN
+			    CALCULATE(
+			        COALESCE(SUM(ECOM_Itemwise_Sales[Ordered Revenue]), 0),
+			        Date_Table[Date] = twoDaybeforeYesterdayDate
+			    )
+		formatString: "₹"\ #,0;#,0\ -"₹";"₹"\ #,0
+		displayFolder: ECom
+		lineageTag: fb176113-e915-4a39-949a-c379ea08601d
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-IN"}
+
+	measure Ecom_TotalSales_DB% = COALESCE(DIVIDE([Ecom_TotalSales_DaybeforeYesterday] - [Ecom_TotalSales_2DaybeforeYesterday],[Ecom_TotalSales_2DaybeforeYesterday],0),0)
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: ECom
+		lineageTag: 99d6b449-d090-4816-b335-19e17e18cf41
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Column1 = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Column1", type text}}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Changed Type",{"Column1"})
+				in
+				    #"Removed Columns"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

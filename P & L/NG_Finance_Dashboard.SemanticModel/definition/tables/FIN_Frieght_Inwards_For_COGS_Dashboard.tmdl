@@ -1,0 +1,214 @@
+table FIN_Frieght_Inwards_For_COGS_Dashboard
+	lineageTag: 3e728c43-d926-4a0c-b630-8e921fd46f5c
+
+	measure 'Total Invoice Amt per Trip' =
+			
+			CALCULATE(SUM(FIN_Frieght_Inwards_For_COGS_Dashboard[Total Invoice Amount]), ALLEXCEPT(FIN_Frieght_Inwards_For_COGS_Dashboard,FIN_Frieght_Inwards_For_COGS_Dashboard[Trip Date]))
+		lineageTag: 278eb297-96a6-4fa7-87f8-16c2096c77b8
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Total_Freight_Charges =
+			
+			SUM(FIN_Frieght_Inwards_For_COGS_Dashboard[Total Freight Charges])
+		lineageTag: f022468e-730f-4aaa-96e6-71cb993f2a6e
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Rank_Logistics_cost_Per_month = ```
+			
+			 Var _rank_Product_COGS = RANKX(ALLSELECTED(FIN_Frieght_Inwards_For_COGS_Dashboard[Transporter Name]),[Total_Freight_Charges],,DESC)
+			 RETURN 
+			 IF(_rank_Product_COGS<=Top_N_Param[Top_N_Param Value],[Total_Freight_Charges])
+			```
+		lineageTag: f9f6b512-7cd9-4d72-b5f6-63f8feda7dd4
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Rank_Logistics_cost_Per_Trip = ```
+			
+			 Var _rank_Product_COGS = RANKX(ALLSELECTED(FIN_Frieght_Inwards_For_COGS_Dashboard[Transporter Name]),[Total Invoice Amt per Trip],,DESC)
+			 RETURN 
+			 IF(_rank_Product_COGS<=Top_N_Param[Top_N_Param Value],[Total Invoice Amt per Trip])
+			```
+		lineageTag: 0d3816d0-d810-4478-9e5a-c58057b51c29
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Entry Date'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: c1b609d8-744b-4c40-a111-541ba7ed7d66
+		summarizeBy: none
+		sourceColumn: Entry Date
+
+		variation Variation
+			isDefault
+			relationship: 9a0d1a43-6307-41ae-96eb-719b6f44ba7e
+			defaultHierarchy: LocalDateTable_7e2ea6f6-28d5-4571-abcb-cabbd589eff0.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Zone
+		dataType: string
+		lineageTag: cd455705-a122-4ff9-ba7f-d39f7633de6d
+		summarizeBy: none
+		sourceColumn: Zone
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Voucher Series'
+		dataType: string
+		lineageTag: 4b2f37ce-a6c3-40d2-995a-665850af4917
+		summarizeBy: none
+		sourceColumn: Voucher Series
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Trip Date'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: ab566ef9-08e4-40c2-9dd0-13db60195590
+		summarizeBy: none
+		sourceColumn: Trip Date
+
+		variation Variation
+			isDefault
+			relationship: 1f50f6c8-2ca4-4389-ae1b-9f0601031387
+			defaultHierarchy: LocalDateTable_3e7ac865-0d4a-410e-9c2b-9021abe3d996.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Expense Type'
+		dataType: string
+		lineageTag: 5b5badbe-69c5-4f2f-9457-792cf9918b94
+		summarizeBy: none
+		sourceColumn: Expense Type
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Transporter Name'
+		dataType: string
+		lineageTag: a8ad8bbe-4d1d-40a3-ae96-b5e5d7e2ba25
+		summarizeBy: none
+		sourceColumn: Transporter Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Source
+		dataType: string
+		lineageTag: 837b3800-d5e5-41e3-899a-d6b995ad8de9
+		summarizeBy: none
+		sourceColumn: Source
+
+		annotation SummarizationSetBy = Automatic
+
+	column Destination
+		dataType: string
+		lineageTag: 4db77a5b-aadc-4ee1-bbdc-66d8224472d2
+		summarizeBy: none
+		sourceColumn: Destination
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month-Year
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: ced796a0-6547-42e2-9118-f957fe829943
+		summarizeBy: none
+		sourceColumn: Month-Year
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Vehicle Type'
+		dataType: string
+		lineageTag: 678f962a-54c9-4c7d-ba3d-cdfedfc5b8a4
+		summarizeBy: none
+		sourceColumn: Vehicle Type
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Invoice/ Voucher No.'
+		dataType: string
+		lineageTag: 62ff5405-c3f7-43ee-8d77-1803e8461bbb
+		summarizeBy: none
+		sourceColumn: Invoice/ Voucher No.
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Invoice Date'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 720d6404-cff7-4c7f-aed5-378b0d6f17d3
+		summarizeBy: none
+		sourceColumn: Invoice Date
+
+		variation Variation
+			isDefault
+			relationship: 2feafc2f-68aa-4ec6-bc10-4517460321e3
+			defaultHierarchy: LocalDateTable_4f7ada59-854b-4f5d-97d2-368238697138.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Invoice QTY'
+		dataType: int64
+		formatString: 0
+		lineageTag: 30abaf21-ad63-45fc-9d6e-4bbb05fb4190
+		summarizeBy: sum
+		sourceColumn: Invoice QTY
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Total Invoice Amount'
+		dataType: double
+		lineageTag: 79b053b2-fe55-49d6-96e8-fcb4092d537f
+		summarizeBy: sum
+		sourceColumn: Total Invoice Amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Total Freight Charges'
+		dataType: double
+		lineageTag: d054e6ca-b48b-46ea-ac9e-0611ecfc868c
+		summarizeBy: sum
+		sourceColumn: Total Freight Charges
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition FIN_Frieght_Inwards_For_COGS_Dashboard = m
+		mode: import
+		source =
+				let
+				    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present_FINANCE", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+				    #"Other Overhead, Misc, Freight xlsx" = Source{[Name="Other Overhead, Misc, Freight.xlsx"]}[Content],
+				    #"Imported Excel Workbook" = Excel.Workbook(#"Other Overhead, Misc, Freight xlsx"),
+				    #"Freight Inward_Sheet" = #"Imported Excel Workbook"{[Item="Freight Inward",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(#"Freight Inward_Sheet", [PromoteAllScalars=true]),
+				    #"Replaced Value" = Table.ReplaceValue(#"Promoted Headers","NA","",Replacer.ReplaceValue,{"Invoice QTY"}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Replaced Value",{{"Entry Date", type date}, {"Zone", type text}, {"Voucher Series", type text}, {"Trip Date", type date}, {"Expense Type", type text}, {"Transporter Name", type text}, {"Source", type text}, {"Destination", type text}, {"Total Freight Charges", Int64.Type}, {"Vehicle Type", type text}, {"Invoice/ Voucher No.", type any}, {"Invoice Date", type date}, {"Invoice QTY", Int64.Type}, {"Total Invoice Amount", type number}, {"Ratio % of Invoice Amount", type number}, {"Column16", type any}}),
+				    #"Removed Other Columns" = Table.SelectColumns(#"Changed Type",{"Entry Date", "Zone", "Voucher Series", "Trip Date", "Expense Type", "Transporter Name", "Source", "Destination", "Total Freight Charges", "Vehicle Type", "Invoice/ Voucher No.", "Invoice Date", "Invoice QTY", "Total Invoice Amount"}),
+				    #"Filtered Rows1" = Table.SelectRows(#"Removed Other Columns", each [Invoice Date] <> null and [Invoice Date] <> ""),
+				    #"Added Custom1" = Table.AddColumn(#"Filtered Rows1", "Month-Year", each Date.ToText([Invoice Date], "MMM-yyyy")),
+				    #"Reordered Columns3" = Table.ReorderColumns(#"Added Custom1",{"Month-Year", "Invoice Date", "Total Freight Charges"}),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Reordered Columns3",{{"Month-Year", type text}, {"Invoice/ Voucher No.", type text}, {"Invoice QTY", Int64.Type}, {"Total Freight Charges", type number}})
+				in
+				    #"Changed Type1"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

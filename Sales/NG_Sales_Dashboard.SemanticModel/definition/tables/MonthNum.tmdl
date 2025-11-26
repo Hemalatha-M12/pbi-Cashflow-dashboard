@@ -1,0 +1,26 @@
+table MonthNum
+	lineageTag: 4b6ba365-d121-44db-9117-5e8b35d68a19
+
+	measure 'MonthNum Value' = SELECTEDVALUE('MonthNum'[MonthNum], 1)
+		formatString: 0
+		lineageTag: a4c2c22d-c24c-45d4-be45-c4a948c4c504
+
+	column MonthNum
+		formatString: 0
+		lineageTag: f432fa06-4ed2-457d-8229-6838aa79b055
+		summarizeBy: none
+		sourceColumn: [Value]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+		annotation SummarizationSetBy = User
+
+	partition MonthNum = calculated
+		mode: import
+		source = GENERATESERIES(1, 6, 1)
+
+	annotation PBI_Id = d3ffc3575dfa4a2e8cd71b9cfd84c128
+

@@ -1,0 +1,190 @@
+table SharePoint_Data_Extract_Availability
+	lineageTag: d1185966-9cdc-424c-8d4c-781ec0490708
+
+	column date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 6fcbb443-350c-4a84-824c-f6857be2941c
+		summarizeBy: none
+		sourceColumn: date
+
+		variation Variation
+			isDefault
+			relationship: 551c2d24-a273-488e-9bce-30b5fed79a25
+			defaultHierarchy: LocalDateTable_d5525a55-a6b2-43e8-9a50-68f16a50ada9.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column pincode
+		dataType: string
+		lineageTag: fddded87-c19c-4cf7-a052-24c8b21ee79b
+		summarizeBy: none
+		sourceColumn: pincode
+
+		annotation SummarizationSetBy = Automatic
+
+	column platform
+		dataType: string
+		lineageTag: ad11175d-ad1c-4397-8cb3-ab63325e3318
+		summarizeBy: none
+		sourceColumn: platform
+
+		annotation SummarizationSetBy = Automatic
+
+	column city
+		dataType: string
+		lineageTag: a243702a-5c26-454a-bd68-2b8a6439f8a2
+		summarizeBy: none
+		sourceColumn: city
+
+		annotation SummarizationSetBy = Automatic
+
+	column category
+		dataType: string
+		lineageTag: 4c8dc8a4-442b-4043-9008-abec2dbd8e42
+		summarizeBy: none
+		sourceColumn: category
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_id
+		dataType: string
+		lineageTag: 01fe7df2-e452-41f3-9cbf-761baf806537
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_name_variation
+		dataType: string
+		lineageTag: 69598590-38c0-4826-a22b-b205bbccd889
+		summarizeBy: none
+		sourceColumn: product_name_variation
+
+		annotation SummarizationSetBy = Automatic
+
+	column max_order_quantity
+		dataType: int64
+		formatString: 0
+		lineageTag: 37002a65-207d-487b-a781-ac351530437a
+		summarizeBy: sum
+		sourceColumn: max_order_quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column available_quantity
+		dataType: int64
+		formatString: 0
+		lineageTag: 87e3b255-2eff-44ac-a94d-2be033bb32f7
+		summarizeBy: sum
+		sourceColumn: available_quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column mrp
+		dataType: int64
+		formatString: 0
+		lineageTag: 40d52462-f1a8-4add-8954-3ba536c442cd
+		summarizeBy: sum
+		sourceColumn: mrp
+
+		annotation SummarizationSetBy = Automatic
+
+	column price
+		dataType: int64
+		formatString: 0
+		lineageTag: 92b963fc-4cea-4047-91f7-61e79fb845ee
+		summarizeBy: sum
+		sourceColumn: price
+
+		annotation SummarizationSetBy = Automatic
+
+	column discount_amount
+		dataType: int64
+		formatString: 0
+		lineageTag: 99013f4a-6a0f-4fe7-8c77-1aefaf206d86
+		summarizeBy: sum
+		sourceColumn: discount_amount
+
+		annotation SummarizationSetBy = Automatic
+
+	column stock_status
+		dataType: string
+		lineageTag: 40d72167-c721-4a71-90a6-236e9cea8bce
+		summarizeBy: none
+		sourceColumn: stock_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column main_image
+		dataType: string
+		lineageTag: e6d9f984-788c-4eff-827e-7267f0131310
+		summarizeBy: none
+		sourceColumn: main_image
+
+		annotation SummarizationSetBy = Automatic
+
+	column url
+		dataType: string
+		lineageTag: 5d4b52f6-61ba-4075-b13f-dbe4b552c3c9
+		summarizeBy: none
+		sourceColumn: url
+
+		annotation SummarizationSetBy = Automatic
+
+	column dark_store_name
+		dataType: string
+		lineageTag: 9bf7ea74-41b8-4478-aeb7-cf6e0e275df2
+		summarizeBy: none
+		sourceColumn: dark_store_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column dark_store_id
+		dataType: string
+		lineageTag: e78b7f22-457c-435a-9f29-4441317c2b48
+		summarizeBy: none
+		sourceColumn: dark_store_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column area
+		dataType: string
+		lineageTag: 0da43872-a31a-4203-a778-0117169e1c46
+		summarizeBy: none
+		sourceColumn: area
+
+		annotation SummarizationSetBy = Automatic
+
+	column PVID
+		dataType: string
+		lineageTag: 1334bb65-c4ff-4e60-b13f-9558633847bc
+		summarizeBy: none
+		sourceColumn: PVID
+
+		annotation SummarizationSetBy = Automatic
+
+	partition SharePoint_Data_Extract_Availability = m
+		mode: import
+		source =
+				let
+				    Source = List.Accumulate( List.RemoveItems(Text.Split(Text.AfterDelimiter(#"Subfolder Path where files are present", "Shared Documents/"), "/"),{""}),SharePoint.Contents(MainPath, [ApiVersion = 15]){[Name="Shared Documents"]}[Content],(state,current) => state{[Name=current]}[Content]),
+				    Sellers_App_Availability_Data_Only = Source{[Name="Sellers_App_Availability_Data_Only"]}[Content],
+				    #"Filtered Rows" = Table.SelectRows(Sellers_App_Availability_Data_Only, each Text.Contains([Name], "_")),
+				    #"Filtered Hidden Files1" = Table.SelectRows(#"Filtered Rows", each [Attributes]?[Hidden]? <> true),
+				    #"Invoke Custom Function1" = Table.AddColumn(#"Filtered Hidden Files1", "Transform File", each #"Transform File"([Content])),
+				    #"Renamed Columns1" = Table.RenameColumns(#"Invoke Custom Function1", {"Name", "Source.Name"}),
+				    #"Removed Other Columns1" = Table.SelectColumns(#"Renamed Columns1", {"Source.Name", "Transform File"}),
+				    #"Expanded Table Column1" = Table.ExpandTableColumn(#"Removed Other Columns1", "Transform File", Table.ColumnNames(#"Transform File"(#"Sample File"))),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Expanded Table Column1",{{"Source.Name", type text}, {"pincode", type text}, {"date", type date}, {"platform", type text}, {"city", type text}, {"category", type text}, {"product_id", type text}, {"product_name_variation", type text}, {"max_order_quantity", Int64.Type}, {"available_quantity", Int64.Type}, {"mrp", Int64.Type}, {"price", Int64.Type}, {"discount_amount", Int64.Type}, {"stock_status", type text}, {"main_image", type text}, {"url", type text}, {"dark_store_name", type text}, {"dark_store_id", Int64.Type}, {"area", type text}, {"PVID", type any}, {"Column20", type any}}),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Changed Type",{{"dark_store_id", type text}, {"PVID", type text}, {"Column20", type text}}),
+				    #"Removed Other Columns" = Table.SelectColumns(#"Changed Type1",{"date", "pincode", "platform", "city", "category", "product_id", "product_name_variation", "max_order_quantity", "available_quantity", "mrp", "price", "discount_amount", "stock_status", "main_image", "url", "dark_store_name", "dark_store_id", "area", "PVID"})
+				in
+				    #"Removed Other Columns"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

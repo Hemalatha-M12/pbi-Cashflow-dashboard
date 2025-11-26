@@ -1,0 +1,82 @@
+table Overall_SKU_Product_Cost_SalesValue
+	lineageTag: 2b4c47eb-22d3-4cf7-9273-07a5d00cce43
+
+	column Month-Year
+		dataType: string
+		lineageTag: c590cdb2-62fd-499e-b46d-c407397bf898
+		summarizeBy: none
+		sourceColumn: Month-Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column Category_Group
+		dataType: string
+		lineageTag: 75e830eb-9f0d-477b-a450-4265bce9e35d
+		summarizeBy: none
+		sourceColumn: Category_Group
+
+		annotation SummarizationSetBy = Automatic
+
+	column Category
+		dataType: string
+		lineageTag: 0cac47c3-4b8d-40ce-b9f0-bd5b22145348
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = Automatic
+
+	column Channels
+		dataType: string
+		lineageTag: fbd8157c-e243-472f-9660-26bc54da7835
+		summarizeBy: none
+		sourceColumn: Channels
+
+		annotation SummarizationSetBy = Automatic
+
+	column SKU_ID
+		dataType: string
+		lineageTag: afc2f206-1d56-4383-a3f3-7b37ba97f198
+		summarizeBy: none
+		sourceColumn: SKU_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Total Sales'
+		dataType: double
+		lineageTag: 12968a2d-d729-42b9-934d-33caff17199d
+		summarizeBy: sum
+		sourceColumn: Total Sales
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Connector
+		dataType: string
+		lineageTag: 0676a98b-67be-4302-945c-99f46b02b071
+		summarizeBy: none
+		sourceColumn: Connector
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Total Qty'
+		dataType: int64
+		formatString: 0
+		lineageTag: 4cb189dc-dcdb-4594-9ca1-9e1fab247044
+		summarizeBy: sum
+		sourceColumn: Total Qty
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Overall_SKU_Product_Cost_SalesValue = m
+		mode: import
+		source =
+				let
+				    Source = Table.Combine({QCOM_SKU_Product_Cost_SalesValue, ECOM_SKU_Product_Cost_SalesValue, RETAIL_SKU_Product_Cost_SalesValue,B2B_Website_SKU_Product_Cost_SalesValue})
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

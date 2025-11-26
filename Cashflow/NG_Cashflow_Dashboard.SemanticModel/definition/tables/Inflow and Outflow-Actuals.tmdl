@@ -1,0 +1,423 @@
+table 'Inflow and Outflow-Actuals'
+	lineageTag: 0c2a10e4-4ab1-48bf-a41d-c6c99950d009
+
+	measure 'Total Actual' = SUM('Inflow and Outflow-Actuals'[Actual Amount])
+		lineageTag: 12291215-63c7-47f4-9abc-1185f5610d07
+
+		changedProperty = IsHidden
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Budget' = SUM('Inflow and Outflow-Actuals'[Budget Amount])
+		lineageTag: 07c5b7fa-d025-4510-98b8-49a6565427dd
+
+		changedProperty = IsHidden
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Inflow Deviation %' =
+			
+			Var _InflowBudget = CALCULATE([Total Budget],'Inflow and Outflow-Actuals'[Split]="Inflow")
+			RETURN
+			COALESCE(DIVIDE([Inflow Deviation],_InflowBudget),0)
+		lineageTag: 2e912d23-fb7a-49ec-bbd6-0157356894be
+
+		changedProperty = IsHidden
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Outflow = COALESCE(CALCULATE([Total Actual],'Inflow and Outflow-Actuals'[Split]="Outflow"),0)
+		lineageTag: 981842e8-676c-4c3a-a5df-093c62748ed5
+
+		changedProperty = IsHidden
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Net Cashflow' = 'Inflow and Outflow-Actuals'[Inflow]-'Inflow and Outflow-Actuals'[Outflow]
+		lineageTag: 6e7a6c93-881a-4ec8-b870-13028c83fb50
+
+		changedProperty = IsHidden
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Outflow Deviation' =
+			
+			Var _Outflow = CALCULATE([Total Actual],'Inflow and Outflow-Actuals'[Split]="Outflow")
+			Var _Budget = CALCULATE([Total Budget],'Inflow and Outflow-Actuals'[Split]="Outflow")
+			RETURN
+			COALESCE(_Outflow-_Budget,0)
+		lineageTag: 4b019789-9a40-4564-a2a5-bcaacea8d12a
+
+		changedProperty = IsHidden
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Outflow Deviation %' =
+			
+			Var _OutflowBudget = CALCULATE([Total Budget],'Inflow and Outflow-Actuals'[Split]="Outflow")
+			RETURN
+			COALESCE(DIVIDE([Outflow Deviation],_OutflowBudget),0)
+		lineageTag: 1e36893c-d87c-4bf6-bb22-f96c806b37a9
+
+		changedProperty = IsHidden
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Column Width' = REPT("0",12)
+		lineageTag: dc1e86e0-2dfe-47a3-b6c2-34f3fb04717e
+
+		changedProperty = IsHidden
+
+	measure Line_Title =
+			
+			Var _Selection = SELECTEDVALUE('Inflow and Outflow-Actuals'[Split])
+			RETURN
+			_Selection & " Vs Budget & Deviation Analysis"
+		lineageTag: e424ea02-79c9-43c3-b7e3-298c19ab2f7f
+
+	measure 'Main Title' = SELECTEDVALUE('Inflow and Outflow-Actuals'[Split]) & " Analysis"
+		lineageTag: a781c053-edc9-4cd7-ab3c-3616f81897db
+
+	measure 'Inflow Deviation' =
+			
+			Var _Inflow = CALCULATE([Total Actual],'Inflow and Outflow-Actuals'[Split]="Inflow")
+			Var _Budget = CALCULATE([Total Budget],'Inflow and Outflow-Actuals'[Split]="Inflow")
+			RETURN
+			COALESCE(_Inflow-_Budget,0)
+		lineageTag: b4cc242d-9b47-4089-b38e-2c9321a9f91e
+
+		changedProperty = IsHidden
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Inflow = COALESCE(CALCULATE([Total Actual],'Inflow and Outflow-Actuals'[Split]="Inflow"),0)
+		lineageTag: 52e8d37d-2c80-4d84-896a-387de39cfb30
+
+		changedProperty = IsHidden
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Deviation by Selection' =
+			
+			Var _Actual = CALCULATE([Total Actual],'Inflow and Outflow-Actuals'[Split]=SELECTEDVALUE('Inflow and Outflow-Actuals'[Split]))
+			Var _Budget = CALCULATE([Total Budget],'Inflow and Outflow-Actuals'[Split]=SELECTEDVALUE('Inflow and Outflow-Actuals'[Split]))
+			RETURN
+			_Actual-_Budget
+		lineageTag: 9ebe3c28-34ca-479d-8023-02c96ff42c26
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Deviation % by Selection' =
+			
+			Var _Budget = CALCULATE([Total Budget],'Inflow and Outflow-Actuals'[Split]=SELECTEDVALUE('Inflow and Outflow-Actuals'[Split]))
+			RETURN
+			DIVIDE([Deviation by Selection],_Budget)
+		lineageTag: 2b78423a-feee-45d7-804a-c9884bcc07a8
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Budget by Selection' =
+			
+			Var _Budget = CALCULATE([Total Budget],'Inflow and Outflow-Actuals'[Split]=SELECTEDVALUE('Inflow and Outflow-Actuals'[Split]))
+			RETURN
+			_Budget
+		lineageTag: a0badae3-3326-4eca-904c-2019be7b2e8a
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Actual by Selection' =
+			
+			Var _Actual = CALCULATE([Total Actual],'Inflow and Outflow-Actuals'[Split]=SELECTEDVALUE('Inflow and Outflow-Actuals'[Split]))
+			RETURN
+			_Actual
+		lineageTag: 35a00554-b068-4f1f-b7e7-63d8d230bfc9
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Financing Inflow' =
+			
+			Var _result = CALCULATE([Total Actual],'Inflow and Outflow-Actuals'[Type]="Financing Inflow")
+			RETURN
+			COALESCE(_result,0)
+		lineageTag: ca351810-02fa-409b-b9b6-9ba7a46bf7da
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Investing Inflow' =
+			
+			Var _result = CALCULATE([Total Actual],'Inflow and Outflow-Actuals'[Type]="Investing Inflow")
+			RETURN
+			COALESCE(_result,0)
+		lineageTag: 389fc79b-73c7-4434-a0d3-4a631f031d0e
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Operating Inflow' =
+			
+			Var _result = CALCULATE([Total Actual],'Inflow and Outflow-Actuals'[Type]="Operating Inflow")
+			RETURN
+			COALESCE(_result,0)
+		formatString: 0
+		lineageTag: c6cf7659-c6c2-4102-915a-897a10ed685a
+
+	measure 'Operating Outflow' =
+			
+			Var _result = CALCULATE([Total Actual],'Inflow and Outflow-Actuals'[Type]="Operating Outflow")
+			RETURN
+			COALESCE(_result,0)
+		lineageTag: 1d47c0fd-49cc-4dd8-a7ab-f6da78fc7d03
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Investing Outflow' =
+			
+			Var _result = CALCULATE([Total Actual],'Inflow and Outflow-Actuals'[Type]="Investing Outflow")
+			RETURN
+			COALESCE(_result,0)
+		lineageTag: 2d64ce89-6e6d-48f1-97a9-78cf7d34a6c2
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Financing Outflow' =
+			
+			Var _result = CALCULATE([Total Actual],'Inflow and Outflow-Actuals'[Type]="Financing Outflow")
+			RETURN
+			COALESCE(_result,0)
+		lineageTag: bbfe3129-e93c-4553-8d7a-44bb6705f73a
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Net Cashflow' =
+			
+			Var _Inflow = CALCULATE([Total Actual],'Inflow and Outflow-Actuals'[Split]="Inflow")
+			Var _Outflow = CALCULATE([Total Actual],'Inflow and Outflow-Actuals'[Split]="Outflow")
+			Var _TotalNetCashflow = _Inflow-_Outflow
+			RETURN
+			COALESCE(_TotalNetCashflow,0)
+		lineageTag: 59262db5-34e6-441b-8454-79dcfb78bb35
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Inflow/Outflow = BLANK()
+		formatString: 0
+		lineageTag: 48798075-e3c2-4a71-8c82-ce694a49aa38
+
+	measure DeviationBySelection_Format =
+			
+			IF([Deviation by Selection]<0, "#F6292D","#00b312")
+		lineageTag: 952725f1-800c-450a-b077-84f1d8442aab
+
+	measure Deviation%BySelection_Format =
+			
+			IF([Deviation % by Selection]<0, "#F6292D","#00b312")
+		lineageTag: cc3d7f49-ef6d-4933-9d6a-c404916d1bdb
+
+	measure Inflow_Title = BLANK()
+		formatString: 0
+		lineageTag: 29a4c017-43bc-4055-8db0-b9e0ce7d2895
+
+	measure Checklist = IF('Inflow and Outflow-Actuals'[Inflow]=0 && 'Inflow and Outflow-Actuals'[Outflow] =0, 1,0)
+		formatString: 0
+		lineageTag: 53fd5a8c-788b-4398-a9ec-d4723f1c82e6
+
+	column Date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 411a5906-a922-4cc0-9e05-452557d7b058
+		summarizeBy: none
+		sourceColumn: Date
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column BI
+		dataType: string
+		lineageTag: 3f23d776-84a0-45b1-9b7f-ef2d4ad80fdc
+		summarizeBy: none
+		sourceColumn: BI
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Split
+		dataType: string
+		lineageTag: c9a7bd0e-f389-4f44-b059-5ae1c010d3b4
+		summarizeBy: none
+		sourceColumn: Split
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Budget Connector'
+		dataType: string
+		lineageTag: 27019a06-8985-41c0-a6e8-e8d4aeea280b
+		summarizeBy: none
+		sourceColumn: Budget Connector
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Channel
+		dataType: string
+		lineageTag: fec5f309-fb2c-4148-afe5-79b2a518197a
+		summarizeBy: none
+		sourceColumn: Channel
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Expense Head'
+		dataType: string
+		lineageTag: 3d319def-a44d-4c75-9533-36068ca773bf
+		summarizeBy: none
+		sourceColumn: Expense Head
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Partner/Vendor
+		dataType: string
+		lineageTag: 562682d1-2ba7-4c44-a2f1-1857e3d8a044
+		summarizeBy: none
+		sourceColumn: Partner/Vendor
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Flag =
+			
+			VAR _Year = YEAR(TODAY())
+			RETURN
+			IF(YEAR('Inflow and Outflow-Actuals'[Date])=_Year,1,0)
+		formatString: 0
+		lineageTag: 829f7cec-a18d-468f-aaaa-2e2653cacabd
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Budget Amount'
+		dataType: double
+		lineageTag: e6acc1f3-ea39-4a2f-af52-738d8ed32aff
+		summarizeBy: sum
+		sourceColumn: Budget Amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Type
+		dataType: string
+		lineageTag: f0839504-bb9b-4ed5-bc34-b069cb57fc17
+		summarizeBy: none
+		sourceColumn: Type
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Actual Amount'
+		dataType: double
+		lineageTag: f682ff62-489c-4916-a4b6-988f52e46250
+		summarizeBy: sum
+		sourceColumn: Actual Amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Headers - Ref'
+		dataType: string
+		lineageTag: 335d5b33-1f92-4496-a9a6-1bb968247f28
+		summarizeBy: none
+		sourceColumn: Headers - Ref
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Budget .Date'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 5d83b13b-0421-42de-a119-da3f41f3fd40
+		summarizeBy: none
+		sourceColumn: Budget .Date
+
+		variation Variation
+			isDefault
+			relationship: 2fcd685e-359e-40b5-bd4a-1ee243090571
+			defaultHierarchy: LocalDateTable_92ae22aa-23fb-4bf4-9a86-e0a8fb9823ca.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Budget .Particulars'
+		dataType: string
+		lineageTag: 58e04655-bc0a-43c3-af99-014c7c64aa9b
+		summarizeBy: none
+		sourceColumn: Budget .Particulars
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Budget .Budget Connector'
+		dataType: string
+		lineageTag: 8014fbe3-4eca-400e-895e-d7ed1691086f
+		summarizeBy: none
+		sourceColumn: Budget .Budget Connector
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Inflow and Outflow-Actuals' = m
+		mode: import
+		source =
+				let
+				    // Re-use the shared SharePoint query instead of rebuilding the path each time
+				    Source = FINANCE_SharePoint_Data_Extract,
+				    #"FIN_Cashflow_Raw_Data xlsx" = Source{[Name="FIN_Cashflow_Raw_Data.xlsx"]}[Content],
+				    #"Imported Excel Workbook" = Excel.Workbook(#"FIN_Cashflow_Raw_Data xlsx"),
+				    #"Inflow and Outflow-Actuals_Sheet" = #"Imported Excel Workbook"{[Item="Inflow and Outflow-Actuals",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(#"Inflow and Outflow-Actuals_Sheet", [PromoteAllScalars=true]),
+				    #"Filtered Rows1" = Table.SelectRows(#"Promoted Headers", each ([BI] <> null)),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Filtered Rows1",{{"Date", type date}, {"Particulars", type text}, {"Vch No./Reference No.", Int64.Type}, {"Withdrawal Amt.", type number}, {"Deposit Amt.", type number}, {"Net Change", type number}, {"BI", type text}}),
+				    #"Capitalized Each Word" = Table.TransformColumns(#"Changed Type",{{"BI", Text.Proper, type text}}),
+				    #"Inserted End of Week" = Table.AddColumn(#"Capitalized Each Word", "End of Week", each Date.EndOfWeek([Date]), type date),
+				    #"Removed Other Columns" = Table.SelectColumns(#"Inserted End of Week",{"End of Week", "BI", "Net Change"}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Removed Other Columns",{{"End of Week", "Date"}}),
+				    // Buffer small dimension tables before joins to avoid re-evaluation
+				    ReferenceDataBuffered = Table.Buffer(#"Reference Data"),
+				    BudgetsBuffered = Table.Buffer(Budgets),
+				    #"Grouped Rows" = Table.Group(#"Renamed Columns", {"Date", "BI"}, {{"Net Change", each List.Sum([Net Change]), type nullable number}}),
+				    #"Merged Queries" = Table.NestedJoin(#"Grouped Rows", {"BI"}, ReferenceDataBuffered, {"Headers"}, "Reference Data", JoinKind.LeftOuter),
+				    #"Expanded Reference Data" = Table.ExpandTableColumn(#"Merged Queries", "Reference Data", {"Headers", "Split", "Type", "Channel", "Expense Head", "Partner/Vendor"}, {"Headers", "Split", "Type", "Channel", "Expense Head", "Partner/Vendor"}),
+				    #"Renamed Columns4" = Table.RenameColumns(#"Expanded Reference Data",{{"Headers", "Headers - Ref"}}),
+				    #"Added Custom" = Table.AddColumn(#"Renamed Columns4", "Budget Connector", each Text.From([Date])& "- "&[BI]),
+				    #"Merged Queries1" = Table.NestedJoin(#"Added Custom", {"Budget Connector"}, BudgetsBuffered, {"Budget Connector"}, "Budgets", JoinKind.LeftOuter),
+				    #"Expanded Budgets" = Table.ExpandTableColumn(#"Merged Queries1", "Budgets", {"Date", "Particulars", "Amount", "Budget Connector"}, {"Budget .Date", "Budget .Particulars", "Budget Amount", "Budget .Budget Connector"}),
+				    #"Replaced Value" = Table.ReplaceValue(#"Expanded Budgets",null,0,Replacer.ReplaceValue,{"Budget Amount"}),
+				    #"Renamed Columns1" = Table.RenameColumns(#"Replaced Value",{{"Net Change", "Actual Amount"}}),
+				    #"Added Conditional Column" = Table.AddColumn(#"Renamed Columns1", "Type1", each if Text.Contains([Type], "Operating") then "Operating" else if Text.Contains([Type], "Financing") then "Financing" else if Text.Contains([Type], "Investing") then "Investing" else null),
+				    #"Added Custom1" = Table.AddColumn(#"Added Conditional Column", "Type2", each [Type1]& " "&[Split]),
+				    #"Removed Columns" = Table.RemoveColumns(#"Added Custom1",{"Type", "Type1"}),
+				    #"Changed Type2" = Table.TransformColumnTypes(#"Removed Columns",{{"Type2", type text}}),
+				    #"Renamed Columns2" = Table.RenameColumns(#"Changed Type2",{{"Type2", "Type"}}),
+				    #"Replaced Errors" = Table.ReplaceErrorValues(#"Renamed Columns2", {{"Type", null}}),
+				    #"Added Custom2" = Table.AddColumn(#"Replaced Errors", "Amount Modified", each if [Split] = "Outflow" then -1*[Actual Amount]
+				else 1*[Actual Amount]),
+				    #"Reordered Columns" = Table.ReorderColumns(#"Added Custom2",{"Date", "BI", "Actual Amount", "Amount Modified", "Split", "Channel", "Expense Head", "Partner/Vendor", "Budget Connector", "Budget Amount", "Type"}),
+				    #"Changed Type3" = Table.TransformColumnTypes(#"Reordered Columns",{{"Amount Modified", type number}}),
+				    #"Removed Columns1" = Table.RemoveColumns(#"Changed Type3",{"Actual Amount"}),
+				    #"Renamed Columns3" = Table.RenameColumns(#"Removed Columns1",{{"Amount Modified", "Actual Amount"}})
+				in
+				    #"Renamed Columns3"
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

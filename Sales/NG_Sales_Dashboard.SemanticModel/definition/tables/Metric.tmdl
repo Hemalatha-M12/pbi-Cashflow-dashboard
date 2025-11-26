@@ -1,0 +1,21 @@
+table Metric
+	lineageTag: 126d2aa4-541b-43ba-96c3-a3cebf6c5c2a
+
+	column Value
+		lineageTag: 3857bd54-0079-4d13-9905-2ee06e121cd2
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Value]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Metric = calculated
+		mode: import
+		source =
+				{
+				    "Sales",
+				    "Growth%"
+				}
+
+	annotation PBI_Id = 5e64d8dc0b0a4e21a170a633ac234521
+
